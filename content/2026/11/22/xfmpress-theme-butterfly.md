@@ -28,9 +28,15 @@ export default {
 };
 ```
 
-一个现实问题：`npm i xfmpress` 装下来的包里目前只有 `default` 和 `docs` 两套主题，butterfly 是在仓库里先行落地的。所以现在要用它，把仓库的 `themes/butterfly` 整个目录拷到你站点的 `themes/` 下（或直接克隆仓库跑 `examples/blog`），配置里写 `themes/butterfly`；等你站点根目录有同名目录，主题解析会优先用你站点里的那份。
+从 **0.4.19** 起，`npm i xfmpress` 装下来的包里就自带三套主题（`default`、`docs`、`butterfly`），配置写简写即可：
 
-主题解析的顺序是「站点内路径 → npm 包内置 → 简写补齐」，所以 `theme: 'butterfly'` 这种简写只对包里自带的那两套生效，拷到站点里之后写全路径最稳妥。
+```js
+theme: 'butterfly',
+```
+
+如果你还停在 0.4.18 或更早，包里只有 `default` 和 `docs`——那就把仓库的 `themes/butterfly` 整个目录拷到你站点的 `themes/` 下（或直接克隆仓库跑 `examples/blog`），配置里写全路径 `themes/butterfly`。
+
+主题解析的顺序是「站点内路径 → npm 包内置 → 简写补齐」：站点根目录有同名目录时优先用你那份，所以定制过的主题放站点里、写全路径最稳妥；没定制就用简写，跟着 npm 包升级。
 
 ## 目录：8 个布局，5 个片段
 

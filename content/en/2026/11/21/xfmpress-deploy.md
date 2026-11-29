@@ -55,6 +55,25 @@ export default {
 
 In the workflow, detect the repository type and inject `SITE_BASE=/repo/` and `SITE_URL` accordingly. A simpler alternative: push the build output to a dedicated branch (this site uses GitHub Actions to push `dist/` to the `gh-page` branch), and have Pages read from that branch.
 
+## xfm deploy: one command, no workflow
+
+Since 0.4.19 there is a shortcut: a `deploy` config block plus `xfm deploy` builds and publishes in one step. Use `type: 'git'` to push to a branch (an orphan commit force-pushed to `gh-pages`), or `type: 'local'` to sync a local directory:
+
+```js
+export default {
+  deploy: { type: 'git', repo: 'git@github.com:user/repo.git', branch: 'gh-pages' },
+  // deploy: { type: 'local', dest: '/var/www/site' },
+};
+```
+
+```bash
+xfm deploy             # build + push
+xfm deploy --dry-run   # preview the plan first
+xfm deploy --no-build  # publish the existing dist
+```
+
+Details in [xfm deploy: build and publish in one command](/en/2026/11/29/xfmpress-deploy-command/). Note that git mode **force-pushes** — whatever was on the branch is replaced, so do not point it at a source branch.
+
 ## Netlify / Vercel
 
 Build command `npx xfm build`, publish directory `dist`, and keep `site.base` as `'/'`. Netlify's `netlify.toml`:

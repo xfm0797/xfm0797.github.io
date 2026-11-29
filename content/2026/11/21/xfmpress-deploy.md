@@ -55,6 +55,25 @@ export default {
 
 workflow 里判断仓库类型分别注入 `SITE_BASE=/repo/` 与 `SITE_URL`。另一种简单做法：构建产物推到一个独立分支（本站就是用 GitHub Actions 把 `dist/` 推到 `gh-page` 分支），Pages 从该分支读取。
 
+## xfm deploy：不写 workflow 的一键部署
+
+0.4.19 起多了一条捷径：`deploy` 配置 + `xfm deploy`，构建和发布一步完成。推到分支就用 `type: 'git'`（孤儿提交强推到 `gh-pages`），同步本地目录就用 `type: 'local'`：
+
+```js
+export default {
+  deploy: { type: 'git', repo: 'git@github.com:user/repo.git', branch: 'gh-pages' },
+  // deploy: { type: 'local', dest: '/var/www/site' },
+};
+```
+
+```bash
+xfm deploy             # 构建 + 推送
+xfm deploy --dry-run   # 先看计划
+xfm deploy --no-build  # 只发现有 dist
+```
+
+细节见 [xfm deploy：一条命令完成构建与部署](/2026/11/29/xfmpress-deploy-command/)。注意 git 模式是**强推**，分支上原有的东西会被覆盖，别拿它推源码分支。
+
 ## Netlify / Vercel
 
 构建命令 `npx xfm build`，发布目录 `dist`，`site.base` 保持 `'/'`。Netlify 的 `netlify.toml`：

@@ -28,9 +28,15 @@ export default {
 };
 ```
 
-One practical catch: the package you get from `npm i xfmpress` currently ships only `default` and `docs`. butterfly landed in the repository first, so to use it today, copy the repo's `themes/butterfly` directory into your site's `themes/` folder (or just clone the repo and run `examples/blog`) and reference `themes/butterfly`. Once a directory with that name exists in your site root, theme resolution picks your copy first.
+Since **0.4.19**, `npm i xfmpress` bundles all three themes (`default`, `docs`, `butterfly`), so the shorthand is enough:
 
-Resolution order is "site path → bundled in the npm package → shorthand", which is why the shorthand `theme: 'butterfly'` only works for the two bundled themes — after copying, spell out the full path.
+```js
+theme: 'butterfly',
+```
+
+If you are still on 0.4.18 or earlier the package only carries `default` and `docs` — copy the repo's `themes/butterfly` directory into your site's `themes/` folder (or clone the repo and run `examples/blog`) and reference the full path `themes/butterfly`.
+
+Resolution order is "site path → bundled in the npm package → shorthand": a directory in your site root wins, so a customised theme belongs in the site with its full path, while an untouched one can use the shorthand and follow npm upgrades.
 
 ## Layout map: 8 layouts, 5 partials
 
