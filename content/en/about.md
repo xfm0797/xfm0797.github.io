@@ -13,8 +13,8 @@ This is the official website of **XFMpress** — a zero-dependency static site g
 ## What you'll find here
 
 - **xfmpress tutorials**: 13 articles broken down by topic, covering installation, configuration, theming, plugins, and deployment — plus a note on the 0.4.19 `xfm deploy` command. Read them in order via the series page or the Chinese tutorials section
-- **Changelog**: one article per release tag from v0.1.1 to v0.4.23 — what the version solved, what changed behaviour, and whether an upgrade needs work
-- **Themes**: one article for each of the four themes under `themes/` — the official `default` (blog), `docs` (documentation) and the new `butterfly` (frosted cards), plus `xfmpress-theme-anziyu`, the theme this site runs on
+- **Changelog**: one article per release tag from v0.1.1 to v0.4.24 — what the version solved, what changed behaviour, and whether an upgrade needs work
+- **Themes**: one article for each of the five themes under `themes/` — the official `default` (blog), `docs` (documentation), `butterfly` (frosted cards) and `nav` (link directory), plus `xfmpress-theme-anziyu`, the theme this site runs on
 - **Official plugins**: one article for each of the 18 packages under `packages/`, from analytics and comments to search, RSS, sitemap, PWA and sharing — configuration keys and generated output included
 
 ## About the author
