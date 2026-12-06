@@ -9,7 +9,7 @@
     "info": "xfm info"
   },
   "devDependencies": {
-    "xfm-plugin-comments": "^0.4.17",
+    "xfm-plugin-comments": "^0.4.18",
     "xfm-plugin-rss": "^0.4.3",
     "xfm-plugin-search": "^0.4.2",
     "xfm-plugin-sitemap": "^0.4.2",
