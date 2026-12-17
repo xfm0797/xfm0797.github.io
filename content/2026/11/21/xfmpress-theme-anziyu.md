@@ -10,7 +10,7 @@ cover: /assets/theme-anziyu.png
 updated: 2026-12-17 10:05:00
 ---
 
-你现在看到的这个站点，用的不是官方 `default`，而是 `xfmpress-theme-anziyu`。它最初只是仓库 `themes/` 下的站点私有皮肤，现在已正式发布到 [npm](https://www.npmjs.com/package/xfmpress-theme-anziyu)，版本为 **0.4.25**。起因很简单：从 Hexo 迁过来时最舍不得的是 [hexo-theme-anzhiyu](https://github.com/anzhiyu-c/hexo-theme-anzhiyu) 那套观感——固定玻璃导航、顶部横幅、带封面的卡片流、右侧挂件——于是用 xfmpress 的模板语法重写了一遍，顺手把不需要的部分全砍掉。
+你现在看到的这个站点，用的不是官方 `default`，而是 `xfmpress-theme-anziyu`。它最初只是仓库 `themes/` 下的站点私有皮肤，现在已正式发布到 [npm](https://www.npmjs.com/package/xfmpress-theme-anziyu)，当前版本为 **0.4.26**。起因很简单：从 Hexo 迁过来时最舍不得的是 [hexo-theme-anzhiyu](https://github.com/anzhiyu-c/hexo-theme-anzhiyu) 那套观感——固定玻璃导航、顶部横幅、带封面的卡片流、右侧挂件——于是用 xfmpress 的模板语法重写了一遍，顺手把不需要的部分全砍掉。
 
 ![xfmpress-theme-anziyu 首页：玻璃导航、Hero 横幅、分类快捷条与封面卡片流](/assets/theme-anziyu.png)
 
@@ -34,7 +34,7 @@ export default {
 
 也可以写完整包名 `theme: 'xfmpress-theme-anziyu'`。主题解析顺序是「站点 `themes/` 下的本地目录 → 已安装的 npm 主题包 → 内核内置副本」；本站为了持续定制，仍使用本地目录。想要独立升级主题，直接升级 npm 包；想要改模板或样式，先把包复制到站点 `themes/anziyu` 再改。
 
-npm 包只包含运行所需的 8 个布局、6 个片段、7 个静态资源，以及 README、LICENSE 和首页截图，不包含本站其他文章的预览图。
+npm 包只包含运行所需的 8 个布局、6 个片段、7 个静态资源，以及 README、INSTALL、LICENSE 和首页截图，不包含本站其他文章的预览图。完整步骤见 [安装与配置完全指南](/2026/12/17/xfmpress-theme-anziyu-install/)。
 
 ## 八个布局，六个片段
 

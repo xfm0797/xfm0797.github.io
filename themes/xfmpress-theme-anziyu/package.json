@@ -1,6 +1,6 @@
 {
   "name": "xfmpress-theme-anziyu",
-  "version": "0.4.25",
+  "version": "0.4.26",
   "description": "Anzhiyu-flavoured blog theme for xfmpress — glass navigation, hero banner, cover cards and sidebar widgets",
   "type": "commonjs",
   "files": [
@@ -14,6 +14,7 @@
     "assets/favicon.svg",
     "assets/favicon-512.png",
     "README.md",
+    "INSTALL.md",
     "LICENSE",
     "screenshot.png"
   ],

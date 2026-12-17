@@ -4,6 +4,8 @@
 
 ![xfmpress-theme-anziyu 首页](./screenshot.png)
 
+完整安装、配置、封面、双语、插件、定制与排错说明见 [INSTALL.md](./INSTALL.md)。
+
 ## 安装
 
 需要 xfmpress 0.4.25 或更高版本。
@@ -58,7 +60,7 @@ export default {
   theme: 'anziyu',
   defaults: { layout: 'post.html' },
   pagination: { perPage: 10 },
-  search: { url: '/search.json' },
+  search: { path: '/search.json' },
 };
 ```
 
@@ -88,6 +90,7 @@ xfmpress-theme-anziyu/
 ├── assets/
 ├── package.json
 ├── README.md
+├── INSTALL.md
 ├── LICENSE
 └── screenshot.png
 ```

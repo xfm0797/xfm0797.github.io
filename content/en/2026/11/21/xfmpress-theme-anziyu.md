@@ -10,7 +10,7 @@ cover: /assets/theme-anziyu.png
 updated: 2026-12-17 10:05:00
 ---
 
-The site you are reading does not run on the official `default` theme. It runs on `xfmpress-theme-anziyu`, which started as a site-private skin under `themes/` and is now published on [npm](https://www.npmjs.com/package/xfmpress-theme-anziyu) at **0.4.25**. The reason was simple: when migrating off Hexo, the thing worth keeping was the look of [hexo-theme-anzhiyu](https://github.com/anzhiyu-c/hexo-theme-anzhiyu) — sticky glass navigation, a hero banner, cover cards, a right-hand widget column — so it was rewritten in xfmpress template syntax, with everything unnecessary dropped.
+The site you are reading does not run on the official `default` theme. It runs on `xfmpress-theme-anziyu`, which started as a site-private skin under `themes/` and is now published on [npm](https://www.npmjs.com/package/xfmpress-theme-anziyu), currently at **0.4.26**. The reason was simple: when migrating off Hexo, the thing worth keeping was the look of [hexo-theme-anzhiyu](https://github.com/anzhiyu-c/hexo-theme-anzhiyu) — sticky glass navigation, a hero banner, cover cards, a right-hand widget column — so it was rewritten in xfmpress template syntax, with everything unnecessary dropped.
 
 ![The xfmpress-theme-anziyu home page: glass nav, hero banner, category chips, cover cards](/assets/theme-anziyu.png)
 
@@ -34,7 +34,7 @@ export default {
 
 The full package name, `theme: 'xfmpress-theme-anziyu'`, works too. Resolution checks a site-local directory under `themes/` first, then installed npm theme packages, then the copy bundled in the core. This site keeps using its local directory for ongoing customisation. Upgrade the npm package to update the theme independently; to edit templates or styles, copy the package to `themes/anziyu` in your site first.
 
-The npm package contains only the eight layouts, six partials and seven runtime assets needed by the theme, plus its README, LICENSE and homepage screenshot. Preview images for other site articles are not included.
+The npm package contains only the eight layouts, six partials and seven runtime assets needed by the theme, plus its README, INSTALL guide, LICENSE and homepage screenshot. Preview images for other site articles are not included. See the [complete installation and configuration guide](/en/2026/12/17/xfmpress-theme-anziyu-install/) for every step.
 
 ## Eight layouts, six partials
 
