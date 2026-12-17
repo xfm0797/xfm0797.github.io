@@ -3,7 +3,7 @@ lang: zh-CN
 translationKey: about
 title: 关于
 date: 2021-03-30 15:57:51
-updated: 2026-12-17 10:19:00
+updated: 2026-12-17 19:30:00
 layout: page.html
 type: page
 ---
@@ -16,6 +16,7 @@ type: page
 - **更新日志**：从 v0.1.1 到 v0.4.25，每个发布标签一篇，讲清一版解决了什么问题、行为有什么变化、升级要不要动手
 - **主题模板**：仓库 `themes/` 下的五套主题各一篇——官方 `default`（博客）、`docs`（文档）、`butterfly`（毛玻璃卡片风）与 `nav`（网址导航），外加本站正在使用的 `xfmpress-theme-anziyu`；另有 anziyu 的安装与配置完全指南
 - **官方插件**：仓库 `packages/` 下 18 个官方插件各一篇，从统计、评论、搜索到 RSS、sitemap、PWA、分享，讲清配置项与产物
+- **代码注释**：内核核心源码 18 个文件各一篇——`bin/xfm.js`、`lib/index.js`、`lib/cli/*` 与 `lib/engine/*`，逐文件讲它解决什么问题、编写时的取舍，并给关键代码加上注释说明；可在「分类 → 代码注释」或系列页按顺序读
 
 ## 关于作者
 
