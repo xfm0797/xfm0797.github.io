@@ -1,0 +1,55 @@
+{
+  "name": "xfmpress-theme-anziyu",
+  "version": "0.4.25",
+  "description": "Anzhiyu-flavoured blog theme for xfmpress — glass navigation, hero banner, cover cards and sidebar widgets",
+  "type": "commonjs",
+  "files": [
+    "layouts",
+    "partials",
+    "assets/style.css",
+    "assets/main.js",
+    "assets/search.js",
+    "assets/cover-default.png",
+    "assets/cover.svg",
+    "assets/favicon.svg",
+    "assets/favicon-512.png",
+    "README.md",
+    "LICENSE",
+    "screenshot.png"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "xfm",
+    "xfmpress",
+    "xfmpress-theme",
+    "static-site-generator",
+    "theme",
+    "blog",
+    "anziyu",
+    "anzhiyu"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xfm0797/xfm0797.github.io.git",
+    "directory": "themes/xfmpress-theme-anziyu"
+  },
+  "bugs": {
+    "url": "https://github.com/xfm0797/xfm0797.github.io/issues"
+  },
+  "homepage": "https://github.com/xfm0797/xfm0797.github.io/tree/main/themes/xfmpress-theme-anziyu#readme",
+  "author": "xfm0797",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "xfmpress": ">=0.4.25"
+  },
+  "peerDependenciesMeta": {
+    "xfmpress": {
+      "optional": true
+    }
+  }
+}

@@ -3,19 +3,40 @@ lang: zh-CN
 translationKey: xfmpress-theme-anziyu
 title: 本站主题 xfmpress-theme-anziyu：照着安知鱼写的博客皮肤
 date: 2026-11-21 13:20:00
-description: 玻璃导航、Hero 横幅、封面卡片流、右侧栏与 Waline 评论——这套 7 布局 6 片段的站点私有主题是怎么搭起来的
+description: 照着安知鱼写的 xfmpress 博客皮肤，现已发布为 npm 主题包：玻璃导航、Hero 横幅、封面卡片流、右侧栏与深浅色模式，安装后一行配置即可启用。
 category: 主题模板
 tags: [xfmpress, 主题]
 cover: /assets/theme-anziyu.png
+updated: 2026-12-17 10:05:00
 ---
 
-你现在看到的这个站点，用的不是官方 `default`，而是仓库 `themes/` 下的站点私有主题 `xfmpress-theme-anziyu`。起因很简单：从 Hexo 迁过来时最舍不得的是 [hexo-theme-anzhiyu](https://github.com/anzhiyu-c/hexo-theme-anzhiyu) 那套观感——固定玻璃导航、顶部横幅、带封面的卡片流、右侧挂件——于是用 xfmpress 的模板语法重写了一遍，顺手把不需要的部分全砍掉。
+你现在看到的这个站点，用的不是官方 `default`，而是 `xfmpress-theme-anziyu`。它最初只是仓库 `themes/` 下的站点私有皮肤，现在已正式发布到 [npm](https://www.npmjs.com/package/xfmpress-theme-anziyu)，版本为 **0.4.25**。起因很简单：从 Hexo 迁过来时最舍不得的是 [hexo-theme-anzhiyu](https://github.com/anzhiyu-c/hexo-theme-anzhiyu) 那套观感——固定玻璃导航、顶部横幅、带封面的卡片流、右侧挂件——于是用 xfmpress 的模板语法重写了一遍，顺手把不需要的部分全砍掉。
 
 ![xfmpress-theme-anziyu 首页：玻璃导航、Hero 横幅、分类快捷条与封面卡片流](/assets/theme-anziyu.png)
 
-上图就是本站首页的真实截图（1200×630）：左侧是文章流，右侧是三组挂件（站点简介 + 语言统计、分类、最近文章）。封面缺失时卡片落回统一的兜底图，所以列表永远是整齐的。
+上图就是本站首页的真实截图（1200×630）：左侧是文章流，右侧是站点简介与统计、最近文章、分类等挂件。封面缺失时卡片落回统一的兜底图，所以列表永远是整齐的。
 
-## 七个布局，六个片段
+## 安装
+
+需要 **xfmpress 0.4.25 或更高版本**，因为主题包解析是 0.4.25 才加入的能力。
+
+```bash
+npm i -D xfmpress-theme-anziyu
+```
+
+配置里写短名即可：
+
+```js
+export default {
+  theme: 'anziyu',
+};
+```
+
+也可以写完整包名 `theme: 'xfmpress-theme-anziyu'`。主题解析顺序是「站点 `themes/` 下的本地目录 → 已安装的 npm 主题包 → 内核内置副本」；本站为了持续定制，仍使用本地目录。想要独立升级主题，直接升级 npm 包；想要改模板或样式，先把包复制到站点 `themes/anziyu` 再改。
+
+npm 包只包含运行所需的 8 个布局、6 个片段、7 个静态资源，以及 README、LICENSE 和首页截图，不包含本站其他文章的预览图。
+
+## 八个布局，六个片段
 
 ```
 themes/xfmpress-theme-anziyu/
@@ -26,9 +47,14 @@ themes/xfmpress-theme-anziyu/
 │   ├── page.html        # 独立页（关于）
 │   ├── taxonomy.html    # 标签 / 分类 / 系列聚合
 │   ├── categories.html  # 分类索引
-│   └── archives.html    # 归档
+│   ├── archives.html    # 归档
+│   └── 404.html         # 中英双语 404 页
 ├── partials/            # navbar / footer / post-card / pager / sidebar / toc
-└── assets/              # style.css（约 31KB）/ main.js / search.js / 封面与图标
+├── assets/              # style.css（约 31KB）/ main.js / search.js / 封面与图标
+├── package.json         # npm 包元数据
+├── README.md            # 安装、配置与可选插件说明
+├── LICENSE              # MIT
+└── screenshot.png       # npm 包首页预览图
 ```
 
 没有 `collection.html`——本站不用自定义集合，需要时再补。
@@ -53,11 +79,11 @@ themes/xfmpress-theme-anziyu/
 
 侧栏四组挂件：文章统计（总数 + 语言分布）、分类（按语言取）、标签云、最近文章。所有文案都用 `page.lang === 'en'` 三元切换，所以英文页不会混进中文字样。
 
-页脚一行版权、一行「由 xfmpress 0.4.17 强力驱动」——版本号不是手写的，`plugins/engine-version.js` 每次构建读 `node_modules/xfmpress/package.json`，升级依赖后页脚自动跟上。
+页脚一行版权、一行「由 xfmpress 强力驱动」。版本号不是手写的：本站的 `plugins/engine-version.js` 每次构建读 `node_modules/xfmpress/package.json`，再注入 `site.engine.version`；主题只在拿到这个字段时显示版本号，所以作为 npm 包安装到其他站点时，没有该插件也能正常显示页脚。
 
-## 交互都写在 3.8KB 里
+## 交互都写在 4KB 里
 
-`main.js` 只做六件事：顶部阅读进度条、回到顶部按钮、移动端菜单抽屉、目录滚动高亮、代码块复制按钮、图片点击放大（`#img-mask` 遮罩）。没有任何框架，`defer` 加载，首屏不阻塞。
+`main.js` 约 4KB，做八件事：深浅色切换、顶部阅读进度条、导航滚动阴影、回到顶部按钮、移动端菜单抽屉、目录滚动高亮、代码块复制按钮、图片点击放大（`#img-mask` 遮罩）。没有任何框架，`defer` 加载，首屏不阻塞。
 
 ## 想改的话从哪里下手
 
@@ -70,4 +96,4 @@ themes/xfmpress-theme-anziyu/
 
 ## 它的定位
 
-这不是一个发布到 npm 的主题，而是**跟着站点一起长**的私有皮肤：想加什么直接改，不用考虑向后兼容；也不想做通用化——通用化是 `default` 和 `docs` 的活。如果你想抄这套观感，把目录拷进自己项目的 `themes/` 再改配色就行，模板语法和官方主题完全一致。
+它已经是一个正式发布的 npm 主题，不再只是私有皮肤：你可以直接 `npm i -D xfmpress-theme-anziyu`，也可以把目录拷进自己项目的 `themes/` 继续定制。模板语法和官方主题完全一致；喜欢这套观感但想换配色，从 `style.css` 顶部的 `--ac` 与 `--grad` 下手即可。
