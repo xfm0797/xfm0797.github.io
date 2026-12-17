@@ -16,7 +16,7 @@ export default {
     author: 'xfm',
     base: '/',
     favicon: '/assets/favicon.svg',
-    announcement: '欢迎来到 XFMpress 官网：xfmpress 15 篇、更新日志 30 篇、主题 6 篇、官方插件 18 篇、代码注释 18 篇，欢迎按顺序阅读！',
+    announcement: '欢迎来到 XFMpress 官网：xfmpress 15 篇、更新日志 30 篇、主题 6 篇、官方插件 18 篇、代码注释 36 篇（内核 18 + 桌面端 18），欢迎按顺序阅读！',
     nav: [
       { title: '首页', url: '/', translations: { en: { title: 'Home', url: '/en/' } } },
       { title: '分类', url: '/categories/', translations: { en: { title: 'Categories', url: '/en/categories/' } } },
