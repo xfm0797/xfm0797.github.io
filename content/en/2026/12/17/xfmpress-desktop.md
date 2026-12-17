@@ -2,7 +2,7 @@
 lang: en
 title: XFM Desktop: download, installation and usage guide
 date: 2026-12-17 18:10:00
-updated: 2026-12-17 18:50:00
+updated: 2026-12-17 19:20:00
 category: xfmpress
 tags:
   - xfmpress
@@ -15,7 +15,7 @@ translationKey: xfmpress-desktop
 
 If you would rather not type `xfm create`, `xfm build` and `xfm new` all day, there is now a graphical alternative: **XFM Desktop**.
 
-It is the official desktop workbench developed in [`desktop/` on the `go-xfmpress` branch](https://github.com/xfm0797/xfm/tree/go-xfmpress/desktop) of the `xfm` repository. **v1.0.0 was released on 2026-12-17**. In one sentence:
+It is the official desktop workbench developed in [`desktop/` on the `go-xfmpress` branch](https://github.com/xfm0797/xfm/tree/go-xfmpress/desktop) of the `xfm` repository. **v1.1.0 was released on 2026-12-17**. It adds automatic startup checks that install Node.js and xfmpress globally when missing, content deletion, deploy settings in site management and one-click deploy on the home page. In one sentence:
 
 > Go + Wails v2 provides a native window, while the interface drives the familiar xfmpress CLI for site creation, writing, builds, preview, deployment and package management.
 
@@ -40,34 +40,34 @@ It is not another site generator and not an Electron web wrapper. The engine und
 | Site information | Runs `xfm info` and opens the project in the system file manager |
 | Persistent settings | Stores workspace and CLI path in `xfm-desktop/settings.json` under the user config directory |
 
-The interface uses plain HTML/CSS/JS without Vue, React or a frontend build chain. Go handles orchestration and Wails handles window/system integration. The Windows x64 archive is about **5.08 MB**.
+The interface uses plain HTML/CSS/JS without Vue, React or a frontend build chain. Go handles orchestration and Wails handles window/system integration. The Windows x64 archive is about **5.11 MB**.
 
-## Download v1.0.0
+## Download v1.1.0
 
-Official release: [github.com/xfm0797/xfm/releases/tag/desktop-v1.0.0](https://github.com/xfm0797/xfm/releases/tag/desktop-v1.0.0)
+Official release: [github.com/xfm0797/xfm/releases/tag/desktop-v1.1.0](https://github.com/xfm0797/xfm/releases/tag/desktop-v1.1.0)
 
-Desktop releases use `desktop-v1.0.0` tags, separately from engine releases such as `v0.4.x`.
+Desktop releases use `desktop-v1.1.0` tags, separately from engine releases such as `v0.4.x`.
 
 | System | Architecture | Download |
 |---|---|---|
-| Windows | x64 | [xfm-desktop-1.0.0-windows-amd64.zip](https://github.com/xfm0797/xfm/releases/download/desktop-v1.0.0/xfm-desktop-1.0.0-windows-amd64.zip) |
-| macOS | Apple Silicon (M-series) | [xfm-desktop-1.0.0-darwin-arm64.tar.gz](https://github.com/xfm0797/xfm/releases/download/desktop-v1.0.0/xfm-desktop-1.0.0-darwin-arm64.tar.gz) |
-| macOS | Intel | [xfm-desktop-1.0.0-darwin-amd64.tar.gz](https://github.com/xfm0797/xfm/releases/download/desktop-v1.0.0/xfm-desktop-1.0.0-darwin-amd64.tar.gz) |
-| Linux | x64 | [xfm-desktop-1.0.0-linux-amd64.tar.gz](https://github.com/xfm0797/xfm/releases/download/desktop-v1.0.0/xfm-desktop-1.0.0-linux-amd64.tar.gz) |
-| Linux | ARM64 | [xfm-desktop-1.0.0-linux-arm64.tar.gz](https://github.com/xfm0797/xfm/releases/download/desktop-v1.0.0/xfm-desktop-1.0.0-linux-arm64.tar.gz) |
+| Windows | x64 | [xfm-desktop-1.1.0-windows-amd64.zip](https://github.com/xfm0797/xfm/releases/download/desktop-v1.1.0/xfm-desktop-1.1.0-windows-amd64.zip) |
+| macOS | Apple Silicon (M-series) | [xfm-desktop-1.1.0-darwin-arm64.tar.gz](https://github.com/xfm0797/xfm/releases/download/desktop-v1.1.0/xfm-desktop-1.1.0-darwin-arm64.tar.gz) |
+| macOS | Intel | [xfm-desktop-1.1.0-darwin-amd64.tar.gz](https://github.com/xfm0797/xfm/releases/download/desktop-v1.1.0/xfm-desktop-1.1.0-darwin-amd64.tar.gz) |
+| Linux | x64 | [xfm-desktop-1.1.0-linux-amd64.tar.gz](https://github.com/xfm0797/xfm/releases/download/desktop-v1.1.0/xfm-desktop-1.1.0-linux-amd64.tar.gz) |
+| Linux | ARM64 | [xfm-desktop-1.1.0-linux-arm64.tar.gz](https://github.com/xfm0797/xfm/releases/download/desktop-v1.1.0/xfm-desktop-1.1.0-linux-arm64.tar.gz) |
 
 Every archive contains the executable, `README.md`, `screenshot.png` and `appicon.png`, plus a matching `.sha256` file. Verify the archive before running it.
 
 Windows PowerShell:
 
 ```powershell
-Get-FileHash .\xfm-desktop-1.0.0-windows-amd64.zip -Algorithm SHA256
+Get-FileHash .\xfm-desktop-1.1.0-windows-amd64.zip -Algorithm SHA256
 ```
 
 macOS / Linux:
 
 ```bash
-shasum -a 256 xfm-desktop-1.0.0-darwin-arm64.tar.gz
+shasum -a 256 xfm-desktop-1.1.0-darwin-arm64.tar.gz
 # On Linux you can also use: sha256sum archive-name.tar.gz
 ```
 
@@ -98,8 +98,8 @@ When developing from the repository, you can skip the global CLI installation an
 
 ### Windows
 
-1. Download and extract `xfm-desktop-1.0.0-windows-amd64.zip`.
-2. Run `xfm-desktop-1.0.0-windows-amd64.exe`.
+1. Download and extract `xfm-desktop-1.1.0-windows-amd64.zip`.
+2. Run `xfm-desktop-1.1.0-windows-amd64.exe`.
 3. This is a portable ZIP release rather than an MSI installer. Keep it in a permanent folder and create a desktop shortcut if needed.
 
 ### macOS
@@ -111,9 +111,9 @@ When developing from the repository, you can skip the global CLI installation an
 ### Linux
 
 ```bash
-tar -xzf xfm-desktop-1.0.0-linux-amd64.tar.gz
-chmod +x xfm-desktop-1.0.0-linux-amd64
-./xfm-desktop-1.0.0-linux-amd64
+tar -xzf xfm-desktop-1.1.0-linux-amd64.tar.gz
+chmod +x xfm-desktop-1.1.0-linux-amd64
+./xfm-desktop-1.1.0-linux-amd64
 ```
 
 On ARM64, replace `amd64` with `arm64` in the filenames.
@@ -319,7 +319,7 @@ Check the command output for an address such as `http://127.0.0.1:...`, then ope
 
 ## Current limitations
 
-v1.0.0 is a practical first release, not a full IDE:
+v1.1.0 covers the main flow of creating, writing and deploying sites, but it is not a full IDE:
 
 - Only immediate workspace subdirectories are scanned.
 - Titles and themes are read with regular expressions; JavaScript configuration is not executed, so complex expressions may not display correctly.
@@ -334,7 +334,7 @@ If you mainly write Markdown and manage a few sites, it moves everyday work from
 
 - Desktop source: [xfm/desktop on go-xfmpress](https://github.com/xfm0797/xfm/tree/go-xfmpress/desktop)
 - Full documentation: [desktop/README.md](https://github.com/xfm0797/xfm/blob/go-xfmpress/desktop/README.md)
-- Download: [desktop-v1.0.0](https://github.com/xfm0797/xfm/releases/tag/desktop-v1.0.0)
+- Download: [desktop-v1.1.0](https://github.com/xfm0797/xfm/releases/tag/desktop-v1.1.0)
 - xfmpress engine: [github.com/xfm0797/xfm](https://github.com/xfm0797/xfm)
 
 On first launch the app checks Node.js and xfmpress and installs them globally when missing; you can also install them ahead of time. Extract the archive for your platform and start. When reporting a problem, include the text from the desktop command drawer and use the [complete CLI guide](/en/2026/11/21/xfmpress-cli/) to narrow it down.

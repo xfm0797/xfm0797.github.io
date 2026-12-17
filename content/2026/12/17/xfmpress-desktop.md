@@ -1,7 +1,7 @@
 ---
 title: XFM Desktop 桌面端：下载、安装与使用教程
 date: 2026-12-17 18:10:00
-updated: 2026-12-17 18:50:00
+updated: 2026-12-17 19:20:00
 category: xfmpress
 tags:
   - xfmpress
@@ -14,7 +14,7 @@ translationKey: xfmpress-desktop
 
 如果你不想一直待在终端里敲 `xfm create`、`xfm build`、`xfm new`，现在有了另一种选择：**XFM Desktop**。
 
-它是 `xfm` 仓库 [`go-xfmpress` 分支 `desktop/` 目录](https://github.com/xfm0797/xfm/tree/go-xfmpress/desktop) 开发的官方桌面工作台，**v1.0.0 已于 2026-12-17 发布**。一句话概括它的定位：
+它是 `xfm` 仓库 [`go-xfmpress` 分支 `desktop/` 目录](https://github.com/xfm0797/xfm/tree/go-xfmpress/desktop) 开发的官方桌面工作台，**v1.1.0 已于 2026-12-17 发布**。相比首版，v1.1.0 在启动时自动检查并全局安装 Node.js 与 xfmpress，新增内容删除、站点管理里的「部署设置」和首页「一键部署」。一句话概括它的定位：
 
 > 用 Go + Wails v2 提供原生窗口，前端直接调用 xfmpress CLI，把建站、写作、构建、预览、部署和包管理搬到桌面上。
 
@@ -39,34 +39,34 @@ translationKey: xfmpress-desktop
 | 站点信息 | 执行 `xfm info`，或用系统文件管理器打开项目目录 |
 | 设置持久化 | 工作目录和 CLI 路径保存在用户配置目录的 `xfm-desktop/settings.json` |
 
-界面是原生 HTML/CSS/JS，没有 Vue、React 或前端构建链；Go 负责业务编排，Wails 负责窗口与系统能力。这样做的好处是依赖少、包体积小，Windows x64 发布压缩包约 **5.08 MB**。
+界面是原生 HTML/CSS/JS，没有 Vue、React 或前端构建链；Go 负责业务编排，Wails 负责窗口与系统能力。这样做的好处是依赖少、包体积小，Windows x64 发布压缩包约 **5.11 MB**。
 
-## 下载 v1.0.0
+## 下载 v1.1.0
 
-官方发布页：[github.com/xfm0797/xfm/releases/tag/desktop-v1.0.0](https://github.com/xfm0797/xfm/releases/tag/desktop-v1.0.0)
+官方发布页：[github.com/xfm0797/xfm/releases/tag/desktop-v1.1.0](https://github.com/xfm0797/xfm/releases/tag/desktop-v1.1.0)
 
-桌面端版本号是 `desktop-v1.0.0`，与内核的 `v0.4.x` 是两套标签，不要下载错。
+桌面端版本号是 `desktop-v1.1.0`，与内核的 `v0.4.x` 是两套标签，不要下载错。
 
 | 系统 | 架构 | 下载 |
 |---|---|---|
-| Windows | x64 | [xfm-desktop-1.0.0-windows-amd64.zip](https://github.com/xfm0797/xfm/releases/download/desktop-v1.0.0/xfm-desktop-1.0.0-windows-amd64.zip) |
-| macOS | Apple Silicon（M 系列） | [xfm-desktop-1.0.0-darwin-arm64.tar.gz](https://github.com/xfm0797/xfm/releases/download/desktop-v1.0.0/xfm-desktop-1.0.0-darwin-arm64.tar.gz) |
-| macOS | Intel | [xfm-desktop-1.0.0-darwin-amd64.tar.gz](https://github.com/xfm0797/xfm/releases/download/desktop-v1.0.0/xfm-desktop-1.0.0-darwin-amd64.tar.gz) |
-| Linux | x64 | [xfm-desktop-1.0.0-linux-amd64.tar.gz](https://github.com/xfm0797/xfm/releases/download/desktop-v1.0.0/xfm-desktop-1.0.0-linux-amd64.tar.gz) |
-| Linux | ARM64 | [xfm-desktop-1.0.0-linux-arm64.tar.gz](https://github.com/xfm0797/xfm/releases/download/desktop-v1.0.0/xfm-desktop-1.0.0-linux-arm64.tar.gz) |
+| Windows | x64 | [xfm-desktop-1.1.0-windows-amd64.zip](https://github.com/xfm0797/xfm/releases/download/desktop-v1.1.0/xfm-desktop-1.1.0-windows-amd64.zip) |
+| macOS | Apple Silicon（M 系列） | [xfm-desktop-1.1.0-darwin-arm64.tar.gz](https://github.com/xfm0797/xfm/releases/download/desktop-v1.1.0/xfm-desktop-1.1.0-darwin-arm64.tar.gz) |
+| macOS | Intel | [xfm-desktop-1.1.0-darwin-amd64.tar.gz](https://github.com/xfm0797/xfm/releases/download/desktop-v1.1.0/xfm-desktop-1.1.0-darwin-amd64.tar.gz) |
+| Linux | x64 | [xfm-desktop-1.1.0-linux-amd64.tar.gz](https://github.com/xfm0797/xfm/releases/download/desktop-v1.1.0/xfm-desktop-1.1.0-linux-amd64.tar.gz) |
+| Linux | ARM64 | [xfm-desktop-1.1.0-linux-arm64.tar.gz](https://github.com/xfm0797/xfm/releases/download/desktop-v1.1.0/xfm-desktop-1.1.0-linux-arm64.tar.gz) |
 
 每个压缩包都带可执行程序、`README.md`、`screenshot.png` 和 `appicon.png`，并附同名 `.sha256` 文件。下载后建议先校验，再解压运行。
 
 Windows PowerShell 示例：
 
 ```powershell
-Get-FileHash .\xfm-desktop-1.0.0-windows-amd64.zip -Algorithm SHA256
+Get-FileHash .\xfm-desktop-1.1.0-windows-amd64.zip -Algorithm SHA256
 ```
 
  macOS / Linux 示例：
 
 ```bash
-shasum -a 256 xfm-desktop-1.0.0-darwin-arm64.tar.gz
+shasum -a 256 xfm-desktop-1.1.0-darwin-arm64.tar.gz
 # Linux 也可使用：sha256sum 文件名.tar.gz
 ```
 
@@ -98,8 +98,8 @@ xfm --version
 
 ### Windows
 
-1. 下载并解压 `xfm-desktop-1.0.0-windows-amd64.zip`。
-2. 双击其中的 `xfm-desktop-1.0.0-windows-amd64.exe`。
+1. 下载并解压 `xfm-desktop-1.1.0-windows-amd64.zip`。
+2. 双击其中的 `xfm-desktop-1.1.0-windows-amd64.exe`。
 3. 这是绿色压缩包，不是 MSI 安装器；可以放到固定目录，再创建桌面快捷方式。
 
 ### macOS
@@ -111,9 +111,9 @@ xfm --version
 ### Linux
 
 ```bash
-tar -xzf xfm-desktop-1.0.0-linux-amd64.tar.gz
-chmod +x xfm-desktop-1.0.0-linux-amd64
-./xfm-desktop-1.0.0-linux-amd64
+tar -xzf xfm-desktop-1.1.0-linux-amd64.tar.gz
+chmod +x xfm-desktop-1.1.0-linux-amd64
+./xfm-desktop-1.1.0-linux-amd64
 ```
 
 ARM64 设备把文件名中的 `amd64` 换成 `arm64`。
@@ -319,7 +319,7 @@ deploy: { type: 'git', repo: 'git@github.com:user/repo.git', branch: 'gh-pages' 
 
 ## 当前限制
 
-v1.0.0 是一个实用的第一版，但还不是全功能 IDE：
+v1.1.0 已经覆盖建站、写作、部署的主流程，但还不是全功能 IDE：
 
 - 工作区只扫描一级子目录。
 - 站点标题和主题通过正则读取，不执行 JavaScript 配置；复杂表达式可能无法在卡片上正确显示。
@@ -334,7 +334,7 @@ v1.0.0 是一个实用的第一版，但还不是全功能 IDE：
 
 - 桌面端源码：[xfm/desktop（go-xfmpress 分支）](https://github.com/xfm0797/xfm/tree/go-xfmpress/desktop)
 - 完整说明：[desktop/README.md](https://github.com/xfm0797/xfm/blob/go-xfmpress/desktop/README.md)
-- 下载发布版：[desktop-v1.0.0](https://github.com/xfm0797/xfm/releases/tag/desktop-v1.0.0)
+- 下载发布版：[desktop-v1.1.0](https://github.com/xfm0797/xfm/releases/tag/desktop-v1.1.0)
 - xfmpress 内核：[github.com/xfm0797/xfm](https://github.com/xfm0797/xfm)
 
 首次启动会自动检测 Node.js 与 xfmpress，缺失时执行全局安装；也可以提前手动装好。解压对应平台的包即可开始使用。遇到问题时，优先保留桌面端底部「命令输出」的内容，再结合 [命令行完全指南](/2026/11/21/xfmpress-cli/) 定位。
