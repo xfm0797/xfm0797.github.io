@@ -2,13 +2,13 @@
 lang: en
 title: XFM Desktop: download, installation and usage guide
 date: 2026-12-17 18:10:00
-updated: 2026-12-17 18:10:00
+updated: 2026-12-17 18:50:00
 category: xfmpress
 tags:
   - xfmpress
   - desktop
   - guide
-description: XFM Desktop v1.0.0 is a native Go + Wails workbench around the xfmpress CLI. This guide covers five platform downloads, setup, site creation, writing, themes, plugins, builds, preview and troubleshooting.
+description: "XFM Desktop guide: five-platform downloads, setup, automatic Node.js and xfmpress installation on launch, site creation, editing and deleting content, themes, plugins, builds, preview, deploy settings and one-click deploy."
 cover: /assets/xfm-desktop.png
 translationKey: xfmpress-desktop
 ---
@@ -17,7 +17,7 @@ If you would rather not type `xfm create`, `xfm build` and `xfm new` all day, th
 
 It is the official desktop workbench developed in [`desktop/` on the `go-xfmpress` branch](https://github.com/xfm0797/xfm/tree/go-xfmpress/desktop) of the `xfm` repository. **v1.0.0 was released on 2026-12-17**. In one sentence:
 
-> Go + Wails v2 provides a native window, while the interface drives the familiar xfmpress CLI for site creation, writing, builds, preview and package management.
+> Go + Wails v2 provides a native window, while the interface drives the familiar xfmpress CLI for site creation, writing, builds, preview, deployment and package management.
 
 It is not another site generator and not an Electron web wrapper. The engine underneath is still xfmpress, so configuration files, generated output, themes and plugins remain compatible with the command line.
 
@@ -27,13 +27,16 @@ It is not another site generator and not an Electron web wrapper. The engine und
 
 | Area | Capabilities |
 |---|---|
+| Environment check | On launch, checks Node.js and xfmpress, installs missing pieces globally, shows progress in a banner and offers a manual re-check |
 | Site discovery | Scans the workspace and its immediate subdirectories for `xfm.config.*` or xfm configuration in `package.json` |
 | Site creation | Runs `xfm create --template=blog` |
-| Content management | Creates posts, pages and drafts; browses and edits Markdown under `content/` |
+| Content management | Creates posts, pages and drafts; browses, edits and deletes Markdown under `content/` |
 | Build and clean | Runs `xfm build` and `xfm clean`, with output shown in a command drawer |
 | Local preview | Starts `xfm dev`, finds a free port from 4173 onward and opens the system browser |
 | Themes and plugins | Installs official packages by short or full name; switches or removes them |
 | Site settings | Edits title, description, author, language, URL, base and theme; also supports full-file editing |
+| Deploy settings | Configures a git branch or local directory target in site management and writes it to the `deploy` block |
+| One-click deploy | Button next to New site that builds and publishes using the saved deploy settings, with dry-run and force options |
 | Site information | Runs `xfm info` and opens the project in the system file manager |
 | Persistent settings | Stores workspace and CLI path in `xfm-desktop/settings.json` under the user config directory |
 
@@ -70,17 +73,21 @@ shasum -a 256 xfm-desktop-1.0.0-darwin-arm64.tar.gz
 
 ## Requirements
 
-XFM Desktop calls the CLI; it **does not bundle Node.js or the xfmpress engine**. Before launching it, install:
+XFM Desktop calls the CLI; it **does not bundle Node.js or the xfmpress engine**, but it checks and installs the toolchain automatically on launch:
 
-1. **Node.js 18 or newer**, with `node` and `npm` available on PATH.
-2. **The xfmpress CLI**, preferably globally:
+1. **Node.js check**: when `node` is missing, Windows installs Node.js LTS via `winget` (or Chocolatey) and macOS uses Homebrew; on Linux the app only explains how to install it with the system package manager.
+2. **xfmpress check**: when the CLI is missing, or older than the required `0.4.19`, the app runs `npm install -g xfmpress` automatically.
+3. A banner at the top of the home page shows each step while it runs. When finished the banner disappears and the version chip shows the detected xfmpress version. On failure the banner keeps the error and offers a **Re-check** button.
+
+If automatic installation is unavailable (no winget/Homebrew, restricted npm access), install manually:
 
 ```bash
+# after installing Node.js 18+
 npm i -g xfmpress
 xfm --version
 ```
 
-3. **A system WebView**:
+You also need a **system WebView**:
    - Windows 11 includes WebView2 Runtime; Windows 10 needs the [Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
    - macOS uses WKWebView.
    - Linux uses WebKitGTK. If the app reports a missing `libwebkit2gtk-4.1`, install the matching WebKitGTK 4.1 runtime for your distribution.
@@ -169,7 +176,7 @@ tags:
 The body starts here.
 ```
 
-To edit an existing file, open **Site management → Content editing**. Markdown files are listed by modification time. Closing the editor with unsaved changes prompts for confirmation.
+To edit an existing file, open **Site management → Content editing**. Markdown files are listed by modification time; click **Edit** to open one, and closing with unsaved changes prompts for confirmation. Each post or page also has a **Delete** button: after confirmation the `.md` file is removed from disk (this cannot be undone inside the app, so keep backups or version control), and the list refreshes immediately.
 
 > There is no dedicated desktop media panel yet. Reference images using normal xfmpress asset paths. For complex directory structures, use **Open folder** and manage files in the system file manager.
 
@@ -235,19 +242,39 @@ When you click **Preview**:
 
 Preview runs in the system browser, **not in an embedded iframe**. Stopping it does not delete content or build output.
 
-## Deployment: the current boundary
+## Deployment: deploy settings and one-click deploy
 
-The v1.0.0 interface includes build, clean and preview, but **no deployment-target panel and no one-click deploy button**.
+The desktop app wraps `xfm deploy` in two steps: configure a target once in site management, then publish from the home page with one click.
 
-For publishing, use xfmpress deployment support. Add a `deploy` block to `xfm.config.mjs`, then run this in the project directory:
+### 1. Configure deploy settings in site management
 
-```bash
-xfm deploy
+Open **Site management → Deploy settings** and choose a mode:
+
+| Mode | Fields | Behaviour |
+|---|---|---|
+| `git` | `repo`, `branch` (defaults to `gh-pages`), optional `message` | Turns `dist/` into an orphan commit and force-pushes it to the remote branch, the classic GitHub Pages workflow |
+| `local` | `dest`, optional `keep` | Syncs `dist/` into a local directory: changed files are overwritten and files missing from `dist/` are deleted |
+| Not configured | — | Removes the `deploy` block from the config file and disables deployment |
+
+**Save deploy settings** rewrites only the `deploy` block and keeps the rest of the config file intact, for example:
+
+```js
+deploy: { type: 'git', repo: 'git@github.com:user/repo.git', branch: 'gh-pages' },
 ```
 
-You can also keep using GitHub Actions to publish `dist/` to GitHub Pages. XFM Desktop handles site setup, writing, building and preview; reuse your existing CLI or CI workflow for release.
+`xfm.config.json` is rewritten as JSON; if the site stores its config in the `xfm` field of `package.json`, the panel asks you to edit the config file directly instead. **Save and deploy now** saves the form and runs a deploy immediately.
 
-More details:
+### 2. One-click deploy on the home page
+
+Click **One-click deploy**, the button to the right of **New site**:
+
+1. Pick a site in the dialog; the app reads its deploy config and shows the target, such as `git → git@github.com:user/repo.git#gh-pages`.
+2. Optionally tick:
+   - **Dry run (`--dry-run`)**: prints the plan without pushing or changing anything;
+   - **Force push (`--force`)**: required when the deploy branch is `main`, `master` or `trunk`.
+3. Click **Start deploy**. The app runs `xfm deploy`, which builds first and then publishes to the target; the build summary and deploy result appear in the command drawer.
+
+If the site has no deploy config yet, the dialog points you to **Site management → Deploy settings**. More details:
 
 - [xfm deploy: build and publish in one command](/en/2026/11/29/xfmpress-deploy-command/)
 - [XFMpress deployment guide](/en/2026/11/21/xfmpress-deploy/)
@@ -257,7 +284,11 @@ More details:
 
 ### CLI not ready
 
-Check Node.js, npm and xfmpress in that order, and confirm that `xfm --version` works. If necessary, enter the absolute path to `bin/xfm.js`, not just the package directory.
+Read the error in the environment banner first. Automatic installation can fail when winget/Homebrew is unavailable, on Linux where no automatic installer is provided, or when npm access is blocked or lacks permissions. Install manually, confirm `node -v`, `npm -v` and `xfm --version` work, then click **Re-check** in the banner or save settings once. If needed, enter the absolute path to `bin/xfm.js`, not just the package directory.
+
+### One-click deploy says no deploy target is configured
+
+The site config has no `deploy` block. Open **Site management → Deploy settings**, choose git or local and save, then use **One-click deploy** again.
 
 ### No sites appear
 
@@ -275,6 +306,13 @@ Use an official theme short name or an `xfmpress-theme-*` package, and check net
 
 Check the command output for an address such as `http://127.0.0.1:...`, then open it manually. If a port is occupied, the app tries another one.
 
+### Deployment fails
+
+- The branch is `main`, `master` or `trunk`: tick **Force push (`--force`)** in the dialog, or switch the deploy branch to `gh-pages`.
+- `git` mode cannot find git or authentication fails: confirm `git --version` works and the current user can push to the repository (SSH key or HTTPS credentials).
+- `local` mode rejects the directory: `dest` must be a dedicated directory outside the site and the user home directory, because local deploy deletes files in the target that are not in `dist/`. Tick **keep extra files** if you do not want deletions.
+- For anything else, read the full `xfm deploy` log in the command drawer, or run a dry run first to inspect the plan.
+
 ### Posts disappeared after cleaning
 
 **Clean** targets generated output, not `content/`. If source files are missing, stop and inspect project backups before rebuilding repeatedly.
@@ -287,10 +325,10 @@ v1.0.0 is a practical first release, not a full IDE:
 - Titles and themes are read with regular expressions; JavaScript configuration is not executed, so complex expressions may not display correctly.
 - The editor has no live preview, image drag-and-drop or asset-management panel.
 - Preview opens in the system browser rather than inside the desktop window.
-- There is no built-in deployment interface.
+- Deleting content removes the file from disk without using the trash; use Git or another version control system if you need recovery.
 - Packages cover Windows x64, Linux x64/ARM64 and macOS Intel/Apple Silicon; Windows ARM64 is not available.
 
-If you mainly write Markdown and manage a few sites, it moves everyday work from the terminal to a graphical interface. For complex media management, live preview and visual deployment, continue using your file manager, editor and CI alongside it.
+If you mainly write Markdown and manage a few sites, it moves everyday work from the terminal to a graphical interface. For complex media management or live preview, keep using your file manager and editor alongside it.
 
 ## Project and feedback
 
@@ -299,4 +337,4 @@ If you mainly write Markdown and manage a few sites, it moves everyday work from
 - Download: [desktop-v1.0.0](https://github.com/xfm0797/xfm/releases/tag/desktop-v1.0.0)
 - xfmpress engine: [github.com/xfm0797/xfm](https://github.com/xfm0797/xfm)
 
-Install Node.js and the xfmpress CLI, extract the package for your platform, and you are ready to start. When reporting a problem, include the text from the desktop command drawer and use the [complete CLI guide](/en/2026/11/21/xfmpress-cli/) to narrow it down.
+On first launch the app checks Node.js and xfmpress and installs them globally when missing; you can also install them ahead of time. Extract the archive for your platform and start. When reporting a problem, include the text from the desktop command drawer and use the [complete CLI guide](/en/2026/11/21/xfmpress-cli/) to narrow it down.

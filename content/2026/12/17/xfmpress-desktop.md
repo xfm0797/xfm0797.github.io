@@ -1,13 +1,13 @@
 ---
 title: XFM Desktop 桌面端：下载、安装与使用教程
 date: 2026-12-17 18:10:00
-updated: 2026-12-17 18:10:00
+updated: 2026-12-17 18:50:00
 category: xfmpress
 tags:
   - xfmpress
   - 桌面端
   - 教程
-description: XFM Desktop v1.0.0 已发布：一个用 Go + Wails 封装 xfmpress CLI 的原生桌面工作台。本文提供五平台下载、首次配置、建站、写作、主题插件、构建预览与排错教程。
+description: XFM Desktop 桌面工作台使用教程：五平台下载、首次配置、启动自动安装 Node.js 与 xfmpress、建站、写作与删除内容、主题插件、构建预览、部署设置与一键部署。
 cover: /assets/xfm-desktop.png
 translationKey: xfmpress-desktop
 ---
@@ -16,7 +16,7 @@ translationKey: xfmpress-desktop
 
 它是 `xfm` 仓库 [`go-xfmpress` 分支 `desktop/` 目录](https://github.com/xfm0797/xfm/tree/go-xfmpress/desktop) 开发的官方桌面工作台，**v1.0.0 已于 2026-12-17 发布**。一句话概括它的定位：
 
-> 用 Go + Wails v2 提供原生窗口，前端直接调用 xfmpress CLI，把建站、写作、构建、预览和包管理搬到桌面上。
+> 用 Go + Wails v2 提供原生窗口，前端直接调用 xfmpress CLI，把建站、写作、构建、预览、部署和包管理搬到桌面上。
 
 它不是另一套静态站点引擎，也不是 Electron 网页壳。底层仍然是你熟悉的 xfmpress，生成结果、配置文件和主题插件都与命令行一致。
 
@@ -26,13 +26,16 @@ translationKey: xfmpress-desktop
 
 | 模块 | 能力 |
 |---|---|
+| 环境自检 | 启动时检查 Node.js 与 xfmpress，未安装自动执行全局安装，首页横幅显示进度，可手动重新检测 |
 | 站点发现 | 扫描工作目录本身及一级子目录，识别 `xfm.config.*` 或 `package.json` 中的 xfm 配置 |
 | 新建站点 | 调用 `xfm create --template=blog`，不用手写初始目录 |
-| 内容管理 | 新建文章 / 页面 / 草稿，浏览并直接编辑 `content/` 下的 Markdown |
+| 内容管理 | 新建文章 / 页面 / 草稿，浏览、直接编辑或删除 `content/` 下的 Markdown |
 | 构建清理 | 执行 `xfm build`、`xfm clean`，在底部「命令输出」查看结果 |
 | 本地预览 | 启动 `xfm dev`，从 4173 起寻找空闲端口，并用系统浏览器打开 |
 | 主题与插件 | 输入短名或完整包名安装官方主题、插件，切换或卸载 |
 | 站点设置 | 表单修改标题、描述、作者、语言、URL、base 和主题；也支持全文编辑配置 |
+| 部署设置 | 在站点管理里配置 git 远程分支或 local 本地目录两种部署目标，写回配置文件的 `deploy` 字段 |
+| 一键部署 | 首页「新建站点」右侧按钮，按站点管理里保存的部署配置构建并发布，支持试运行与强制推送 |
 | 站点信息 | 执行 `xfm info`，或用系统文件管理器打开项目目录 |
 | 设置持久化 | 工作目录和 CLI 路径保存在用户配置目录的 `xfm-desktop/settings.json` |
 
@@ -69,20 +72,25 @@ shasum -a 256 xfm-desktop-1.0.0-darwin-arm64.tar.gz
 
 ## 运行前准备
 
-XFM Desktop 只负责调用 CLI，**并不会内置 Node.js 和 xfmpress 引擎**。首次启动前请准备好：
+XFM Desktop 只负责调用 CLI，**不会内置 Node.js 和 xfmpress 引擎**，但启动时会自动检查并安装配套运行环境：
 
-1. **Node.js 18 或更高版本**：安装后确保 `node`、`npm` 在 PATH 中。
-2. **xfmpress CLI**：推荐全局安装。
+1. **检查 Node.js**：找不到 `node` 时，Windows 用 `winget`（或 Chocolatey）安装 Node.js LTS，macOS 用 Homebrew 安装；Linux 下只提示用系统包管理器安装。
+2. **检查 xfmpress**：找不到命令行、或版本低于桌面端要求的 `0.4.19` 时，自动执行 `npm install -g xfmpress`。
+3. 安装期间首页顶部会出现环境横幅显示当前步骤；完成后横幅消失，右上角显示检测到的 xfmpress 版本。失败时横幅保留错误原因，可点 **「重新检测」** 重试。
+
+如果自动安装不可用（例如没有 winget / Homebrew，或公司网络拦截了 npm），再手动准备：
 
 ```bash
+# 安装 Node.js 18+ 后
 npm i -g xfmpress
 xfm --version
 ```
 
-3. **系统 WebView**：
-   - Windows 11 自带 WebView2 Runtime；Windows 10 需安装 [Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。
-   - macOS 使用 WKWebView。
-   - Linux 使用 WebKitGTK；如果运行时报缺少 `libwebkit2gtk-4.1`，安装系统对应的 WebKitGTK 4.1 运行库。
+另外还需要 **系统 WebView**：
+
+- Windows 11 自带 WebView2 Runtime；Windows 10 需安装 [Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。
+- macOS 使用 WKWebView。
+- Linux 使用 WebKitGTK；如果运行时报缺少 `libwebkit2gtk-4.1`，安装系统对应的 WebKitGTK 4.1 运行库。
 
 如果你是从源码仓库开发，也可以不全局安装，在桌面端设置里填写仓库中的 `bin/xfm.js` 绝对路径。CLI 定位顺序是：**手动路径 → 工作区 / 站点的 `bin/xfm.js` → `node_modules/xfmpress/bin/xfm.js` → PATH 中的 `xfm` → npm 全局目录**。
 
@@ -168,7 +176,7 @@ tags:
 正文从这里开始。
 ```
 
-需要修改已有文章时，进入 **站点管理 → 内容编辑**，列表会按修改时间倒序列出 Markdown 文件，点击即可编辑。未保存时关闭会提示确认。
+需要修改已有文章时，进入 **站点管理 → 内容编辑**，列表会按修改时间倒序列出 Markdown 文件，点击「编辑」即可修改，未保存时关闭会提示确认。每篇文章 / 页面右侧还有 **「删除」** 按钮：确认后会从磁盘移除该 `.md` 文件（不能撤销，删除前请确认已有备份或版本管理），列表随即刷新。
 
 > 图片管理目前没有桌面端专用面板。正文图片仍按 xfmpress 的常规方式引用站点资源路径；复杂目录结构可以点击「打开目录」，在文件管理器中处理。
 
@@ -234,19 +242,39 @@ export default {
 
 预览页面运行在系统浏览器中，**不是嵌入桌面窗口的 iframe**。停止预览只关闭开发服务，不会删除内容或构建产物。
 
-## 部署：桌面端目前做到哪一步
+## 部署：部署设置 + 一键部署
 
-v1.0.0 的界面提供构建、清理和预览，**没有独立的部署目标管理面板，也没有「一键部署」按钮**。
+桌面端把 `xfm deploy` 做成了两步：先在站点管理里配置一次部署目标，之后在首页一键发布。
 
-正式发布仍推荐使用 xfmpress 自带的部署能力：在 `xfm.config.mjs` 中配置 `deploy`，然后在项目目录执行：
+### 1. 在站点管理里配置部署设置
 
-```bash
-xfm deploy
+打开站点的 **站点管理 → 部署设置**，选择部署方式：
+
+| 方式 | 需要填写 | 说明 |
+|---|---|---|
+| `git` | 仓库地址 `repo`、分支 `branch`（默认 `gh-pages`）、提交信息 `message`（可选） | 把 `dist/` 做成孤儿提交并强推到远程分支，适合 GitHub Pages 经典玩法 |
+| `local` | 目标目录 `dest`、是否保留多余文件 `keep` | 把 `dist/` 同步到本地目录：变化的文件覆盖写入，目标里多余的文件删除 |
+| 未配置 | — | 移除配置文件里的 `deploy` 字段，关闭部署 |
+
+点击 **「保存部署设置」** 后，桌面端只改写配置文件里的 `deploy` 块，其余内容保持原样。例如：
+
+```js
+deploy: { type: 'git', repo: 'git@github.com:user/repo.git', branch: 'gh-pages' },
 ```
 
-也可以继续使用 GitHub Actions，把 `dist/` 发布到 GitHub Pages。桌面端在这里负责前半程：配置站点、写内容、构建和预览；发布环节沿用你已有的 CI 或 CLI 流程。
+`xfm.config.json` 会走 JSON 重写；如果站点把配置放在 `package.json` 的 `xfm` 字段里，界面会提示改用「编辑配置文件」全文修改。面板上的 **「保存并立即部署」** 会先保存当前表单再执行一次部署。
 
-完整部署方式见：
+### 2. 首页一键部署
+
+点击首页 **「＋ 新建站点」右侧的「一键部署」**：
+
+1. 在弹窗里选择站点，界面会读取它的部署配置并显示部署目标，例如 `git → git@github.com:user/repo.git#gh-pages`。
+2. 按需勾选：
+   - **试运行（`--dry-run`）**：只打印部署计划，不推送、不改动任何文件；
+   - **强制推送（`--force`）**：部署分支是 `main` / `master` / `trunk` 时必须勾选，避免误覆盖源码分支。
+3. 点击 **「开始部署」**，桌面端执行 `xfm deploy` —— 默认先自动构建，再推送到部署目标；完成后在底部「命令输出」查看构建统计与部署结果。
+
+如果站点还没有部署配置，弹窗会提示先去「站点管理 → 部署设置」保存。完整部署方式见：
 
 - [xfm deploy：一条命令完成构建与部署](/2026/11/29/xfmpress-deploy-command/)
 - [XFMpress 部署教程](/2026/11/21/xfmpress-deploy/)
@@ -254,9 +282,13 @@ xfm deploy
 
 ## 常见问题
 
-### 顶部显示「CLI 未就绪」
+### 顶部显示「CLI 未就绪」或环境横幅报错
 
-按顺序检查 Node.js、npm、xfmpress 是否安装，并确认 `xfm --version` 可执行。仍失败时，在设置中填写 `bin/xfm.js` 的绝对路径，而不是只填 `xfmpress` 包目录。
+先看首页顶部环境横幅里的错误原因。自动安装失败常见于：没有 winget / Homebrew、Linux 未提供自动安装、网络访问 npm 受限或权限不足。此时手动安装并确认 `node -v`、`npm -v`、`xfm --version` 都能执行，再点横幅上的「重新检测」或在设置里保存一次。仍失败时，在设置中填写 `bin/xfm.js` 的绝对路径，而不是只填 `xfmpress` 包目录。
+
+### 一键部署提示「还没有配置部署目标」
+
+说明该站点的配置文件里没有 `deploy` 块。打开「站点管理 → 部署设置」，选择 git 或 local 并保存，再回到首页点「一键部署」。
 
 ### 工作目录里没有站点
 
@@ -274,6 +306,13 @@ xfm deploy
 
 确认点击「预览」后命令输出中出现了 `http://127.0.0.1:...` 地址，再手动复制到浏览器。如果端口被占用，应用会自动尝试下一个端口。
 
+### 部署失败
+
+- 提示分支为 `main` / `master` / `trunk`：在「一键部署」弹窗里勾选「强制推送（`--force`）」，或把部署分支改成 `gh-pages`。
+- `git` 方式报 git 不可用或鉴权失败：确认本机 `git --version` 可执行，且当前用户有仓库推送权限（SSH key 或 HTTPS 凭据）。
+- `local` 方式提示目录不合法：`dest` 必须是站点和用户主目录之外的专用目录，因为 local 部署会删除目标目录中不属于 `dist/` 的文件；不想删除可勾选「保留多余文件（`keep`）」。
+- 其他错误可在底部「命令输出」查看 `xfm deploy` 的完整日志，或先用「试运行」确认部署计划。
+
 ### 清理后文章不见了
 
 「清理」针对的是构建输出目录，不应删除 `content/`。如果源文件丢失，请先停止操作并检查项目备份，不要反复构建覆盖现场。
@@ -286,10 +325,10 @@ v1.0.0 是一个实用的第一版，但还不是全功能 IDE：
 - 站点标题和主题通过正则读取，不执行 JavaScript 配置；复杂表达式可能无法在卡片上正确显示。
 - 编辑器是 Markdown 源码编辑器，没有实时预览、图片拖拽和资源管理面板。
 - 预览在系统浏览器中打开，不嵌入桌面窗口。
-- 没有内置部署管理界面。
+- 删除内容会直接从磁盘移除文件，不进入回收站；需要可恢复请配合 Git 等版本管理。
 - Windows x64、Linux x64/ARM64、macOS Intel/Apple Silicon 均有发布包，但没有 Windows ARM64 包。
 
-如果你主要写 Markdown、管理少量站点，它能把日常操作从终端搬到图形界面；如果你需要复杂媒体管理、实时预览和可视化部署，仍应配合文件管理器、编辑器和 CI 使用。
+如果你主要写 Markdown、管理少量站点，它能把日常操作从终端搬到图形界面；如果你需要复杂媒体管理或实时预览，仍应配合文件管理器、编辑器使用。
 
 ## 项目与反馈
 
@@ -298,4 +337,4 @@ v1.0.0 是一个实用的第一版，但还不是全功能 IDE：
 - 下载发布版：[desktop-v1.0.0](https://github.com/xfm0797/xfm/releases/tag/desktop-v1.0.0)
 - xfmpress 内核：[github.com/xfm0797/xfm](https://github.com/xfm0797/xfm)
 
-安装 Node.js 和 xfmpress CLI 后，解压对应平台的包即可开始使用。遇到问题时，优先保留桌面端底部「命令输出」的内容，再结合 [命令行完全指南](/2026/11/21/xfmpress-cli/) 定位。
+首次启动会自动检测 Node.js 与 xfmpress，缺失时执行全局安装；也可以提前手动装好。解压对应平台的包即可开始使用。遇到问题时，优先保留桌面端底部「命令输出」的内容，再结合 [命令行完全指南](/2026/11/21/xfmpress-cli/) 定位。
