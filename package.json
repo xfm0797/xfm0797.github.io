@@ -10,10 +10,10 @@
   },
   "devDependencies": {
     "xfm-plugin-comments": "^0.4.18",
-    "xfm-plugin-rss": "^0.4.3",
-    "xfm-plugin-search": "^0.4.2",
+    "xfm-plugin-rss": "^0.4.4",
+    "xfm-plugin-search": "^0.4.4",
     "xfm-plugin-sitemap": "^0.4.2",
-    "xfmpress": "^0.4.25"
+    "xfmpress": "^0.4.27"
   },
   "dependencies": {
     "xfm-plugin-share": "^0.4.18"

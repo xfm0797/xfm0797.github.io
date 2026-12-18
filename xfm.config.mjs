@@ -22,6 +22,7 @@ export default {
       { title: '分类', url: '/categories/', translations: { en: { title: 'Categories', url: '/en/categories/' } } },
       { title: '归档', url: '/archives/', translations: { en: { title: 'Archives', url: '/en/archives/' } } },
       { title: '关于', url: '/about/', translations: { en: { title: 'About', url: '/en/about/' } } },
+      { title: '友链', url: '/friends/', translations: { en: { title: 'Friends', url: '/en/friends/' } } },
     ],
   },
   theme: 'themes/xfmpress-theme-anziyu',
