@@ -3,6 +3,7 @@ lang: en
 translationKey: xfmpress-math-mermaid
 title: Math and Diagrams: KaTeX & Mermaid
 date: 2026-11-21 08:30:00
+updated: 2026-12-18 16:50:00
 description: xfm-plugin-math renders KaTeX at build time (zero client JS, local fonts) and xfm-plugin-mermaid turns code blocks into diagrams, injecting the renderer only on pages that need it
 category: xfmpress
 tags: [xfmpress, tutorial]

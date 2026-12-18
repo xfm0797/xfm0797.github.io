@@ -3,6 +3,7 @@ lang: zh-CN
 translationKey: xfmpress-markdown
 title: Markdown 扩展语法：容器、脚注与代码高亮
 date: 2026-11-21 09:50:00
+updated: 2026-12-18 16:50:00
 description: xfmpress 在 GFM 之上的扩展——提示容器、代码块标题、引用式链接、脚注、Setext 标题与中文锚点
 category: xfmpress
 tags: [xfmpress, 教程]
@@ -36,6 +37,12 @@ const ok = true;
 语言别名做了归一，大小写不敏感，覆盖 `js / ts / java / c / cpp / go / rust / python / bash / json / yaml / html / css / vue / md` 等常见语言；未知语言降级为纯转义文本，不会报错。围栏首行的元信息（如 `{1,3-5}` 高亮范围）会被忽略。
 
 不想写围栏时，行首四个空格或一个 Tab 也能成缩进代码块，列表项内外都支持。
+
+0.4.26 起，代码围栏的语言名只保留字母、数字、下划线、`+`、`#`、`.` 与 `-`，避免恶意语言名破坏 `<pre>` 的 class 属性。未知语言仍按纯转义文本显示。
+
+## 内嵌 HTML 的缩进规则
+
+正文可以直接写 HTML，但**HTML 块内不要使用四空格缩进**：Markdown 会把缩进后的行解析成代码块，导致标签以源码形式显示。推荐让块级标签顶格书写，块内只保留必要的结构空格，并用 CSS 控制排版。
 
 ## 引用式链接
 

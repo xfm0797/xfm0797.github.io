@@ -3,6 +3,7 @@ lang: en
 translationKey: xfmpress-quick-start
 title: Quick Start: Create Your First xfmpress Site in 30 Seconds
 date: 2026-11-21 10:30:00
+updated: 2026-12-18 16:50:00
 description: From xfm create to xfm dev — get a blog with millisecond hot reload running as fast as possible
 category: xfmpress
 tags: [xfmpress, tutorial]
@@ -67,7 +68,7 @@ xfm dev                # default http://127.0.0.1:4173
 xfm dev --port=5000    # pick another port
 ```
 
-The hallmark is **millisecond hot reload**: Markdown, templates, and config all apply on save; the page refreshes via SSE and keeps its scroll position. CSS hot-swaps without even a refresh. The 404 page lists every available route, so typos are obvious at a glance.
+The hallmark is **millisecond hot reload**: Markdown, templates, and config all apply on save; the page refreshes via SSE and keeps its scroll position. CSS hot-swaps without even a refresh. Since 0.4.27, Markdown parse caching and a change queue make a single-file save on a 300-page site complete in ~30–40ms. The 404 page lists every available route, so typos are obvious at a glance.
 
 ## xfm build: production build
 
@@ -77,7 +78,7 @@ xfm build --incremental   # enable the incremental cache
 xfm build --drafts        # include drafts temporarily
 ```
 
-`dist/` contains pure static HTML + CSS with zero JavaScript dependencies (aside from small theme interactions) — any static host will do.
+`dist/` contains pure static HTML + CSS with zero JavaScript dependencies (aside from small theme interactions) — any static host will do. Before publishing, run `xfm doctor` for read-only checks; add `--json` for structured CI output.
 
 ## Creating content
 

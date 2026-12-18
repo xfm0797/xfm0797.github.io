@@ -3,6 +3,7 @@ lang: zh-CN
 translationKey: xfmpress-quick-start
 title: 快速上手：30 秒创建你的第一个 xfmpress 站点
 date: 2026-11-21 10:30:00
+updated: 2026-12-18 16:50:00
 description: 从 xfm create 到 xfm dev，最快速度跑起一个带热更新的博客站点
 category: xfmpress
 tags: [xfmpress, 教程]
@@ -67,7 +68,7 @@ xfm dev                # 默认 http://127.0.0.1:4173
 xfm dev --port=5000    # 换端口
 ```
 
-特点是**毫秒级热更新**：改 Markdown、改模板、改配置都是保存即生效，页面通过 SSE 自动刷新并保持滚动位置；CSS 单独热替换，连刷新都省了。404 页会列出当前所有可用路由，拼错地址一眼就能看出来。
+特点是**毫秒级热更新**：改 Markdown、改模板、改配置都是保存即生效，页面通过 SSE 自动刷新并保持滚动位置；CSS 单独热替换，连刷新都省了。0.4.27 起，开发模式会缓存 Markdown 解析结果并通过变更队列合并重建，300 篇站点保存单文件约 30–40 毫秒。404 页会列出当前所有可用路由，拼错地址一眼就能看出来。
 
 ## xfm build：生产构建
 
@@ -77,7 +78,7 @@ xfm build --incremental   # 启用增量缓存
 xfm build --drafts        # 临时把草稿也构建进去
 ```
 
-`dist/` 里是纯静态 HTML + CSS，零 JavaScript 依赖（主题自带的小交互除外），任何静态托管都能直接用。
+`dist/` 里是纯静态 HTML + CSS，零 JavaScript 依赖（主题自带的小交互除外），任何静态托管都能直接用。发布前建议运行 `xfm doctor` 做一次只读体检；需要给 CI 输出结构化结果时加 `--json`。
 
 ## 创建内容
 

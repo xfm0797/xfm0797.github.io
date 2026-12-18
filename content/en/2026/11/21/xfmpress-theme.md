@@ -3,6 +3,7 @@ lang: en
 translationKey: xfmpress-theme
 title: Theme Development: Building Your Own Theme from Scratch
 date: 2026-11-21 09:30:00
+updated: 2026-12-18 16:50:00
 description: Theme directory structure, the layout checklist and selection order, a minimal working theme in four files, asset bundling, and debugging tips
 category: xfmpress
 tags: [xfmpress, tutorial]
@@ -15,6 +16,9 @@ Themes need no bundling and no registration. Point at a directory, and at build 
 
 ```
 themes/my-theme/
+├── package.json        # required for an independently published theme
+├── theme.json          # optional: capabilities and layouts manifest (0.4.27)
+├── i18n/               # optional: zh-CN.json / en.json dictionaries (0.4.27)
 ├── theme.config.js     # optional: theme-level config
 ├── layouts/            # page skeletons (at least base.html)
 │   ├── base.html
@@ -41,7 +45,7 @@ themes/my-theme/
 
 Selection order: the front-matter `layout` → the config's `defaults.layout` → `page.html`. The home page always uses `index.html`, and aggregation pages always use `taxonomy.html`. **A missing layout means that kind of page simply isn't generated, without errors** — if the theme has no `archives.html`, there will be no `/archives/`.
 
-Two themes are built in: `default` (blog: home list + post page + right-hand TOC + dark/light mode) and `docs` (sidebar docs site, driven by `site.navGroups`).
+There are six official themes: `default`, `butterfly` (blogs), `docs` (sidebar documentation), `nav` (link directory), `company` (corporate sites) and `enterprise` (B2B catalogs). Each is published independently as `xfmpress-theme-*`; the first four keep bundled fallbacks, while the last two are npm-only. Since 0.4.27 all six include `theme.json`, and `default`, `docs` and `butterfly` also include Chinese and English dictionaries.
 
 ## A minimal theme from scratch
 
@@ -108,6 +112,25 @@ themes/my-theme/assets/fonts/a.woff2 → dist/assets/fonts/a.woff2
 ```
 
 In templates, build paths with `{{ site.assets }}style.css`, so switching themes or changing the prefix requires no template edits. The site's `public/` directory is a separate channel that lands directly in the output root — use it for fixed-path files like favicon and robots.txt.
+
+## Capability manifest and text dictionaries
+
+```json
+{
+  "capabilities": {
+    "listing": true,
+    "taxonomy": true,
+    "archives": true,
+    "toc": true,
+    "search": true,
+    "darkMode": true,
+    "i18n": ["zh-CN", "en"]
+  },
+  "layouts": { "index": "index.html", "post": "post.html" }
+}
+```
+
+`Theme#capability(name)` and `Theme#has(name)` expose the manifest. Put copy in `i18n/zh-CN.json` and `i18n/en.json`, then read it with `t('key')`. Missing keys fall back through exact match, normalization, the primary language, `zh-CN` and `en`. Run `xfm doctor` to validate manifests and dictionary keys.
 
 ## Debugging tips
 

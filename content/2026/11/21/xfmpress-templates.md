@@ -3,6 +3,7 @@ lang: zh-CN
 translationKey: xfmpress-templates
 title: 模板语法：变量、过滤器与模板继承
 date: 2026-11-21 09:40:00
+updated: 2026-12-18 16:50:00
 description: Nunjucks 风格的模板语法——输出转义、六种过滤器、条件循环、include 片段、extend/block 继承与完整模板上下文
 category: xfmpress
 tags: [xfmpress, 教程]
@@ -32,7 +33,17 @@ series: xfmpress使用教程
 <div class="prose">{{ content | safe }}</div>
 ```
 
-`{{ }}` 默认转义 `& < > " '`，普通字段直接写；正文 HTML 必须加 `| safe`。**未定义变量不抛错**，输出空字符串——`page.data.prev.title` 在 prev 不存在时安静得到 undefined，不会 TypeError。
+`{{ }}` 默认转义 `& < > " '`，普通字段直接写；正文 HTML 必须加 `| safe`。默认模式下**未定义变量不抛错**，输出空字符串——`page.data.prev.title` 在 prev 不存在时安静得到 undefined，不会 TypeError。
+
+0.4.27 起可开启严格模式：
+
+```js
+export default { templates: { strict: true } }
+```
+
+此时读取上下文中不存在的根变量会抛出 `TemplateError`，报错包含模板名与变量名，主线程和 worker 行为一致。未开启时也可以用 `xfm doctor` 做静态变量 lint；`lintTemplate(source, filename, { known })` 与 `Theme#lint(known)` 可从编程 API 调用。
+
+模板不能访问 `process`、`require`、`Function`、`globalThis`、`Buffer`、`eval`、定时器或 `fetch`，`constructor` / `__proto__` / `prototype` 也会被拦截。需要 Node.js 能力时，请提前在配置、数据文件或插件中计算。
 
 ## 过滤器
 
@@ -84,12 +95,16 @@ series: xfmpress使用教程
 
 每次渲染拿到的顶层键：
 
-- `site`——配置 + 聚合数据：`site.posts`（文章列表）、`site.tags` / `site.categories` / `site.series`（各含 name/url/count）、`site.nav`、`site.assets`、`site.base`
+- `site`——配置 + 聚合数据：`site.posts`（默认语言文章流）、`site.postsByLang`、`site.data`、`site.collections`、`site.helpers`、`site.tags` / `site.categories` / `site.series`、`site.nav`、`site.assets`、`site.base`
 - `page`——当前页：`page.url` / `page.title` / `page.date` / `page.tags` / `page.category`、`page.excerpt`、`page.readTime`、`page.toc`
 - `page.data`——最有用的一层：插件注入的跨页数据（`related` 相关文章、`prev` / `next` 上下篇）都挂这里
 - `content`——正文 HTML
 - `headings`——标题数组 `{ level, text, id }`
 - `pagination`——仅列表页有
+
+## 主题文案与能力清单
+
+0.4.27 起，主题可通过 `i18n/<lang>.json` 提供文案字典，在模板中用 `{{ t('ui.previous') }}` 读取，支持嵌套键、`{n}` 占位符和主语言回退。`theme.json` 可声明 `capabilities` 与 `layouts`，供引擎和 `xfm doctor` 查询；没有清单的旧主题仍使用源码探测。
 
 ## 一条重要规则：链接不用拼 base
 

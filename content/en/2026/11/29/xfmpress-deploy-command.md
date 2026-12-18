@@ -3,12 +3,13 @@ lang: en
 translationKey: xfmpress-deploy-command
 title: "xfm deploy: build and publish in one command (xfmpress 0.4.19)"
 date: 2026-11-29 20:30:00
+updated: 2026-12-18 16:50:00
 description: "0.4.19 adds the deploy command — git mode force-pushes an orphan commit to a remote branch, local mode mirrors dist into a directory, --dry-run previews everything; the npm package finally ships butterfly"
 category: xfmpress
 tags: [xfmpress, deployment]
 ---
 
-xfmpress shipped 0.4.19 today. The release adds exactly one feature, but it fills the gap former Hexo users miss most: **`xfm deploy`** — build and publish in a single, zero-dependency command. No hand-written push script, no GitHub Actions required.
+This guide introduces **`xfm deploy`** from 0.4.19 and is verified against xfmpress 0.4.27. It builds and publishes in one zero-dependency command, with no hand-written push script or GitHub Actions required. The target-directory, branch, dry-run and locking guards added in 0.4.20–0.4.23 still apply; the new `xfm doctor` can perform read-only pre-deployment checks.
 
 ```bash
 xfm deploy          # build + publish according to the deploy config

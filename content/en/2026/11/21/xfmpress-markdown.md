@@ -3,6 +3,7 @@ lang: en
 translationKey: xfmpress-markdown
 title: Extended Markdown Syntax: Containers, Footnotes, and Code Highlighting
 date: 2026-11-21 09:50:00
+updated: 2026-12-18 16:50:00
 description: xfmpress extensions on top of GFM — tip containers, code block titles, reference-style links, footnotes, Setext headings, and Chinese anchors
 category: xfmpress
 tags: [xfmpress, tutorial]
@@ -36,6 +37,12 @@ const ok = true;
 Language aliases are normalized and case-insensitive, covering common languages like `js / ts / java / c / cpp / go / rust / python / bash / json / yaml / html / css / vue / md`; unknown languages fall back to plain escaped text without errors. Meta information on the fence's first line (such as `{1,3-5}` highlight ranges) is ignored.
 
 If you don't want fences, four leading spaces or a tab also creates an indented code block, both inside and outside list items.
+
+Since 0.4.26, fence language names only retain letters, digits, underscore, `+`, `#`, `.` and `-`, preventing malformed names from breaking the `<pre>` class attribute. Unknown languages still render as escaped plain text.
+
+## Indentation inside embedded HTML
+
+Raw HTML is supported, but **do not indent lines inside an HTML block by four spaces**: Markdown treats them as an indented code block and displays the tags as source. Keep block tags at column zero and use CSS for layout instead.
 
 ## Reference-style links
 

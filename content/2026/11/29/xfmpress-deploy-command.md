@@ -3,12 +3,13 @@ lang: zh-CN
 translationKey: xfmpress-deploy-command
 title: xfm deploy：一条命令完成构建与部署（xfmpress 0.4.19）
 date: 2026-11-29 20:30:00
+updated: 2026-12-18 16:50:00
 description: 0.4.19 新增 deploy 命令——git 模式孤儿提交强推远程分支、local 模式同步本地目录，--dry-run 先看计划再动手；npm 包也首次带上 butterfly 主题
 category: xfmpress
 tags: [xfmpress, 部署]
 ---
 
-xfmpress 今天发了 0.4.19。这个版本只加了一样东西，但补的是从 Hexo 迁移过来时最想念的一块拼图：**`xfm deploy`**——构建和发布合成一条命令，零依赖，不需要手写推送脚本，也不依赖 GitHub Actions。
+本文介绍 0.4.19 引入的 **`xfm deploy`**，并已按 xfmpress 0.4.27 核对当前用法。它把构建和发布合成一条命令，零依赖，不需要手写推送脚本，也不依赖 GitHub Actions。0.4.20～0.4.23 补充的目标目录、分支、dry-run 与并发锁护栏至今仍然适用；0.4.27 新增的 `xfm doctor` 可在部署前做只读体检。
 
 ```bash
 xfm deploy          # 构建 + 按 deploy 配置发布

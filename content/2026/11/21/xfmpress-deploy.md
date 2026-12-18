@@ -3,6 +3,7 @@ lang: zh-CN
 translationKey: xfmpress-deploy
 title: 构建与部署：GitHub Pages、Netlify 与 Nginx
 date: 2026-11-21 09:00:00
+updated: 2026-12-18 16:50:00
 description: 产物结构、增量缓存原理、GitHub Pages / Netlify / Vercel / Nginx / 对象存储部署与子路径方案、上线检查清单
 category: xfmpress
 tags: [xfmpress, 教程]
@@ -112,7 +113,9 @@ location / {
 | 资源 200 | 开发者工具看 `assets/style.css` |
 | sitemap 数量对 | `grep -c "<loc>" dist/sitemap.xml` |
 | 草稿不漏 | 构建后搜草稿标题 |
-| 死链为零 | 装 deadlinks 插件设 `strict: true` |
+| 体检通过 | `xfm doctor`；CI 用 `--json`，error 时退出码为 1 |
+| 死链为零 | `xfm doctor --no-links` 可跳过，或装 deadlinks 插件设 `strict: true` |
+| 定时稿时区正确 | CI 设置 `TZ: Asia/Shanghai`，避免未来文章被提前跳过 |
 | 404 页存在 | 访问一个不存在的地址 |
 
 ## 常见问题

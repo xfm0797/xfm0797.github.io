@@ -3,6 +3,7 @@ lang: en
 translationKey: xfmpress-comments
 title: Comments: One Plugin, Ten Comment Services
 date: 2026-11-21 08:45:00
+updated: 2026-12-18 16:50:00
 description: xfm-plugin-comments plugs in giscus, waline, twikoo, disqus and seven more behind one provider switch, with per-provider validation and on-demand stylesheets
 category: xfmpress
 tags: [xfmpress, tutorial]
@@ -71,6 +72,17 @@ Services that ship their own styles (Waline, Gitalk, Artalk) get their CSS injec
 comments: false   # no comment section on this page (about / links pages)
 ---
 ```
+
+To explicitly enable a guestbook on a standalone page:
+
+```yaml
+---
+type: page
+comments: true
+---
+```
+
+This has been supported since 0.4.18 and works well for contact, submission or guestbook pages. For local development, temporarily set `comments.dev: true` to load third-party comment scripts; production builds do not need it.
 
 # Theme mounting point
 

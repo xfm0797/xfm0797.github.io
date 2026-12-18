@@ -3,7 +3,8 @@ lang: zh-CN
 translationKey: xfmpress-plugins
 title: 插件系统：钩子、官方插件与自定义插件
 date: 2026-11-21 09:20:00
-description: 内核不带插件——四种加载方式、六个钩子的语义与并行取舍、17 个官方插件、十分钟写一个自己的插件
+updated: 2026-12-18 16:50:00
+description: 内核不带插件——四种加载方式、钩子语义与并行取舍、18 个官方插件、apiVersion 与共享 helper
 category: xfmpress
 tags: [xfmpress, 教程]
 series: xfmpress使用教程
@@ -11,7 +12,7 @@ series: xfmpress使用教程
 
 # 内核不带任何插件
 
-`npm i -g xfmpress` 只装生成器与两套主题，其余能力全按需安装——和 Hexo 的思路一致：站点里装了什么，就有什么。
+`npm i -g xfmpress` 只装生成器与主题副本，其余能力全按需安装——和 Hexo 的思路一致：站点里装了什么，就有什么。主题也可以独立安装 `xfmpress-theme-*` 包，安装包优先于内核副本。
 
 ## 四种加载方式
 
@@ -42,11 +43,11 @@ npm i -D xfm-plugin-sitemap xfm-plugin-rss xfm-plugin-search
 - 注册了 `markdown` 钩子的站点**不启用 worker 池**（钩子跑在单页解析阶段，进线程来回序列化得不偿失）；`transformHtml` 不受影响
 - 跨页计算（如相关文章）放 `afterCollect` 只算一次；放单页钩子里 1000 页就要算 1000 次全站相似度
 
-## 17 个官方插件
+## 18 个官方插件
 
 **站点产物**：`sitemap`（sitemap.xml + robots.txt）、`rss`（feed.xml 全文）、`feed-json`（JSON Feed 1.1）、`llms`（llms.txt / llms-full.txt）、`search`（search.json + Ctrl/⌘+K 面板）、`pwa`（manifest + sw.js）、`redirect`（旧地址跳转页）、`reading-stats`
 
-**内容增强**：`math`（构建期 KaTeX 公式）、`mermaid`（图表，见[第 13 章](/2026/11/21/xfmpress-math-mermaid/)）
+**内容增强**：`math`（构建期 KaTeX 公式）、`mermaid`（图表，见[第 13 章](/2026/11/21/xfmpress-math-mermaid/)）、`share`（零依赖分享栏）
 
 **页面增强**：`seo`（canonical / Open Graph / Twitter Card / JSON-LD）、`related`（相关文章）、`minify`（HTML 压缩，跳过 pre/code/script/style）、`image-size`（给 img 补宽高，改善 CLS）、`deadlinks`（死链检查，strict 模式可让 CI 失败）、`comments`（十家评论系统：giscus / waline / twikoo / disqus 等，见[第 12 章](/2026/11/21/xfmpress-comments/)）、`analytics`（Umami / Plausible / GA / 百度统计）
 
@@ -64,6 +65,7 @@ module.exports = (site) => {
   const { plainText, absoluteUrl } = site.helpers;
   return {
     name: 'reading-index',
+    apiVersion: 1,
     afterBuild(site) {
       const index = site.documents.map((d) => ({
         title: d.title,
@@ -76,7 +78,9 @@ module.exports = (site) => {
 };
 ```
 
-`site.helpers` 提供四件工具：`plainText(html)` 去标签取纯文本、`absoluteUrl(config, url)` 拼绝对地址、`withBase` 补子路径、`normalizeBase` 规范化 base。`afterBuild` 拿到的 `site.documents[].html` 是正文 HTML 不含布局，做全文索引正合适。
+`site.helpers` 提供 `plainText(html)`、`absoluteUrl(config, url)`、`withBase`、`normalizeBase`、`applyBase`、`markdownPlain`、`escapeHtml`，0.4.27 起还提供 `slugify(text, fallback)`、转义插值的 `html` 标签模板（含 `html.safe()` / `html.escape()`）与 `localDay(date)`。`imageUrl` 对 `site.base` 幂等。`afterBuild` 拿到的 `site.documents[].html` 是正文 HTML 不含布局，做全文索引正合适。
+
+0.4.27 起插件可声明兼容的 `apiVersion`（当前 `API_VERSION = 1`）；省略时按 1 处理，旧插件继续兼容。声明的值不是有效整数或高于内核版本时，加载失败并给出明确错误。`xfm doctor` 也会检查插件 API 与 peerDependencies。
 
 发布到 npm 时按 `xfm-plugin-<name>` 命名，别人装上就会被自动发现。
 

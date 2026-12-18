@@ -3,6 +3,7 @@ lang: en
 translationKey: xfmpress-install
 title: What is xfmpress: Installation & Upgrades
 date: 2026-11-21 10:40:00
+updated: 2026-12-18 16:50:00
 description: Meet xfmpress — a zero-dependency static site generator for Node.js, with three ways to install and how to upgrade
 category: xfmpress
 tags: [xfmpress, tutorial]
@@ -16,9 +17,10 @@ xfmpress is a **zero-dependency** static site generator (SSG). The npm package i
 Key highlights:
 
 - **Zero runtime dependencies**: `npm install` pulls in exactly 1 package — no dependency tree.
-- **Fast**: multithreaded rendering + incremental builds. A 1000-page Chinese docs site cold-builds in ~5–6.5s, rebuilds in ~2.8s, and dev hot-rebuilds a single page in 2–7ms.
+- **Fast**: multithreaded rendering + incremental builds. A 1000-page Chinese docs site cold-builds in ~5–6.5s and rebuilds in ~2.8s; a single-page dev rebuild takes 2–7ms, and saving one file on a 300-page site takes ~30–40ms.
 - **Easy migration**: the template syntax is close to Nunjucks / Liquid, so Hexo theme authors can move over almost painlessly; the `scaffolds/` directory mirrors Hexo's.
-- **Plug-and-play**: the core ships no plugins — 15 official plugins install on demand with `npm i -D xfm-plugin-xxx`.
+- **Plug-and-play**: the core ships no plugins — 18 official plugins install on demand with `npm i -D xfm-plugin-xxx`.
+- **Diagnosable**: 0.4.27 adds the read-only `xfm doctor` command for configuration, theme, plugin API, template, dictionary and dead-link checks.
 
 ## Prerequisites
 
@@ -61,7 +63,7 @@ npm update -g xfmpress    # global
 npm update xfmpress       # project-local
 ```
 
-After upgrading, run `xfm info` to confirm the config loads, then `xfm clean && xfm build` for a fresh build. Version history lives in the "Releases" section of the official docs.
+After upgrading, run `xfm info` to confirm the config loads, then `xfm doctor` to check themes, plugins and templates. Use `xfm clean && xfm build` when a fresh build is needed. `doctor` writes nothing to `dist/` or `.xfm/` and exits with code 1 on errors. Version history lives in the site's Changelog category.
 
 ## Verify the install
 

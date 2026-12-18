@@ -3,6 +3,7 @@ lang: en
 translationKey: xfmpress-deploy
 title: Building and Deploying: GitHub Pages, Netlify, and Nginx
 date: 2026-11-21 09:00:00
+updated: 2026-12-18 16:50:00
 description: Output structure, how the incremental cache works, deployment to GitHub Pages / Netlify / Vercel / Nginx / object storage and subpath setups, plus a launch checklist
 category: xfmpress
 tags: [xfmpress, tutorial]
@@ -112,7 +113,9 @@ Set `site.base` to `'/blog/'` (leading and trailing slashes are required), and t
 | Assets return 200 | Check `assets/style.css` in devtools |
 | Sitemap count is right | `grep -c "<loc>" dist/sitemap.xml` |
 | No leaked drafts | Search draft titles after building |
-| Zero broken links | Install the deadlinks plugin with `strict: true` |
+| Doctor checks pass | `xfm doctor`; use `--json` in CI, where errors exit with code 1 |
+| Zero broken links | Use `xfm doctor --no-links` to skip this check, or install deadlinks with `strict: true` |
+| Scheduled-post timezone is correct | Set `TZ: Asia/Shanghai` in CI to avoid skipping future posts early |
 | 404 page exists | Visit a nonexistent address |
 
 ## Common problems

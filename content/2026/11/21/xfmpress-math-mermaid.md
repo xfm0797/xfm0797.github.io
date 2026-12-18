@@ -3,6 +3,7 @@ lang: zh-CN
 translationKey: xfmpress-math-mermaid
 title: 数学公式与图表：KaTeX 与 Mermaid
 date: 2026-11-21 08:30:00
+updated: 2026-12-18 16:50:00
 description: xfm-plugin-math 构建期 KaTeX 渲染（零客户端 JS、本地字体），xfm-plugin-mermaid 让代码块变成图表，只在含图表的页面注入渲染器
 category: xfmpress
 tags: [xfmpress, 教程]

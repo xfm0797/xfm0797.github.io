@@ -3,6 +3,7 @@ lang: zh-CN
 translationKey: xfmpress-config
 title: 配置详解：xfm.config.mjs 所有字段
 date: 2026-11-21 10:10:00
+updated: 2026-12-18 16:50:00
 description: 配置文件查找顺序、site 字段默认值、构建行为、分页与索引页、环境变量注入
 category: xfmpress
 tags: [xfmpress, 教程]
@@ -61,9 +62,11 @@ export default {
 | 字段 | 默认值 | 说明 |
 | --- | --- | --- |
 | `buildDrafts` | `false` | 生产构建是否包含草稿 |
+| `buildScheduled` | `false` | 是否纳入 `date` 在未来的文章；dev 始终可见 |
 | `workerThreshold` | `40` | 页面数达到该值才启用 worker 池 |
 | `workers` | `0` | 并发数，0 表示自动按任务量标定 |
 | `markdown.highlight` | `true` | 代码块语法高亮 |
+| `templates.strict` | `false` | 模板读取不存在的根变量时抛 `TemplateError`；0.4.27 起 |
 
 ## 分页与索引页
 
@@ -84,8 +87,32 @@ indexes: {
 | `contentDir` | `'content'` | Markdown 源目录 |
 | `outDir` | `'dist'` | 产物目录 |
 | `publicDir` | `'public'` | 原样拷贝的静态目录 |
-| `theme` | `'themes/default'` | `'default'` / `'docs'` / 主题路径 |
+| `theme` | `'themes/default'` | 短名、npm 主题包名或本地主题路径 |
 | `defaults.layout` | `'page.html'` | 无 layout 字段时的兜底 |
+| `dataDir` | `'data'` | JSON / YAML / JS / MJS 数据目录，映射为 `site.data` |
+| `collections` | `{}` | 自定义栏目，如 `projects: { dir: 'projects', perPage: 9 }` |
+
+主题解析顺序为**站点本地目录 → 已安装的 npm 主题包 → 内核副本**。`default`、`docs`、`butterfly`、`nav` 可安装对应的 `xfmpress-theme-*` 独立包；`company`、`enterprise` 仅通过 npm 分发。
+
+## 多语言与数据
+
+```js
+site: {
+  languages: ['zh-CN', 'en'],
+  i18n: { en: { description: 'English description' } },
+},
+dataDir: 'data',
+collections: {
+  projects: { dir: 'projects', perPage: 9, layout: 'collection.html' },
+},
+templates: { strict: true },
+```
+
+文章用 `lang` 与 `translationKey` 配对；数据文件映射到 `site.data`；集合条目默认不进入文章流，`posts: true` 可显式纳入。`templates.strict` 建议在老站点完成 `xfm doctor` 整改后开启。
+
+## 插件配置默认值
+
+常用配置还包括 `search.shardSize`（默认 200）、`related.limit`（3）、`seo.image`、`rss.limit`、`deploy` 等；只有对应插件安装或命令执行时才生效。完整示例可对照[插件系统](/2026/11/21/xfmpress-plugins/)与[SEO 和搜索](/2026/11/21/xfmpress-seo-search/)。
 
 ## 环境变量与多环境
 

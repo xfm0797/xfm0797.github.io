@@ -1,7 +1,7 @@
 ---
 title: XFM Desktop 桌面端：下载、安装与使用教程
 date: 2026-12-17 18:10:00
-updated: 2026-12-17 19:20:00
+updated: 2026-12-18 16:50:00
 category: xfmpress
 tags:
   - xfmpress
@@ -12,7 +12,7 @@ cover: /assets/xfm-desktop.png
 translationKey: xfmpress-desktop
 ---
 
-如果你不想一直待在终端里敲 `xfm create`、`xfm build`、`xfm new`，现在有了另一种选择：**XFM Desktop**。
+如果你不想一直待在终端里敲 `xfm create`、`xfm build`、`xfm new`，现在有了另一种选择：**XFM Desktop**。本文按桌面端 v1.1.0 与 xfmpress 0.4.27 核对；桌面端最低 CLI 要求仍为 0.4.19，新版 CLI 的 `doctor` 等命令可在终端中配合使用。
 
 它是 `xfm` 仓库 [`go-xfmpress` 分支 `desktop/` 目录](https://github.com/xfm0797/xfm/tree/go-xfmpress/desktop) 开发的官方桌面工作台，**v1.1.0 已于 2026-12-17 发布**。相比首版，v1.1.0 在启动时自动检查并全局安装 Node.js 与 xfmpress，新增内容删除、站点管理里的「部署设置」和首页「一键部署」。一句话概括它的定位：
 

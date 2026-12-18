@@ -3,6 +3,7 @@ lang: en
 translationKey: xfmpress-content
 title: Organizing Content: Directories as URLs and front-matter
 date: 2026-11-21 10:00:00
+updated: 2026-12-18 16:50:00
 description: How the content directory maps to URLs, every front-matter field, the three roles of posts/pages/drafts, Page Bundles, and scheduled publishing
 category: xfmpress
 tags: [xfmpress, tutorial]
@@ -31,7 +32,7 @@ url: /about-me/
 
 Non-ASCII paths work too — the real directory name is restored on disk, so filenames in Chinese won't 404.
 
-## Every front-matter field
+## Core front-matter fields
 
 | Field | Description |
 | --- | --- |
@@ -47,6 +48,11 @@ Non-ASCII paths work too — the real directory name is restored on disk, so fil
 | `draft` | When `true`, skipped in production builds |
 | `toc` | When `false`, no table of contents is generated |
 | `type` | Set to `page` to exclude from post lists, RSS, and prev/next navigation |
+| `lang` | Page language, used with `site.languages` |
+| `translationKey` | Shared key linking translations for language switching and `hreflang` |
+| `url` / `permalink` / `slug` | Override the generated page URL |
+
+Plugins also read per-page fields such as `comments`, `search`, `rss`, `sitemap`, `related`, `noindex`, `image` and `canonical`; see the corresponding plugin guides.
 
 Two date details: date-only values (`2026-11-10`) are interpreted as a **local calendar day**, so they never shift a day earlier due to time zones; timestamps with a timezone offset keep their original value. A UTF-8 BOM from Windows editors doesn't affect parsing.
 

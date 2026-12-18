@@ -3,6 +3,7 @@ lang: zh-CN
 translationKey: xfmpress-content
 title: 内容组织：目录即 URL 与 front-matter
 date: 2026-11-21 10:00:00
+updated: 2026-12-18 16:50:00
 description: content 目录与 URL 的对应规则、front-matter 全部字段、文章页面草稿三种角色、Page Bundle 与定时发布
 category: xfmpress
 tags: [xfmpress, 教程]
@@ -31,7 +32,7 @@ url: /about-me/
 
 非 ASCII 路径同样可用，落盘时会还原成真实目录名，中文文件名不会 404。
 
-## front-matter 全部字段
+## front-matter 核心字段
 
 | 字段 | 说明 |
 | --- | --- |
@@ -47,6 +48,11 @@ url: /about-me/
 | `draft` | `true` 时生产构建跳过 |
 | `toc` | `false` 时不生成目录 |
 | `type` | 设为 `page` 不进文章列表、RSS 与上下篇 |
+| `lang` | 当前页语言，配合 `site.languages` 使用 |
+| `translationKey` | 同一文章各语言译文的共同标识，用于语言切换与 `hreflang` |
+| `url` / `permalink` / `slug` | 固定页面地址 |
+
+插件还会读取 `comments`、`search`、`rss`、`sitemap`、`related`、`noindex`、`image`、`canonical` 等页面级字段，含义见对应插件教程。
 
 两个日期细节：只有日期的值（`2026-11-10`）按**本地日历日**解释，不会因为时区漂移早一天；带时区偏移的时间戳保持原值。Windows 编辑器的 UTF-8 BOM 不影响解析。
 

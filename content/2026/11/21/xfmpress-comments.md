@@ -3,6 +3,7 @@ lang: zh-CN
 translationKey: xfmpress-comments
 title: 评论系统：一套插件接入十家评论服务
 date: 2026-11-21 08:45:00
+updated: 2026-12-18 16:50:00
 description: xfm-plugin-comments 统一接入 giscus、waline、twikoo、disqus 等十家评论系统，provider 一键切换、按 provider 校验必填项、样式按需注入
 category: xfmpress
 tags: [xfmpress, 教程]
@@ -71,6 +72,17 @@ Waline、Gitalk、Artalk 这类需要自带样式的服务，插件**只在真�
 comments: false   # 本页不出评论区（关于页、友链页常用）
 ---
 ```
+
+独立页面显式开启留言板：
+
+```yaml
+---
+type: page
+comments: true
+---
+```
+
+这是 0.4.18 起支持的能力，适合联系页、提交页或友链留言板。本地开发时如需加载第三方评论脚本，可临时设置 `comments.dev: true`；生产环境无需此项。
 
 # 主题侧的挂载点
 

@@ -2,7 +2,7 @@
 lang: en
 title: XFM Desktop: download, installation and usage guide
 date: 2026-12-17 18:10:00
-updated: 2026-12-17 19:20:00
+updated: 2026-12-18 16:50:00
 category: xfmpress
 tags:
   - xfmpress
@@ -13,7 +13,7 @@ cover: /assets/xfm-desktop.png
 translationKey: xfmpress-desktop
 ---
 
-If you would rather not type `xfm create`, `xfm build` and `xfm new` all day, there is now a graphical alternative: **XFM Desktop**.
+If you would rather not type `xfm create`, `xfm build` and `xfm new` all day, there is now a graphical alternative: **XFM Desktop**. This guide is verified against Desktop v1.1.0 and xfmpress 0.4.27; the desktop minimum CLI requirement remains 0.4.19, and newer commands such as `doctor` can be used alongside it in a terminal.
 
 It is the official desktop workbench developed in [`desktop/` on the `go-xfmpress` branch](https://github.com/xfm0797/xfm/tree/go-xfmpress/desktop) of the `xfm` repository. **v1.1.0 was released on 2026-12-17**. It adds automatic startup checks that install Node.js and xfmpress globally when missing, content deletion, deploy settings in site management and one-click deploy on the home page. In one sentence:
 

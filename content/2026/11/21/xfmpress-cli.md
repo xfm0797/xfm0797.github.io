@@ -1,16 +1,16 @@
 ---
 lang: zh-CN
 translationKey: xfmpress-cli
-title: 命令行完全指南：create / dev / build / new / deploy / clean / info
+title: 命令行完全指南：create / dev / build / new / deploy / clean / info / doctor
 date: 2026-11-21 10:20:00
-updated: 2026-12-06 19:20:00
-description: xfmpress 全部七个命令的选项、别名、安全边界与典型用法，含 0.4.19 新增的 xfm deploy（已更新至 0.4.24）
+updated: 2026-12-18 16:50:00
+description: xfmpress 全部八个命令的选项、别名、安全边界与典型用法，含 0.4.27 新增的只读体检命令 xfm doctor
 category: xfmpress
 tags: [xfmpress, 教程]
 series: xfmpress使用教程
 ---
 
-本文覆盖 xfmpress 的全部七个命令，已按 **0.4.24** 更新。`deploy` 是 0.4.19 新增的第七个命令，0.4.20～0.4.23 又给它补上了安全护栏——这部分是本文相对旧版变化最大的地方。
+本文覆盖 xfmpress 的全部八个命令，已按 **0.4.27** 更新。`deploy` 是 0.4.19 新增的第七个命令，0.4.20～0.4.23 补上了安全护栏；0.4.27 新增第八个命令 `doctor`，用于只读体检与 CI 诊断。
 
 # 命令行一览
 
@@ -23,6 +23,7 @@ series: xfmpress使用教程
 | `xfm deploy [目录]` | 按配置构建并部署（git 推远程分支 / local 同步本地目录），0.4.19 起 |
 | `xfm clean [目录]` | 清理产物与缓存 |
 | `xfm info [目录]` | 查看最终生效的配置与部署目标 |
+| `xfm doctor [目录]` | 只读体检：Node、配置、主题、插件、模板变量、文案与死链；`--json` / `--no-links`，0.4.27 起 |
 
 除 `new` 必须在站点根目录运行外，其余命令都接受 `[目录]` 参数指定站点路径，不传就是当前目录。全局选项：`-h` / `--help` 帮助，`-v` / `--version` 版本。命令名写错会给最接近的建议（`xfm buils` → "did you mean `xfm build`?"）。
 
@@ -45,7 +46,7 @@ xfm dev --port=4173 --host=127.0.0.1
 
 - `--port`：端口，默认 4173（也可在配置 `server.port` 里改）
 - `--host=0.0.0.0`：让同网段设备访问
-- 配置文件本身也在监听范围内，改 `xfm.config.mjs` 保存即重建，不需要重启
+- 配置文件本身也在监听范围内，改 `xfm.config.mjs` 保存即重建，不需要重启；0.4.27 起使用 Markdown 解析缓存与变更队列，重建期间到达的编辑不会丢失
 - 插件生成的文件（如 `search.json`、`sitemap.xml`）也由 dev 服务器提供，没有对应源路由时会回退到插件输出
 
 ## build：生产构建
@@ -115,6 +116,17 @@ xfm deploy --keep                # local 模式保留目标目录里的多余文
 - 同一站点同时只允许一个部署（`.xfm/deploy.lock` 文件锁，僵死进程自动清理），防止两次并发互删临时仓库
 
 完整用法与排错见 [xfm deploy：一条命令完成构建与部署](/2026/11/29/xfmpress-deploy-command/) 和[部署教程](/2026/11/21/xfmpress-deploy/)。
+
+## doctor：只读站点体检
+
+```bash
+xfm doctor                 # 检查当前站点
+xfm doctor ./my-site       # 检查指定站点
+xfm doctor --json          # 输出结构化结果，适合 CI
+xfm doctor --no-links      # 跳过渲染和站内死链检查
+```
+
+检查 Node 版本、配置、输出目录、`site.base` / `site.url` 配对、主题能力清单、插件 API 与 peer 版本、内容目录、模板变量 lint、主题文案字典和站内死链。命令**不写 `dist/` 或 `.xfm/`**；任何检查项为 error 时退出码为 1，warning 不导致失败。`--no-links` 适合只需要快速检查配置与兼容性的场景。
 
 ## clean 与 info
 

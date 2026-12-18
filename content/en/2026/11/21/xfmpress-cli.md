@@ -1,16 +1,16 @@
 ---
 lang: en
 translationKey: xfmpress-cli
-title: Complete CLI Guide: create / dev / build / new / deploy / clean / info
+title: Complete CLI Guide: create / dev / build / new / deploy / clean / info / doctor
 date: 2026-11-21 10:20:00
-updated: 2026-12-06 19:20:00
-description: Options, aliases, safety boundaries and typical usage for all seven xfmpress commands, including 0.4.19's xfm deploy (updated through 0.4.24)
+updated: 2026-12-18 16:50:00
+description: Options, aliases, safety boundaries and typical usage for all eight xfmpress commands, including the read-only xfm doctor introduced in 0.4.27
 category: xfmpress
 tags: [xfmpress, tutorial]
 series: xfmpress guide
 ---
 
-This guide covers all seven xfmpress commands and is updated through **0.4.24**. `deploy` joined the lineup in 0.4.19, and 0.4.20–0.4.23 added its safety guards — the biggest change from older versions of this page.
+This guide covers all eight xfmpress commands and is updated through **0.4.27**. `deploy` joined in 0.4.19, 0.4.20–0.4.23 added its safety guards, and 0.4.27 introduced the eighth command, `doctor`, for read-only diagnostics and CI checks.
 
 # CLI overview
 
@@ -23,6 +23,7 @@ This guide covers all seven xfmpress commands and is updated through **0.4.24**.
 | `xfm deploy [dir]` | Build and publish per config (git push / local sync), since 0.4.19 |
 | `xfm clean [dir]` | Remove build output and cache |
 | `xfm info [dir]` | Show the final effective config and deploy target |
+| `xfm doctor [dir]` | Read-only checks for Node, config, themes, plugins, template variables, dictionaries and dead links; `--json` / `--no-links`, since 0.4.27 |
 
 Every command except `new` accepts a `[dir]` argument to specify the site path; when omitted, the current directory is used. Global flags: `-h` / `--help` and `-v` / `--version`. A mistyped command suggests the closest match (`xfm buils` → "did you mean `xfm build`?").
 
@@ -45,7 +46,7 @@ xfm dev --port=4173 --host=127.0.0.1
 
 - `--port`: the port, defaults to 4173 (also changeable via `server.port` in the config)
 - `--host=0.0.0.0`: make the server reachable from other devices on the same network
-- The config file itself is watched too — saving changes to `xfm.config.mjs` triggers a rebuild, no restart needed
+- The config file itself is watched too — saving changes to `xfm.config.mjs` triggers a rebuild, no restart needed; since 0.4.27, Markdown parse caching and a change queue prevent edits made during a rebuild from being lost
 - Plugin outputs (`search.json`, `sitemap.xml`, …) are served too, falling back to plugin files when no source route matches
 
 ## build: production build
@@ -115,6 +116,17 @@ xfm deploy --keep                # local mode: preserve extraneous destination f
 - Only one deploy runs per site at a time (`.xfm/deploy.lock` file lock with stale-pid cleanup), so concurrent runs cannot delete each other's temp repo
 
 For the full walkthrough, see [xfm deploy: build and publish in one command](/en/2026/11/29/xfmpress-deploy-command/) and the [deploy guide](/en/2026/11/21/xfmpress-deploy/).
+
+## doctor: read-only site checks
+
+```bash
+xfm doctor                 # check the current site
+xfm doctor ./my-site       # check a specific site
+xfm doctor --json          # structured output for CI
+xfm doctor --no-links      # skip rendering and internal dead-link checks
+```
+
+Checks cover the Node version, configuration, output directory, `site.base` / `site.url` pairing, theme capabilities, plugin API and peer versions, content, template-variable lint, theme dictionaries and internal dead links. Nothing is written to `dist/` or `.xfm/`. Any error produces exit code 1; warnings do not fail the command.
 
 ## clean and info
 
