@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  
+  
+  <title>源码注释 D14｜internal/ui/embed.go：给调试用的 HTTP 模式提供一份内嵌前端 · XFMpress</title>
+  <meta name="description" content="拆解只有 20 行的 embed.go：go:embed web/* 与 main.go 的 frontend/dist 为什么是两份资源、fs.Sub 剥掉目录前缀后交给 http.FileServer、panic 为什么在这里可以接受，以及 ui/web 三份文件如何与 frontend/ 保持同步。">
+  <meta name="theme-color" content="#425aef">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/favicon-512.png">
+  <meta property="og:site_name" content="XFMpress">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="源码注释 D14｜internal/ui/embed.go：给调试用的 HTTP 模式提供一份内嵌前端 · XFMpress">
+  <meta property="og:description" content="拆解只有 20 行的 embed.go：go:embed web/* 与 main.go 的 frontend/dist 为什么是两份资源、fs.Sub 剥掉目录前缀后交给 http.FileServer、panic 为什么在这里可以接受，以及 ui/web 三份文件如何与 frontend/ 保持同步。">
+  <meta property="og:url" content="https://xfm0797.github.io/2026/12/17/src-desktop-ui-embed/">
+  <meta property="og:image" content="https://xfm0797.github.io/assets/cover-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="XFMpress" href="/feed.xml">
+  
+  <link rel="alternate" hreflang="zh-CN" href="https://xfm0797.github.io/2026/12/17/src-desktop-ui-embed/">
+  <link rel="alternate" hreflang="en" href="https://xfm0797.github.io/en/2026/12/17/src-desktop-ui-embed/">
+  
+  <link rel="stylesheet" href="/assets/style.css">
+  
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+<style>
+.xfm-share{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--border,#e6e6e6)}
+.xfm-share-label{font-size:.88rem;color:var(--muted,#888)}
+.xfm-share a{display:inline-block;padding:.22rem .85rem;border:1px solid var(--border,#d9d9d9);border-radius:999px;font-size:.85rem;line-height:1.5;color:inherit;text-decoration:none;transition:color .15s,border-color .15s}
+.xfm-share a:hover{color:var(--c);border-color:var(--c)}
+.xfm-share-toast{position:fixed;left:50%;bottom:2.5rem;transform:translateX(-50%);background:#333;color:#fff;padding:.4rem 1rem;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999}
+.xfm-share-toast.show{opacity:.92}
+@media (prefers-color-scheme:dark){.xfm-share{border-top-color:var(--border,#333)}.xfm-share a{border-color:var(--border,#3a3a3a)}}
+</style>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <header class="site-nav" id="site-nav">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="/">
+      <span class="nav-avatar" aria-hidden="true">xfm</span>
+      <span class="nav-title">XFMpress</span>
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="/">首页</a>
+      <a href="/categories/">分类</a>
+      <a href="/archives/">归档</a>
+      <a href="/about/">关于</a>
+      <a href="/friends/">友链</a>
+      
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="nav-menu-btn" type="button" aria-label="菜单" aria-controls="nav-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="nav-icon-btn" type="button" data-search-open aria-label="搜索" title="搜索（Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <a class="nav-icon-btn nav-lang-btn" href="/en/2026/12/17/src-desktop-ui-embed/" title="Switch to English"><span class="nav-lang-text">EN</span></a>
+      <button class="nav-icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-drawer" id="nav-drawer">
+    <a href="/">首页</a>
+    <a href="/categories/">分类</a>
+    <a href="/archives/">归档</a>
+    <a href="/about/">关于</a>
+    <a href="/friends/">友链</a>
+    
+  </nav>
+</header>
+
+
+  <main class="site-main">
+    
+<article class="post-page">
+  
+  <header class="post-hero" style="background-image:url('/assets/cover-default.png')">
+    <div class="post-hero-mask">
+      <div class="post-hero-crumbs">
+        <a href="/categories/代码注释/">代码注释</a>
+        <span>发布于 2026-12-17</span>
+      </div>
+      <h1 class="post-hero-title">源码注释 D14｜internal/ui/embed.go：给调试用的 HTTP 模式提供一份内嵌前端</h1>
+      <div class="post-hero-meta">
+        
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          5 分钟阅读
+        </span>
+        <a class="meta-chip" href="/tags/xfm desktop/"># xfm desktop</a><a class="meta-chip" href="/tags/源码/"># 源码</a><a class="meta-chip" href="/tags/代码注释/"># 代码注释</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    <div class="post-content-wrap">
+      <div class="post-content-card">
+        <div class="prose"><p><code>internal/ui/embed.go</code> 只有 20 行，作用是让 <code>Server.Handler()</code> 的最后一行 <code>mux.Handle(&quot;/&quot;, ui.Handler())</code> 能返回前端页面。它服务于<strong>调试与测试</strong>：用浏览器打开桌面端的界面、或写 Go 测试时用 <code>httptest</code> 起一个完整的前后端，而不需要启动 Wails 窗口。</p>
+<h2 id="它依赖谁">它依赖谁</h2>
+<div class="code-block"><pre class="language-go"><code><span class="hl-c">// Package ui embeds the desktop application's web frontend.</span>
+<span class="hl-k">package</span> ui
+
+<span class="hl-k">import</span> (
+	<span class="hl-s">&quot;embed&quot;</span>
+	<span class="hl-s">&quot;io/fs&quot;</span>
+	<span class="hl-s">&quot;net/http&quot;</span>
+)
+
+<span class="hl-c">//go:embed web/*</span>
+<span class="hl-k">var</span> assets embed.FS
+
+<span class="hl-c">// Handler serves the embedded UI at the site root.</span>
+<span class="hl-k">func</span> Handler() http.Handler {
+	sub, err := fs.Sub(assets, <span class="hl-s">&quot;web&quot;</span>)
+	<span class="hl-k">if</span> err != <span class="hl-k">nil</span> {
+		panic(err)
+	}
+	<span class="hl-k">return</span> http.FileServer(http.FS(sub))
+}</code></pre></div>
+<h2 id="编写思路">编写思路</h2>
+<ol><li><strong>两份资源、两个入口</strong>：正式运行时 Wails 用的是 <code>main.go</code> 里的 <code>//go:embed all:frontend/dist</code>；这份 <code>web/*</code> 是给 <code>Handler()</code> 用的。两者为什么不合一？Wails 的 <code>AssetServer</code> 只需要 <code>dist</code>，而 <code>ui</code> 包若引用 <code>frontend/dist</code> 会跨包嵌入（<code>go:embed</code> 不能 <code>..</code> 向上），所以把三份文件复制到 <code>internal/ui/web/</code>。</li><li><strong>剥掉 <code>web</code> 前缀</strong>：<code>//go:embed web/*</code> 嵌进来的路径是 <code>web/index.html</code>、<code>web/app.js</code>，直接扔给 <code>http.FileServer</code> 会变成 <code>/web/index.html</code>；<code>fs.Sub(assets, &quot;web&quot;)</code> 把它变成根目录，URL 才能和 Wails 模式一致（<code>/</code>、<code>/style.css</code>、<code>/app.js</code>）。</li><li><strong><code>http.FileServer</code> 足够</strong>：只是本地调试用的静态文件服务，没有路由、没有模板、没有 gzip，标准库这行就够了。</li></ol>
+<h2 id="关键代码">关键代码</h2>
+<h3 id="1-web-与-web">1. <code>web/*</code> 与 <code>web/</code></h3>
+<div class="code-block"><pre class="language-go"><code><span class="hl-c">//go:embed web/*</span>
+<span class="hl-k">var</span> assets embed.FS</code></pre></div>
+<p>写 <code>web/*</code> 而不是 <code>web</code>，嵌入的是 <code>web</code> 目录下的文件且不会再把 <code>web</code> 这一层塞进 <code>embed.FS</code> 的根——不过 <code>fs.Sub</code> 两种写法都能处理，这里的选择与 <code>main.go</code> 的 <code>all:frontend/dist</code> 对应：明确到具体目录，不把 <code>embed.go</code> 自己或同目录其它文件带进去。</p>
+<h3 id="2-fs-sub-与-panic">2. fs.Sub 与 panic</h3>
+<div class="code-block"><pre class="language-go"><code>sub, err := fs.Sub(assets, <span class="hl-s">&quot;web&quot;</span>)
+<span class="hl-k">if</span> err != <span class="hl-k">nil</span> {
+	panic(err)
+}</code></pre></div>
+<p><code>fs.Sub</code> 只有在子目录不存在时才会返回错误，而 <code>web</code> 目录是编译期就确定存在的（<code>go:embed</code> 找不到匹配会直接编译失败），所以这里的 <code>err</code> 实际上永远为 nil。用 <code>panic</code> 而不是返回 error，是因为 <code>Handler()</code> 的签名（<code>http.Handler</code>）要直接塞进 <code>mux.Handle(&quot;/&quot;, ui.Handler())</code>；如果改成 <code>(http.Handler, error)</code>，每个调用点都要多写两行错误处理，换不来任何运行期收益。这属于「不可达错误可以 panic」的合理场景。</p>
+<h3 id="3-同步机制-三份文件手工保持一致">3. 同步机制：三份文件手工保持一致</h3>
+<p><code>internal/ui/web/</code> 下有 <code>index.html</code>、<code>style.css</code>、<code>app.js</code>，它们是 <code>frontend/</code> 同名文件的副本：</p>
+<div class="code-block"><pre class="language-bash"><code><span class="hl-c"># 开发时的同步做法（等价于 frontend/build.js 的复制 + wails build 的打包）</span>
+<span class="hl-k">cp</span> frontend/index.html frontend/style.css frontend/app.js internal/ui/web/</code></pre></div>
+<p><code>frontend/build.js</code> 只负责把这三个文件复制到 <code>frontend/dist</code> 给 Wails 用，不会更新 <code>internal/ui/web</code>。所以改完前端要记得两边都同步，否则 Wails 窗口显示新界面、HTTP 调试模式还是旧页面，很容易误以为「改的没生效」。</p>
+<h2 id="几个容易忽略的细节">几个容易忽略的细节</h2>
+<ul class="md-list"><li><strong>没有自定义 404</strong>：<code>http.FileServer</code> 找不到文件返回纯文本 <code>404 page not found</code>，而不是 <code>index.html</code>；这个模式不是 SPA，前端只有单个页面，不需要 history fallback。</li><li><strong><code>ui.Handler()</code> 每次调用都新建一个 <code>http.FileServer</code></strong>，但 <code>Handler()</code> 只在 <code>Server.Handler()</code> 里调用一次，没有性能问题。</li><li>**<code>go:embed web/*</code> 会匹配到 <code>web</code> 下的所有文件**，包括未来可能加的 <code>.map</code>、图片等，无需改代码；但如果是以 <code>.</code> 或 <code>_</code> 开头的文件则不会被匹配到（需要 <code>all:web</code>）。</li><li><strong><code>internal/ui/web</code> 和 <code>frontend/dist</code> 都在版本控制里</strong>：虽然根 <code>.gitignore</code> 忽略了 <code>dist/</code>，但 <code>frontend/dist</code> 是 <code>go:embed</code> 的编译期输入，必须随仓库提供，否则 <code>go build</code> 直接失败；<code>ui/web</code> 同理。改前端后要同时更新三处（<code>frontend/</code> 源文件、<code>frontend/dist</code>、<code>internal/ui/web</code>）。</li></ul>
+<h2 id="相关阅读">相关阅读</h2>
+<ul class="md-list"><li><a href="/2026/12/17/src-desktop-main/">源码注释 D01｜main.go</a></li><li><a href="/2026/12/17/src-desktop-app-server/">源码注释 D07｜internal/app/server.go</a></li><li><a href="/2026/12/17/src-desktop-frontend-build/">源码注释 D18｜frontend/build.js 与 dev-server.js</a></li></ul></div>
+      </div>
+
+      
+      <section class="xfm-share" data-share-networks="weibo,wechat,qq,qzone,twitter,telegram,copy" aria-label="分享"><span class="xfm-share-label">分享到</span><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-ui-embed%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D14%EF%BD%9Cinternal%2Fui%2Fembed.go%EF%BC%9A%E7%BB%99%E8%B0%83%E8%AF%95%E7%94%A8%E7%9A%84%20HTTP%20%E6%A8%A1%E5%BC%8F%E6%8F%90%E4%BE%9B%E4%B8%80%E4%BB%BD%E5%86%85%E5%B5%8C%E5%89%8D%E7%AB%AF" style="--c:#e6162d" target="_blank" rel="noopener" title="分享到微博"><span>微博</span></a>
+<a href="#" style="--c:#07c160" data-share-copy data-share-url="https://xfm0797.github.io/2026/12/17/src-desktop-ui-embed/" data-share-msg="链接已复制，可在微信中粘贴分享" title="微信"><span>微信</span></a>
+<a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-ui-embed%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D14%EF%BD%9Cinternal%2Fui%2Fembed.go%EF%BC%9A%E7%BB%99%E8%B0%83%E8%AF%95%E7%94%A8%E7%9A%84%20HTTP%20%E6%A8%A1%E5%BC%8F%E6%8F%90%E4%BE%9B%E4%B8%80%E4%BB%BD%E5%86%85%E5%B5%8C%E5%89%8D%E7%AB%AF&amp;summary=" style="--c:#12b7f5" target="_blank" rel="noopener" title="分享到QQ 好友"><span>QQ 好友</span></a>
+<a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-ui-embed%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D14%EF%BD%9Cinternal%2Fui%2Fembed.go%EF%BC%9A%E7%BB%99%E8%B0%83%E8%AF%95%E7%94%A8%E7%9A%84%20HTTP%20%E6%A8%A1%E5%BC%8F%E6%8F%90%E4%BE%9B%E4%B8%80%E4%BB%BD%E5%86%85%E5%B5%8C%E5%89%8D%E7%AB%AF" style="--c:#f5b60d" target="_blank" rel="noopener" title="分享到QQ 空间"><span>QQ 空间</span></a>
+<a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-ui-embed%2F&amp;text=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D14%EF%BD%9Cinternal%2Fui%2Fembed.go%EF%BC%9A%E7%BB%99%E8%B0%83%E8%AF%95%E7%94%A8%E7%9A%84%20HTTP%20%E6%A8%A1%E5%BC%8F%E6%8F%90%E4%BE%9B%E4%B8%80%E4%BB%BD%E5%86%85%E5%B5%8C%E5%89%8D%E7%AB%AF" style="--c:#1da1f2" target="_blank" rel="noopener" title="分享到X"><span>X</span></a>
+<a href="https://t.me/share/url?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-ui-embed%2F&amp;text=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D14%EF%BD%9Cinternal%2Fui%2Fembed.go%EF%BC%9A%E7%BB%99%E8%B0%83%E8%AF%95%E7%94%A8%E7%9A%84%20HTTP%20%E6%A8%A1%E5%BC%8F%E6%8F%90%E4%BE%9B%E4%B8%80%E4%BB%BD%E5%86%85%E5%B5%8C%E5%89%8D%E7%AB%AF" style="--c:#26a5e4" target="_blank" rel="noopener" title="分享到Telegram"><span>Telegram</span></a>
+<a href="#" style="--c:#5f6368" data-share-copy data-share-url="https://xfm0797.github.io/2026/12/17/src-desktop-ui-embed/" data-share-msg="链接已复制" title="复制链接"><span>复制链接</span></a></section>
+      <nav class="post-pn">
+        <a class="pn-card prev" href="/2026/12/17/src-desktop-xfm-platform/"><span class="pn-label">上一篇</span><span class="pn-title">源码注释 D06｜internal/xfm/platform_*.go：20 行代码让子进程不弹黑框</span></a>
+        
+        <a class="pn-card next" href="/2026/12/17/src-desktop-main/"><span class="pn-label">下一篇</span><span class="pn-title">源码注释 D01｜main.go：Wails 窗口怎么把前端和 Go 后端绑在一起</span></a>
+        
+      </nav>
+
+      
+
+      
+      
+      <section class="post-comments" id="comments">
+        <h2 class="section-title">评论</h2>
+        <div class="post-comments-body" id="waline" data-xfm-comments></div>
+      </section>
+      
+    </div>
+
+    
+    <aside class="post-toc-wrap">
+      
+<nav class="toc" id="toc" aria-label="目录">
+  <div class="toc-title">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    文章目录
+  </div>
+  <ul>
+    <li class="toc-h2"><a href="#它依赖谁">它依赖谁</a></li>
+    <li class="toc-h2"><a href="#编写思路">编写思路</a></li>
+    <li class="toc-h2"><a href="#关键代码">关键代码</a></li>
+    <li class="toc-h3"><a href="#1-web-与-web">1. web/ 与 web/</a></li>
+    <li class="toc-h3"><a href="#2-fs-sub-与-panic">2. fs.Sub 与 panic</a></li>
+    <li class="toc-h3"><a href="#3-同步机制-三份文件手工保持一致">3. 同步机制：三份文件手工保持一致</a></li>
+    <li class="toc-h2"><a href="#几个容易忽略的细节">几个容易忽略的细节</a></li>
+    <li class="toc-h2"><a href="#相关阅读">相关阅读</a></li>
+    
+  </ul>
+</nav>
+
+
+    </aside>
+    
+  </div>
+<script type="module">import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';init({"el":"#waline","serverURL":"https://waline.xfm.qzz.io","path":"/2026/12/17/src-desktop-ui-embed/","lang":"zh-CN","dark":"html[data-theme=\"dark\"]","requiredMeta":["nick","mail"],"login":"enable","commentSorting":"newest"});</script>
+
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-icons">
+      <a href="/feed.xml" aria-label="RSS" title="RSS 订阅">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 11a9 9 0 0 1 9 9h3A12 12 0 0 0 4 8v3zm0-7a16 16 0 0 1 16 16h3A19 19 0 0 0 4 1v3zm2 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+      </a>
+      <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      </a>
+    </div>
+    <p class="copyright">© XFMpress · xfm</p>
+    <p class="powered">由 <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener">xfmpress</a> <span class="powered-version">0.4.27</span> 强力驱动</p>
+  </div>
+</footer>
+
+
+  <button class="back-top" id="back-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="img-mask" id="img-mask" aria-hidden="true"><img src="" alt=""></div>
+
+  <script src="/assets/main.js" defer></script>
+  <script src="/assets/search.js" defer data-index="/search.json"></script>
+  <script>
+    (function(){
+      var k='xfm-theme', r=document.documentElement;
+      var s=localStorage.getItem(k);
+      if(s) r.dataset.theme=s;
+      else if(window.matchMedia('(prefers-color-scheme: dark)').matches) r.dataset.theme='dark';
+    })();
+  </script>
+</body>
+</html>
+<script>
+(function(){
+  function toast(msg){
+    var t=document.querySelector('.xfm-share-toast');
+    if(!t){t=document.createElement('div');t.className='xfm-share-toast';document.body.appendChild(t);}
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);
+  }
+  function legacyCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-share-copy]');
+    if(!el)return;
+    e.preventDefault();
+    var url=el.getAttribute('data-share-url')||location.href;
+    var done=function(){toast(el.getAttribute('data-share-msg')||'已复制');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){legacyCopy(url);done();});
+    }else{legacyCopy(url);done();}
+  });
+})();
+</script>

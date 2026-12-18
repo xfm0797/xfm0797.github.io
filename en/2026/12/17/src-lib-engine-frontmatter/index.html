@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  
+  
+  <title>Source notes 07 | lib/engine/frontmatter.js: a dependency-free YAML subset parser · XFMpress</title>
+  <meta name="description" content="No js-yaml — 154 lines of hand-written front-matter parsing. parseScalar handles quotes, numbers and inline lists; parseYaml does indentation recursion and lists of objects; block scalars | and &gt; have a baseline-indentation trap; and a UTF-8 BOM used to disable the whole block.">
+  <meta name="theme-color" content="#425aef">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/favicon-512.png">
+  <meta property="og:site_name" content="XFMpress">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Source notes 07 | lib/engine/frontmatter.js: a dependency-free YAML subset parser · XFMpress">
+  <meta property="og:description" content="No js-yaml — 154 lines of hand-written front-matter parsing. parseScalar handles quotes, numbers and inline lists; parseYaml does indentation recursion and lists of objects; block scalars | and &gt; have a baseline-indentation trap; and a UTF-8 BOM used to disable the whole block.">
+  <meta property="og:url" content="https://xfm0797.github.io/en/2026/12/17/src-lib-engine-frontmatter/">
+  <meta property="og:image" content="https://xfm0797.github.io/assets/cover-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="XFMpress" href="/feed.xml">
+  
+  <link rel="alternate" hreflang="en" href="https://xfm0797.github.io/en/2026/12/17/src-lib-engine-frontmatter/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xfm0797.github.io/2026/12/17/src-lib-engine-frontmatter/">
+  
+  <link rel="stylesheet" href="/assets/style.css">
+  
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+<style>
+.xfm-share{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--border,#e6e6e6)}
+.xfm-share-label{font-size:.88rem;color:var(--muted,#888)}
+.xfm-share a{display:inline-block;padding:.22rem .85rem;border:1px solid var(--border,#d9d9d9);border-radius:999px;font-size:.85rem;line-height:1.5;color:inherit;text-decoration:none;transition:color .15s,border-color .15s}
+.xfm-share a:hover{color:var(--c);border-color:var(--c)}
+.xfm-share-toast{position:fixed;left:50%;bottom:2.5rem;transform:translateX(-50%);background:#333;color:#fff;padding:.4rem 1rem;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999}
+.xfm-share-toast.show{opacity:.92}
+@media (prefers-color-scheme:dark){.xfm-share{border-top-color:var(--border,#333)}.xfm-share a{border-color:var(--border,#3a3a3a)}}
+</style>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <header class="site-nav" id="site-nav">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="/">
+      <span class="nav-avatar" aria-hidden="true">xfm</span>
+      <span class="nav-title">XFMpress</span>
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="/en/">Home</a>
+      <a href="/en/categories/">Categories</a>
+      <a href="/en/archives/">Archives</a>
+      <a href="/en/about/">About</a>
+      <a href="/en/friends/">Friends</a>
+      
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="nav-menu-btn" type="button" aria-label="菜单" aria-controls="nav-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="nav-icon-btn" type="button" data-search-open aria-label="搜索" title="搜索（Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <a class="nav-icon-btn nav-lang-btn" href="/2026/12/17/src-lib-engine-frontmatter/" title="切换到中文"><span class="nav-lang-text">中文</span></a>
+      <button class="nav-icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-drawer" id="nav-drawer">
+    <a href="/en/">Home</a>
+    <a href="/en/categories/">Categories</a>
+    <a href="/en/archives/">Archives</a>
+    <a href="/en/about/">About</a>
+    <a href="/en/friends/">Friends</a>
+    
+  </nav>
+</header>
+
+
+  <main class="site-main">
+    
+<article class="post-page">
+  
+  <header class="post-hero" style="background-image:url('/assets/cover-default.png')">
+    <div class="post-hero-mask">
+      <div class="post-hero-crumbs">
+        <a href="/categories/code-notes/">code-notes</a>
+        <span>Published on 2026-12-17</span>
+      </div>
+      <h1 class="post-hero-title">Source notes 07 | lib/engine/frontmatter.js: a dependency-free YAML subset parser</h1>
+      <div class="post-hero-meta">
+        
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          8 min read
+        </span>
+        <a class="meta-chip" href="/tags/xfmpress/"># xfmpress</a><a class="meta-chip" href="/tags/source/"># source</a><a class="meta-chip" href="/tags/code-notes/"># code-notes</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    <div class="post-content-wrap">
+      <div class="post-content-card">
+        <div class="prose"><p>The <code>--- ... ---</code> block at the top of every Markdown file is front-matter. xfmpress does not depend on js-yaml; it ships its own YAML subset parser — good enough, zero dependencies, and forgiving when an author makes a mistake.</p>
+<h2 id="what-it-supports">What it supports</h2>
+<p>One line at the top of the file states the scope:</p>
+<div class="code-block"><pre class="language-text"><code>Supported: key: value, nested indentation, - lists, inline [a, b], &quot;quotes&quot;, and raw booleans/numbers/dates</code></pre></div>
+<p>Anchors, multi-document streams and complex flow syntax are not supported — site front-matter never needs them.</p>
+<h2 id="key-code">Key code</h2>
+<h3 id="1-parsescalar-typing-a-single-value">1. parseScalar: typing a single value</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">function</span> parseScalar(raw) {
+  <span class="hl-k">const</span> v = raw.trim();
+  <span class="hl-k">if</span> (v === <span class="hl-s">''</span> || v === <span class="hl-s">'~'</span> || v === <span class="hl-s">'null'</span>) <span class="hl-k">return</span> <span class="hl-k">null</span>;
+  <span class="hl-k">if</span> (v === <span class="hl-s">'true'</span>) <span class="hl-k">return</span> <span class="hl-k">true</span>;
+  <span class="hl-k">if</span> (v === <span class="hl-s">'false'</span>) <span class="hl-k">return</span> <span class="hl-k">false</span>;
+  <span class="hl-k">if</span> (/^-?\d+(\.\d+)?$/.test(v)) <span class="hl-k">return</span> Number(v);      <span class="hl-c">// integer / decimal</span>
+  <span class="hl-k">if</span> (v.startsWith(<span class="hl-s">'&quot;'</span>) &amp;&amp; v.endsWith(<span class="hl-s">'&quot;'</span>) &amp;&amp; v.length &gt;= <span class="hl-n">2</span>) {
+    <span class="hl-c">// Double quotes allow \&quot; and \n; JSON semantics restore them (fallback to naive slicing on failure)</span>
+    <span class="hl-k">try</span> { <span class="hl-k">return</span> JSON.parse(v); } <span class="hl-k">catch</span> { <span class="hl-k">return</span> v.slice(<span class="hl-n">1</span>, -<span class="hl-n">1</span>).replace(/\\n/g, <span class="hl-s">'\n'</span>); }
+  }
+  <span class="hl-k">if</span> (v.startsWith(<span class="hl-s">&quot;'&quot;</span>) &amp;&amp; v.endsWith(<span class="hl-s">&quot;'&quot;</span>) &amp;&amp; v.length &gt;= <span class="hl-n">2</span>) {
+    <span class="hl-k">return</span> v.slice(<span class="hl-n">1</span>, -<span class="hl-n">1</span>).replace(/<span class="hl-s">''</span>/g, <span class="hl-s">&quot;'&quot;</span>);        <span class="hl-c">// in YAML single quotes, '' means one single quote</span>
+  }
+  <span class="hl-k">if</span> (v.startsWith(<span class="hl-s">'['</span>) &amp;&amp; v.endsWith(<span class="hl-s">']'</span>)) {
+    <span class="hl-k">return</span> v.slice(<span class="hl-n">1</span>, -<span class="hl-n">1</span>).split(<span class="hl-s">','</span>).map((x) =&gt; parseScalar(x)).filter((x) =&gt; x !== <span class="hl-k">null</span>);
+  }
+  <span class="hl-k">if</span> (v.startsWith(<span class="hl-s">'{'</span>) &amp;&amp; v.endsWith(<span class="hl-s">'}'</span>)) { <span class="hl-c">/* inline object a: 1, b: 2 */</span> }
+  <span class="hl-k">return</span> v;                                             <span class="hl-c">// everything else stays a string, e.g. the date 2026-12-17</span>
+}</code></pre></div>
+<p>A few details:</p>
+<ul class="md-list"><li><strong>Dates stay strings</strong>: <code>2026-12-17 19:00:00</code> does not match the number regex and is returned unchanged. Date formatting happens later in <code>formatDate</code> in <code>site.js</code>, avoiding the timezone shift caused by <code>new Date('2026-12-17')</code> being treated as UTC midnight.</li><li><strong>Double quotes go through <code>JSON.parse</code></strong>: that restores <code>&quot;a \&quot;b\&quot;&quot;</code> and <code>\n</code> correctly; if parsing fails (for example an invalid escape inside quotes) it falls back to naive slicing instead of throwing.</li><li><strong>Inline list <code>.filter((x) =&gt; x !== null)</code></strong>: empty entries in <code>tags: [a, , b]</code> are dropped so the tag list never contains a <code>null</code>.</li></ul>
+<h3 id="2-parseyaml-two-recursive-branches">2. parseYaml: two recursive branches</h3>
+<p>The top-level <code>parseBlock(minIndent)</code> decides from the current line whether it is parsing a list or an object:</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">if</span> (/^\s*-\s|^\s*-$/.test(first)) {
+  <span class="hl-c">// list branch</span>
+  <span class="hl-k">while</span> (i &lt; lines.length) {
+    <span class="hl-k">const</span> l = lines[i];
+    <span class="hl-k">if</span> (!l.trim() || l.trim().startsWith(<span class="hl-s">'#'</span>)) { i++; <span class="hl-k">continue</span>; }   <span class="hl-c">// skip blank lines and comments</span>
+    <span class="hl-k">if</span> (indent(l) &lt; minIndent || !/^\s*-(\s|$)/.test(l)) <span class="hl-k">break</span>;     <span class="hl-c">// indentation dropped = list ended</span>
+    <span class="hl-k">const</span> rest = l.trim().slice(<span class="hl-n">1</span>).trim();
+    i++;
+    <span class="hl-k">if</span> (!rest) {
+      arr.push(parseBlock(indent(l) + <span class="hl-n">1</span>));         <span class="hl-c">// &quot;-&quot; followed by a newline: recurse into the child block</span>
+    } <span class="hl-k">else</span> <span class="hl-k">if</span> (/^[^:]+:(\s|$)/.test(rest)) {
+      <span class="hl-c">// list item is an object: - title: Home</span>
+      <span class="hl-k">const</span> obj = {};
+      <span class="hl-k">const</span> objIndent = indent(l) + <span class="hl-n">2</span>;
+      ...
+      <span class="hl-c">// Following keys at the same indentation (url: /about/) go into the same object</span>
+      <span class="hl-k">while</span> (i &lt; lines.length &amp;&amp; lines[i].trim() &amp;&amp; indent(lines[i]) &gt;= objIndent &amp;&amp; !/^\s*-(\s|$)/.test(lines[i])) { ... }
+      arr.push(obj);
+    } <span class="hl-k">else</span> {
+      arr.push(parseScalar(rest));                 <span class="hl-c">// plain list item</span>
+    }
+  }
+  <span class="hl-k">return</span> arr;
+}</code></pre></div>
+<p>The &quot;list item is an object&quot; branch is essential: <code>site.nav</code> and <code>discover</code> config both look like this:</p>
+<div class="code-block"><pre class="language-yaml"><code>nav:
+  - title: Home
+    url: /
+  - title: About
+    url: /about/</code></pre></div>
+<p><code>objIndent = indent(l) + 2</code> assumes <code>-</code> is followed by one space; the second <code>while</code> keeps pulling lines with indentation ≥ that value into the same object until the next <code>-</code>.</p>
+<h3 id="3-block-scalars-and-baseline-indentation-must-come-from-the-first-non-empty-line">3. Block scalars <code>|</code> and <code>&gt;</code>: baseline indentation must come from the first non-empty line</h3>
+<p>This has the longest comment in the file because it caused a real bug:</p>
+<div class="code-block"><pre class="language-js"><code>} <span class="hl-k">else</span> <span class="hl-k">if</span> (val === <span class="hl-s">'|'</span> || val === <span class="hl-s">'&gt;'</span>) {
+  <span class="hl-c">// The baseline indentation of a block scalar must come from the first non-empty line.</span>
+  <span class="hl-c">// If that line happens to be blank, taking lines[i] gives 0 and following sibling keys</span>
+  <span class="hl-c">// (date / tags) would be swallowed as block content.</span>
+  <span class="hl-k">const</span> parentIndent = indent(l);
+  <span class="hl-k">let</span> j = i;
+  <span class="hl-k">while</span> (j &lt; lines.length &amp;&amp; !lines[j].trim()) j++;      <span class="hl-c">// skip blank lines to find the first non-empty one</span>
+  <span class="hl-k">const</span> nextIndent = j &lt; lines.length ? indent(lines[j]) : -<span class="hl-n">1</span>;
+  <span class="hl-k">if</span> (nextIndent &lt;= parentIndent) {
+    <span class="hl-c">// no genuinely indented content: treat as an empty block, do not consume following sibling keys</span>
+    obj[key] = <span class="hl-s">''</span>;
+    <span class="hl-k">continue</span>;
+  }
+  <span class="hl-k">const</span> baseIndent = nextIndent;
+  <span class="hl-k">const</span> body = [];
+  <span class="hl-k">while</span> (i &lt; lines.length &amp;&amp; (!lines[i].trim() || indent(lines[i]) &gt;= baseIndent)) {
+    body.push(lines[i].slice(baseIndent));               <span class="hl-c">// strip the baseline indentation</span>
+    i++;
+  }
+  obj[key] = val === <span class="hl-s">'|'</span> ? body.join(<span class="hl-s">'\n'</span>).replace(/\n+$/, <span class="hl-s">''</span>) : body.join(<span class="hl-s">' '</span>).trim();
+}</code></pre></div>
+<p>The scenario: <code>description: |</code> followed by a blank line. Measuring indentation on <code>lines[i]</code> directly yields 0, so every following sibling key is consumed as block content — <code>date</code> and <code>tags</code> vanish, and authors have a hard time seeing why. The fix scans forward for the first non-empty line, and adds the &quot;no indented content means empty block&quot; guard.</p>
+<p><code>|</code> keeps newlines (trimming trailing blank lines) and <code>&gt;</code> folds to spaces — matching YAML's literal / folded semantics.</p>
+<h3 id="4-parsefrontmatter-bom-and-boundaries">4. parseFrontMatter: BOM and boundaries</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">function</span> parseFrontMatter(raw) {
+  <span class="hl-c">// Windows editors often save files as UTF-8 with BOM; the BOM makes startsWith('---') fail,</span>
+  <span class="hl-c">// turning the entire front-matter block into body text (title falls back to the filename, date/layout lost)</span>
+  <span class="hl-k">const</span> src = <span class="hl-k">typeof</span> raw === <span class="hl-s">'string'</span> &amp;&amp; raw.charCodeAt(<span class="hl-n">0</span>) === <span class="hl-n">0xfeff</span> ? raw.slice(<span class="hl-n">1</span>) : raw;
+  <span class="hl-k">if</span> (!src.startsWith(<span class="hl-s">'---'</span>)) <span class="hl-k">return</span> { data: {}, content: src, raw: src };
+  <span class="hl-k">const</span> end = src.indexOf(<span class="hl-s">'\n---'</span>, <span class="hl-n">3</span>);
+  <span class="hl-k">if</span> (end === -<span class="hl-n">1</span>) <span class="hl-k">return</span> { data: {}, content: src, raw: src };
+  <span class="hl-k">const</span> head = src.slice(<span class="hl-n">4</span>, end);            <span class="hl-c">// skip the leading &quot;---\n&quot;</span>
+  <span class="hl-k">let</span> content = src.slice(end + <span class="hl-n">4</span>);          <span class="hl-c">// skip the four characters &quot;\n---&quot;</span>
+  <span class="hl-k">if</span> (content.startsWith(<span class="hl-s">'\n'</span>)) content = content.slice(<span class="hl-n">1</span>);
+  <span class="hl-k">let</span> data;
+  <span class="hl-k">try</span> { data = parseYaml(head) || {}; } <span class="hl-k">catch</span> (e) { data = {}; }   <span class="hl-c">// parse failure falls back to {}, never breaks the build</span>
+  <span class="hl-k">return</span> { data: data || {}, content, raw: src };
+}</code></pre></div>
+<p>Three robustness decisions:</p>
+<ol><li><strong>BOM handling</strong>: <code>0xfeff</code> is far too common on Windows, so strip it before checking;</li><li><strong>Parse failures do not throw</strong>: return an empty object, and the page degrades to a plain content page without front-matter — at least the build still succeeds;</li><li><strong><code>raw</code> is returned untouched</strong>: tools that modify front-matter (such as write-back operations) need the original text.</li></ol>
+<h2 id="exports">Exports</h2>
+<div class="code-block"><pre class="language-js"><code>module.exports = { parseFrontMatter, parseYaml, parseScalar };</code></pre></div>
+<p><code>parseYaml</code> and <code>parseScalar</code> are exported additionally because <code>.yaml</code> data files under <code>data/</code> and the JSON in <code>config.js</code> reuse the same parsing logic.</p>
+<h2 id="further-reading">Further reading</h2>
+<ul class="md-list"><li><a href="/en/2026/12/17/src-lib-cli-scaffolds/">Source notes 16 | lib/cli/scaffolds.js</a></li><li><a href="/en/2026/12/17/src-lib-engine-site/">Source notes 14 | lib/engine/site.js</a></li></ul></div>
+      </div>
+
+      
+      <section class="xfm-share" data-share-networks="weibo,wechat,qq,qzone,twitter,telegram,copy" aria-label="分享"><span class="xfm-share-label">Share to</span><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-lib-engine-frontmatter%2F&amp;title=Source%20notes%2007%20%7C%20lib%2Fengine%2Ffrontmatter.js%3A%20a%20dependency-free%20YAML%20subset%20parser" style="--c:#e6162d" target="_blank" rel="noopener" title="Share to Weibo"><span>Weibo</span></a>
+<a href="#" style="--c:#07c160" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/17/src-lib-engine-frontmatter/" data-share-msg="Link copied — paste it in WeChat to share" title="微信"><span>WeChat</span></a>
+<a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-lib-engine-frontmatter%2F&amp;title=Source%20notes%2007%20%7C%20lib%2Fengine%2Ffrontmatter.js%3A%20a%20dependency-free%20YAML%20subset%20parser&amp;summary=" style="--c:#12b7f5" target="_blank" rel="noopener" title="Share to QQ"><span>QQ</span></a>
+<a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-lib-engine-frontmatter%2F&amp;title=Source%20notes%2007%20%7C%20lib%2Fengine%2Ffrontmatter.js%3A%20a%20dependency-free%20YAML%20subset%20parser" style="--c:#f5b60d" target="_blank" rel="noopener" title="Share to Qzone"><span>Qzone</span></a>
+<a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-lib-engine-frontmatter%2F&amp;text=Source%20notes%2007%20%7C%20lib%2Fengine%2Ffrontmatter.js%3A%20a%20dependency-free%20YAML%20subset%20parser" style="--c:#1da1f2" target="_blank" rel="noopener" title="Share to X"><span>X</span></a>
+<a href="https://t.me/share/url?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-lib-engine-frontmatter%2F&amp;text=Source%20notes%2007%20%7C%20lib%2Fengine%2Ffrontmatter.js%3A%20a%20dependency-free%20YAML%20subset%20parser" style="--c:#26a5e4" target="_blank" rel="noopener" title="Share to Telegram"><span>Telegram</span></a>
+<a href="#" style="--c:#5f6368" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/17/src-lib-engine-frontmatter/" data-share-msg="Link copied" title="复制链接"><span>Copy link</span></a></section>
+      <nav class="post-pn">
+        <a class="pn-card prev" href="/en/2026/12/17/src-lib-engine-helpers/"><span class="pn-label">Previous</span><span class="pn-title">Source notes 06 | lib/engine/helpers.js: a stable toolkit for plugins, and why it has only seven functions</span></a>
+        
+        <a class="pn-card next" href="/en/2026/12/17/src-lib-engine-config/"><span class="pn-label">Next</span><span class="pn-title">Source notes 03 | lib/engine/config.js: where config comes from and how defaults are merged</span></a>
+        
+      </nav>
+
+      
+
+      
+      
+      <section class="post-comments" id="comments">
+        <h2 class="section-title">Comments</h2>
+        <div class="post-comments-body" id="waline" data-xfm-comments></div>
+      </section>
+      
+    </div>
+
+    
+    <aside class="post-toc-wrap">
+      
+<nav class="toc" id="toc" aria-label="Table of contents">
+  <div class="toc-title">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    On This Page
+  </div>
+  <ul>
+    <li class="toc-h2"><a href="#what-it-supports">What it supports</a></li>
+    <li class="toc-h2"><a href="#key-code">Key code</a></li>
+    <li class="toc-h3"><a href="#1-parsescalar-typing-a-single-value">1. parseScalar: typing a single value</a></li>
+    <li class="toc-h3"><a href="#2-parseyaml-two-recursive-branches">2. parseYaml: two recursive branches</a></li>
+    <li class="toc-h3"><a href="#3-block-scalars-and-baseline-indentation-must-come-from-the-first-non-empty-line">3. Block scalars | and &gt;: baseline indentation must come from the first non-empty line</a></li>
+    <li class="toc-h3"><a href="#4-parsefrontmatter-bom-and-boundaries">4. parseFrontMatter: BOM and boundaries</a></li>
+    <li class="toc-h2"><a href="#exports">Exports</a></li>
+    <li class="toc-h2"><a href="#further-reading">Further reading</a></li>
+    
+  </ul>
+</nav>
+
+
+    </aside>
+    
+  </div>
+<script type="module">import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';init({"el":"#waline","serverURL":"https://waline.xfm.qzz.io","path":"/en/2026/12/17/src-lib-engine-frontmatter/","lang":"en","dark":"html[data-theme=\"dark\"]","requiredMeta":["nick","mail"],"login":"enable","commentSorting":"newest"});</script>
+
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-icons">
+      <a href="/feed.xml" aria-label="RSS" title="RSS 订阅">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 11a9 9 0 0 1 9 9h3A12 12 0 0 0 4 8v3zm0-7a16 16 0 0 1 16 16h3A19 19 0 0 0 4 1v3zm2 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+      </a>
+      <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      </a>
+    </div>
+    <p class="copyright">© XFMpress · xfm</p>
+    <p class="powered">Powered by <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener">xfmpress</a> <span class="powered-version">0.4.27</span></p>
+  </div>
+</footer>
+
+
+  <button class="back-top" id="back-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="img-mask" id="img-mask" aria-hidden="true"><img src="" alt=""></div>
+
+  <script src="/assets/main.js" defer></script>
+  <script src="/assets/search.js" defer data-index="/search.json"></script>
+  <script>
+    (function(){
+      var k='xfm-theme', r=document.documentElement;
+      var s=localStorage.getItem(k);
+      if(s) r.dataset.theme=s;
+      else if(window.matchMedia('(prefers-color-scheme: dark)').matches) r.dataset.theme='dark';
+    })();
+  </script>
+</body>
+</html>
+<script>
+(function(){
+  function toast(msg){
+    var t=document.querySelector('.xfm-share-toast');
+    if(!t){t=document.createElement('div');t.className='xfm-share-toast';document.body.appendChild(t);}
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);
+  }
+  function legacyCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-share-copy]');
+    if(!el)return;
+    e.preventDefault();
+    var url=el.getAttribute('data-share-url')||location.href;
+    var done=function(){toast(el.getAttribute('data-share-msg')||'已复制');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){legacyCopy(url);done();});
+    }else{legacyCopy(url);done();}
+  });
+})();
+</script>

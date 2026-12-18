@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  
+  
+  <title>Source notes D06 | internal/xfm/platform_*.go: 20 lines that stop child processes flashing a console · XFMpress</title>
+  <meta name="description" content="Reading platform_windows.go and platform_other.go — how go:build constraints compile two implementations, why the CREATE_NO_WINDOW value must be written by hand, why SysProcAttr is initialised when nil, and which calls flash a console if HideWindow is forgotten.">
+  <meta name="theme-color" content="#425aef">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/favicon-512.png">
+  <meta property="og:site_name" content="XFMpress">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Source notes D06 | internal/xfm/platform_*.go: 20 lines that stop child processes flashing a console · XFMpress">
+  <meta property="og:description" content="Reading platform_windows.go and platform_other.go — how go:build constraints compile two implementations, why the CREATE_NO_WINDOW value must be written by hand, why SysProcAttr is initialised when nil, and which calls flash a console if HideWindow is forgotten.">
+  <meta property="og:url" content="https://xfm0797.github.io/en/2026/12/17/src-desktop-xfm-platform/">
+  <meta property="og:image" content="https://xfm0797.github.io/assets/cover-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="XFMpress" href="/feed.xml">
+  
+  <link rel="alternate" hreflang="en" href="https://xfm0797.github.io/en/2026/12/17/src-desktop-xfm-platform/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xfm0797.github.io/2026/12/17/src-desktop-xfm-platform/">
+  
+  <link rel="stylesheet" href="/assets/style.css">
+  
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+<style>
+.xfm-share{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--border,#e6e6e6)}
+.xfm-share-label{font-size:.88rem;color:var(--muted,#888)}
+.xfm-share a{display:inline-block;padding:.22rem .85rem;border:1px solid var(--border,#d9d9d9);border-radius:999px;font-size:.85rem;line-height:1.5;color:inherit;text-decoration:none;transition:color .15s,border-color .15s}
+.xfm-share a:hover{color:var(--c);border-color:var(--c)}
+.xfm-share-toast{position:fixed;left:50%;bottom:2.5rem;transform:translateX(-50%);background:#333;color:#fff;padding:.4rem 1rem;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999}
+.xfm-share-toast.show{opacity:.92}
+@media (prefers-color-scheme:dark){.xfm-share{border-top-color:var(--border,#333)}.xfm-share a{border-color:var(--border,#3a3a3a)}}
+</style>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <header class="site-nav" id="site-nav">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="/">
+      <span class="nav-avatar" aria-hidden="true">xfm</span>
+      <span class="nav-title">XFMpress</span>
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="/en/">Home</a>
+      <a href="/en/categories/">Categories</a>
+      <a href="/en/archives/">Archives</a>
+      <a href="/en/about/">About</a>
+      <a href="/en/friends/">Friends</a>
+      
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="nav-menu-btn" type="button" aria-label="菜单" aria-controls="nav-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="nav-icon-btn" type="button" data-search-open aria-label="搜索" title="搜索（Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <a class="nav-icon-btn nav-lang-btn" href="/2026/12/17/src-desktop-xfm-platform/" title="切换到中文"><span class="nav-lang-text">中文</span></a>
+      <button class="nav-icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-drawer" id="nav-drawer">
+    <a href="/en/">Home</a>
+    <a href="/en/categories/">Categories</a>
+    <a href="/en/archives/">Archives</a>
+    <a href="/en/about/">About</a>
+    <a href="/en/friends/">Friends</a>
+    
+  </nav>
+</header>
+
+
+  <main class="site-main">
+    
+<article class="post-page">
+  
+  <header class="post-hero" style="background-image:url('/assets/cover-default.png')">
+    <div class="post-hero-mask">
+      <div class="post-hero-crumbs">
+        <a href="/categories/code-notes/">code-notes</a>
+        <span>Published on 2026-12-17</span>
+      </div>
+      <h1 class="post-hero-title">Source notes D06 | internal/xfm/platform_*.go: 20 lines that stop child processes flashing a console</h1>
+      <div class="post-hero-meta">
+        
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          9 min read
+        </span>
+        <a class="meta-chip" href="/tags/xfm desktop/"># xfm desktop</a><a class="meta-chip" href="/tags/source/"># source</a><a class="meta-chip" href="/tags/code-notes/"># code-notes</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    <div class="post-content-wrap">
+      <div class="post-content-card">
+        <div class="prose"><p>Together these two files are under 30 lines, yet they decide how good Windows feels: <strong>every time the desktop app calls <code>xfm</code>, <code>npm</code>, <code>winget</code> or <code>git</code>, without <code>CREATE_NO_WINDOW</code> in <code>SysProcAttr</code> a black console window flashes on screen (or stays for seconds)</strong>.</p>
+<h2 id="what-it-depends-on">What it depends on</h2>
+<div class="code-block"><pre class="language-go"><code><span class="hl-c">//go:build windows</span>
+<span class="hl-k">package</span> xfm
+
+<span class="hl-k">import</span> (
+	<span class="hl-s">&quot;os/exec&quot;</span>
+	<span class="hl-s">&quot;syscall&quot;</span>
+)
+
+<span class="hl-c">// CREATE_NO_WINDOW is a Win32 process-creation flag; the standard syscall</span>
+<span class="hl-c">// package does not export it, so keep the documented value here.</span>
+<span class="hl-k">const</span> createNoWindow = <span class="hl-n">0x08000000</span>
+
+<span class="hl-c">// HideWindow keeps CLI child processes from flashing a console window.</span>
+<span class="hl-k">func</span> HideWindow(cmd *exec.Cmd) {
+	<span class="hl-k">if</span> cmd.SysProcAttr == <span class="hl-k">nil</span> {
+		cmd.SysProcAttr = &amp;syscall.SysProcAttr{}
+	}
+	cmd.SysProcAttr.CreationFlags |= createNoWindow
+}</code></pre></div>
+<div class="code-block"><pre class="language-go"><code><span class="hl-c">//go:build !windows</span>
+<span class="hl-k">package</span> xfm
+
+<span class="hl-k">import</span> <span class="hl-s">&quot;os/exec&quot;</span>
+
+<span class="hl-c">// HideWindow is a no-op on platforms without a console window.</span>
+<span class="hl-k">func</span> HideWindow(_ *exec.Cmd) {}</code></pre></div>
+<h2 id="design-decisions">Design decisions</h2>
+<ol><li><strong>Build tags instead of a runtime <code>if runtime.GOOS == &quot;windows&quot;</code>.</strong> <code>syscall.SysProcAttr</code> differs per platform and <code>CreationFlags</code> exists only on Windows; a single file would fail to compile elsewhere. Splitting into <code>platform_windows.go</code> and <code>platform_other.go</code> gives both the same exported <code>HideWindow(*exec.Cmd)</code> signature, invisible to callers.</li><li><strong>The constant is written by hand.</strong> The <code>syscall</code> package does not export <code>CREATE_NO_WINDOW</code> (<code>0x08000000</code>), so it is hard-coded with a comment referencing the Win32 docs — cheaper than pulling in <code>golang.org/x/sys/windows</code>.</li><li><strong>Bitwise <code>|=</code> rather than <code>=</code>.</strong> If a future caller already set another <code>CreationFlags</code> bit (say <code>CREATE_NEW_PROCESS_GROUP</code>), OR-ing keeps it.</li><li><strong>Nil check on <code>SysProcAttr</code>.</strong> On the <code>Cmd</code> returned by <code>exec.Command</code> it is <code>nil</code>; writing a field without initialising panics.</li></ol>
+<h2 id="key-code">Key code</h2>
+<h3 id="1-call-sites-set-before-start-run">1. Call sites: set before Start/Run</h3>
+<div class="code-block"><pre class="language-go"><code><span class="hl-c">// runner.go</span>
+cmd := rt.Launcher.Command(ctx, args...)
+<span class="hl-k">if</span> dir != <span class="hl-s">&quot;&quot;</span> {
+	cmd.Dir = dir
+}
+HideWindow(cmd)   <span class="hl-c">// must happen before cmd.Run() / cmd.Start()</span>
+
+<span class="hl-c">// toolchain.go</span>
+cmd := npm.Command(ctx, <span class="hl-s">&quot;install&quot;</span>, <span class="hl-s">&quot;-g&quot;</span>, <span class="hl-s">&quot;--no-audit&quot;</span>, <span class="hl-s">&quot;--no-fund&quot;</span>, <span class="hl-s">&quot;xfmpress&quot;</span>)
+HideWindow(cmd)
+
+<span class="hl-c">// bootstrap.go: installing Node</span>
+cmd := exec.CommandContext(ctx, path, <span class="hl-s">&quot;install&quot;</span>, <span class="hl-s">&quot;--id&quot;</span>, <span class="hl-s">&quot;OpenJS.NodeJS.LTS&quot;</span>, <span class="hl-s">&quot;-e&quot;</span>,
+	<span class="hl-s">&quot;--silent&quot;</span>, <span class="hl-s">&quot;--accept-package-agreements&quot;</span>, <span class="hl-s">&quot;--accept-source-agreements&quot;</span>)
+xfm.HideWindow(cmd)</code></pre></div>
+<p><code>HideWindow</code> mutates fields on <code>cmd</code>; <code>Run</code> / <code>Start</code> read them when creating the process, so it has to happen first.</p>
+<h3 id="2-where-it-is-easy-to-forget">2. Where it is easy to forget</h3>
+<div class="table-wrap"><table><thead><tr><th>Location</th><th>Calls <code>HideWindow</code></th><th>Notes</th></tr></thead><tbody><tr><td><code>Runtime.Run</code></td><td>✅</td><td>covers build / clean / info / new / deploy / version</td></tr><tr><td><code>Runtime.StartDev</code></td><td>✅</td><td>the long-running <code>xfm dev</code> stays hidden too</td></tr><tr><td><code>toolchain.InstallCLI</code></td><td>✅</td><td>global npm install</td></tr><tr><td><code>toolchain.Npm.Command</code> for <code>root -g</code></td><td>✅</td><td>called inside <code>GlobalRoot</code></td></tr><tr><td><code>resolve.npmGlobalRoot</code></td><td>✅</td><td>same</td></tr><tr><td><code>bootstrap.installNode</code></td><td>✅</td><td>winget / choco / brew</td></tr><tr><td><code>packages.runNpm</code></td><td>✅</td><td>installing / removing themes and plugins in a site</td></tr><tr><td><code>app.Server.Open</code></td><td>✅</td><td><code>explorer.exe</code> / <code>open</code> / <code>xdg-open</code></td></tr></tbody></table></div>
+<p>When adding a child process call, add a line to this table in your head — especially where <code>exec.Command</code> is called directly in <code>server.go</code> or <code>packages.go</code>.</p>
+<h3 id="3-why-the-non-windows-implementation-is-empty">3. Why the non-Windows implementation is empty</h3>
+<p>macOS and Linux have no concept of a &quot;console window&quot;: a child inherits the parent's terminal, or has none at all when launched from the Dock or desktop. Keeping an empty function means call sites need no platform conditionals and cross-platform code keeps one shape.</p>
+<h2 id="details-that-are-easy-to-miss">Details that are easy to miss</h2>
+<ul class="md-list"><li><strong><code>HideWindow</code> does not hide the outer <code>cmd.exe /c</code> window.</strong> On Windows <code>npm</code> is a <code>.cmd</code> batch file and <code>Npm.Command</code> wraps it in <code>cmd.exe</code>; if the flag applied only to the node process running <code>npm-cli.js</code> and not the wrapper, it could still flash. That is another reason <code>FindNpm</code> prefers <code>node + npm-cli.js</code>.</li><li><strong><code>cmd.Stdout = nil</code> is not a substitute.</strong> Redirecting output to <code>nil</code> only discards content; the process type is unchanged and a console is still created.</li><li><strong>GUI subsystem.</strong> Wails links the Windows build with <code>-H=windowsgui</code>, so the main process has no console; <code>CREATE_NO_WINDOW</code> governs console programs it spawns, which is a different matter.</li><li><strong><code>createNoWindow</code> is defined only in the Windows file.</strong> Moving the constant to a shared file would trigger an unused warning on other platforms; keeping it in each implementation is cleanest.</li></ul>
+<h2 id="further-reading">Further reading</h2>
+<ul class="md-list"><li><a href="/en/2026/12/17/src-desktop-xfm-runner/">Source notes D04 | internal/xfm/runner.go</a></li><li><a href="/en/2026/12/17/src-desktop-xfm-toolchain/">Source notes D05 | internal/xfm/toolchain.go</a></li><li><a href="/en/2026/12/17/src-desktop-app-npm/">Source notes D13 | internal/app/npm_windows.go</a></li></ul></div>
+      </div>
+
+      
+      <section class="xfm-share" data-share-networks="weibo,wechat,qq,qzone,twitter,telegram,copy" aria-label="分享"><span class="xfm-share-label">Share to</span><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-desktop-xfm-platform%2F&amp;title=Source%20notes%20D06%20%7C%20internal%2Fxfm%2Fplatform_*.go%3A%2020%20lines%20that%20stop%20child%20processes%20flashing%20a%20console" style="--c:#e6162d" target="_blank" rel="noopener" title="Share to Weibo"><span>Weibo</span></a>
+<a href="#" style="--c:#07c160" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/17/src-desktop-xfm-platform/" data-share-msg="Link copied — paste it in WeChat to share" title="微信"><span>WeChat</span></a>
+<a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-desktop-xfm-platform%2F&amp;title=Source%20notes%20D06%20%7C%20internal%2Fxfm%2Fplatform_*.go%3A%2020%20lines%20that%20stop%20child%20processes%20flashing%20a%20console&amp;summary=" style="--c:#12b7f5" target="_blank" rel="noopener" title="Share to QQ"><span>QQ</span></a>
+<a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-desktop-xfm-platform%2F&amp;title=Source%20notes%20D06%20%7C%20internal%2Fxfm%2Fplatform_*.go%3A%2020%20lines%20that%20stop%20child%20processes%20flashing%20a%20console" style="--c:#f5b60d" target="_blank" rel="noopener" title="Share to Qzone"><span>Qzone</span></a>
+<a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-desktop-xfm-platform%2F&amp;text=Source%20notes%20D06%20%7C%20internal%2Fxfm%2Fplatform_*.go%3A%2020%20lines%20that%20stop%20child%20processes%20flashing%20a%20console" style="--c:#1da1f2" target="_blank" rel="noopener" title="Share to X"><span>X</span></a>
+<a href="https://t.me/share/url?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-desktop-xfm-platform%2F&amp;text=Source%20notes%20D06%20%7C%20internal%2Fxfm%2Fplatform_*.go%3A%2020%20lines%20that%20stop%20child%20processes%20flashing%20a%20console" style="--c:#26a5e4" target="_blank" rel="noopener" title="Share to Telegram"><span>Telegram</span></a>
+<a href="#" style="--c:#5f6368" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/17/src-desktop-xfm-platform/" data-share-msg="Link copied" title="复制链接"><span>Copy link</span></a></section>
+      <nav class="post-pn">
+        <a class="pn-card prev" href="/en/2026/12/17/src-desktop-xfm-resolve/"><span class="pn-label">Previous</span><span class="pn-title">Source notes D03 | internal/xfm/resolve.go: where to find the xfmpress CLI</span></a>
+        
+        <a class="pn-card next" href="/en/2026/12/17/src-desktop-ui-embed/"><span class="pn-label">Next</span><span class="pn-title">Source notes D14 | internal/ui/embed.go: an embedded frontend for the debugging HTTP mode</span></a>
+        
+      </nav>
+
+      
+
+      
+      
+      <section class="post-comments" id="comments">
+        <h2 class="section-title">Comments</h2>
+        <div class="post-comments-body" id="waline" data-xfm-comments></div>
+      </section>
+      
+    </div>
+
+    
+    <aside class="post-toc-wrap">
+      
+<nav class="toc" id="toc" aria-label="Table of contents">
+  <div class="toc-title">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    On This Page
+  </div>
+  <ul>
+    <li class="toc-h2"><a href="#what-it-depends-on">What it depends on</a></li>
+    <li class="toc-h2"><a href="#design-decisions">Design decisions</a></li>
+    <li class="toc-h2"><a href="#key-code">Key code</a></li>
+    <li class="toc-h3"><a href="#1-call-sites-set-before-start-run">1. Call sites: set before Start/Run</a></li>
+    <li class="toc-h3"><a href="#2-where-it-is-easy-to-forget">2. Where it is easy to forget</a></li>
+    <li class="toc-h3"><a href="#3-why-the-non-windows-implementation-is-empty">3. Why the non-Windows implementation is empty</a></li>
+    <li class="toc-h2"><a href="#details-that-are-easy-to-miss">Details that are easy to miss</a></li>
+    <li class="toc-h2"><a href="#further-reading">Further reading</a></li>
+    
+  </ul>
+</nav>
+
+
+    </aside>
+    
+  </div>
+<script type="module">import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';init({"el":"#waline","serverURL":"https://waline.xfm.qzz.io","path":"/en/2026/12/17/src-desktop-xfm-platform/","lang":"en","dark":"html[data-theme=\"dark\"]","requiredMeta":["nick","mail"],"login":"enable","commentSorting":"newest"});</script>
+
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-icons">
+      <a href="/feed.xml" aria-label="RSS" title="RSS 订阅">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 11a9 9 0 0 1 9 9h3A12 12 0 0 0 4 8v3zm0-7a16 16 0 0 1 16 16h3A19 19 0 0 0 4 1v3zm2 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+      </a>
+      <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      </a>
+    </div>
+    <p class="copyright">© XFMpress · xfm</p>
+    <p class="powered">Powered by <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener">xfmpress</a> <span class="powered-version">0.4.27</span></p>
+  </div>
+</footer>
+
+
+  <button class="back-top" id="back-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="img-mask" id="img-mask" aria-hidden="true"><img src="" alt=""></div>
+
+  <script src="/assets/main.js" defer></script>
+  <script src="/assets/search.js" defer data-index="/search.json"></script>
+  <script>
+    (function(){
+      var k='xfm-theme', r=document.documentElement;
+      var s=localStorage.getItem(k);
+      if(s) r.dataset.theme=s;
+      else if(window.matchMedia('(prefers-color-scheme: dark)').matches) r.dataset.theme='dark';
+    })();
+  </script>
+</body>
+</html>
+<script>
+(function(){
+  function toast(msg){
+    var t=document.querySelector('.xfm-share-toast');
+    if(!t){t=document.createElement('div');t.className='xfm-share-toast';document.body.appendChild(t);}
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);
+  }
+  function legacyCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-share-copy]');
+    if(!el)return;
+    e.preventDefault();
+    var url=el.getAttribute('data-share-url')||location.href;
+    var done=function(){toast(el.getAttribute('data-share-msg')||'已复制');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){legacyCopy(url);done();});
+    }else{legacyCopy(url);done();}
+  });
+})();
+</script>

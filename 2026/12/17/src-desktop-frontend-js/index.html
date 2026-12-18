@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  
+  
+  <title>源码注释 D17｜frontend/app.js：一份前端，两种传输，五个弹窗的全部交互 · XFMpress</title>
+  <meta name="description" content="拆解 app.js：api() 怎样同时支持 Wails 绑定与 HTTP 回退、环境自检的轮询与横幅状态、站点卡片与事件委托、站点管理四个标签页的渲染与操作、一键部署弹窗的过期响应防护、编辑器的脏标记与 Ctrl+S，以及无边框窗口控制的幂等初始化。">
+  <meta name="theme-color" content="#425aef">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/favicon-512.png">
+  <meta property="og:site_name" content="XFMpress">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="源码注释 D17｜frontend/app.js：一份前端，两种传输，五个弹窗的全部交互 · XFMpress">
+  <meta property="og:description" content="拆解 app.js：api() 怎样同时支持 Wails 绑定与 HTTP 回退、环境自检的轮询与横幅状态、站点卡片与事件委托、站点管理四个标签页的渲染与操作、一键部署弹窗的过期响应防护、编辑器的脏标记与 Ctrl+S，以及无边框窗口控制的幂等初始化。">
+  <meta property="og:url" content="https://xfm0797.github.io/2026/12/17/src-desktop-frontend-js/">
+  <meta property="og:image" content="https://xfm0797.github.io/assets/cover-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="XFMpress" href="/feed.xml">
+  
+  <link rel="alternate" hreflang="zh-CN" href="https://xfm0797.github.io/2026/12/17/src-desktop-frontend-js/">
+  <link rel="alternate" hreflang="en" href="https://xfm0797.github.io/en/2026/12/17/src-desktop-frontend-js/">
+  
+  <link rel="stylesheet" href="/assets/style.css">
+  
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+<style>
+.xfm-share{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--border,#e6e6e6)}
+.xfm-share-label{font-size:.88rem;color:var(--muted,#888)}
+.xfm-share a{display:inline-block;padding:.22rem .85rem;border:1px solid var(--border,#d9d9d9);border-radius:999px;font-size:.85rem;line-height:1.5;color:inherit;text-decoration:none;transition:color .15s,border-color .15s}
+.xfm-share a:hover{color:var(--c);border-color:var(--c)}
+.xfm-share-toast{position:fixed;left:50%;bottom:2.5rem;transform:translateX(-50%);background:#333;color:#fff;padding:.4rem 1rem;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999}
+.xfm-share-toast.show{opacity:.92}
+@media (prefers-color-scheme:dark){.xfm-share{border-top-color:var(--border,#333)}.xfm-share a{border-color:var(--border,#3a3a3a)}}
+</style>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <header class="site-nav" id="site-nav">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="/">
+      <span class="nav-avatar" aria-hidden="true">xfm</span>
+      <span class="nav-title">XFMpress</span>
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="/">首页</a>
+      <a href="/categories/">分类</a>
+      <a href="/archives/">归档</a>
+      <a href="/about/">关于</a>
+      <a href="/friends/">友链</a>
+      
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="nav-menu-btn" type="button" aria-label="菜单" aria-controls="nav-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="nav-icon-btn" type="button" data-search-open aria-label="搜索" title="搜索（Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <a class="nav-icon-btn nav-lang-btn" href="/en/2026/12/17/src-desktop-frontend-js/" title="Switch to English"><span class="nav-lang-text">EN</span></a>
+      <button class="nav-icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-drawer" id="nav-drawer">
+    <a href="/">首页</a>
+    <a href="/categories/">分类</a>
+    <a href="/archives/">归档</a>
+    <a href="/about/">关于</a>
+    <a href="/friends/">友链</a>
+    
+  </nav>
+</header>
+
+
+  <main class="site-main">
+    
+<article class="post-page">
+  
+  <header class="post-hero" style="background-image:url('/assets/cover-default.png')">
+    <div class="post-hero-mask">
+      <div class="post-hero-crumbs">
+        <a href="/categories/代码注释/">代码注释</a>
+        <span>发布于 2026-12-17</span>
+      </div>
+      <h1 class="post-hero-title">源码注释 D17｜frontend/app.js：一份前端，两种传输，五个弹窗的全部交互</h1>
+      <div class="post-hero-meta">
+        
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          8 分钟阅读
+        </span>
+        <a class="meta-chip" href="/tags/xfm desktop/"># xfm desktop</a><a class="meta-chip" href="/tags/源码/"># 源码</a><a class="meta-chip" href="/tags/代码注释/"># 代码注释</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    <div class="post-content-wrap">
+      <div class="post-content-card">
+        <div class="prose"><p><code>frontend/app.js</code> 有 772 行，是桌面端最大的前端文件，也是唯一有逻辑的地方。它用最朴素的写法（IIFE + <code>var</code> + 字符串拼 HTML + <code>async/await</code>）把首页、站点管理、内容编辑、部署设置、一键部署、编辑器、环境自检、无边框窗口串在一起。<strong>没有框架，也没有打包</strong>，Wails 与浏览器调试模式加载的是同一份文件。</p>
+<h2 id="它依赖谁">它依赖谁</h2>
+<div class="code-block"><pre class="language-js"><code>(<span class="hl-k">function</span> () {
+  <span class="hl-s">'use strict'</span>;
+
+  <span class="hl-k">var</span> state = <span class="hl-k">null</span>;          <span class="hl-c">// /api/state 的最新快照</span>
+  <span class="hl-k">var</span> detail = <span class="hl-k">null</span>;         <span class="hl-c">// 当前站点的 SiteDetail</span>
+  <span class="hl-k">var</span> managePath = <span class="hl-s">''</span>;       <span class="hl-c">// 正在管理的站点路径</span>
+  <span class="hl-k">var</span> editorState = <span class="hl-k">null</span>;    <span class="hl-c">// { mode, path, rel, original, dirty }</span>
+  <span class="hl-k">var</span> pendingPrompt = <span class="hl-k">null</span>;  <span class="hl-c">// promptDialog 确认后的回调</span>
+  <span class="hl-k">var</span> envPollTimer = <span class="hl-k">null</span>;
+  <span class="hl-k">var</span> lastEnvBusy = <span class="hl-k">false</span>;   <span class="hl-c">// 用于检测“刚刚结束检查”并弹 toast</span>
+  <span class="hl-k">var</span> envWarnDismissed = <span class="hl-k">false</span>;
+  <span class="hl-k">var</span> deployTargetDetail = <span class="hl-k">null</span>;
+
+  <span class="hl-k">var</span> OFFICIAL_SITE = <span class="hl-s">'https://xfm.loc.cc'</span>;
+  <span class="hl-k">var</span> $ = <span class="hl-k">function</span> (id) { <span class="hl-k">return</span> document.getElementById(id); };
+  <span class="hl-k">var</span> esc = <span class="hl-k">function</span> (value) {
+    <span class="hl-k">return</span> String(value == <span class="hl-k">null</span> ? <span class="hl-s">''</span> : value).replace(/[&amp;&lt;&gt;<span class="hl-s">&quot;']/g, function (c) {</span>
+      <span class="hl-k">return</span> { <span class="hl-s">'&amp;'</span>: <span class="hl-s">'&amp;amp;'</span>, <span class="hl-s">'&lt;'</span>: <span class="hl-s">'&amp;lt;'</span>, <span class="hl-s">'&gt;'</span>: <span class="hl-s">'&amp;gt;'</span>, <span class="hl-s">'&quot;'</span>: <span class="hl-s">'&amp;quot;'</span>, <span class="hl-s">&quot;'&quot;</span>: <span class="hl-s">'&amp;#39;'</span> }[c];
+    });
+  };</code></pre></div>
+<p>所有模块级状态都集中在这几个变量里，没有 store、没有事件总线；每次状态变化都是「改 state/detail → 调对应 render 函数」。</p>
+<h2 id="编写思路">编写思路</h2>
+<ol><li><strong>一个 <code>api(path, body)</code> 统一两种传输</strong>：Wails 窗口里 <code>window.go.main.App</code> 存在，走绑定方法调用；浏览器里没有绑定，走 <code>fetch(path)</code>。业务代码只认 URL 路径——和 <code>server.go</code> 的 HTTP 路由一一对应。</li><li><strong>渲染函数是纯函数式</strong>：<code>renderStats</code>、<code>renderSites</code>、<code>renderPackages</code>、<code>renderFiles</code>、<code>renderDeploy</code> 都读 <code>state</code> / <code>detail</code> 然后整体重写某个容器的 <code>innerHTML</code>；交互后的固定套路是 <code>await refreshDetail(); await load();</code> 双刷新——前者更新弹窗，后者更新首页卡片。</li><li><strong>事件委托</strong>：列表里的按钮不逐个绑事件，统一在 <code>document</code> 的 <code>click</code> 上找 <code>[data-action]</code>，按 <code>dataset</code> 分发。重渲染后不需要重新绑。</li><li><strong>保存只提交改动项</strong>：<code>saveFields</code> 对比 <code>detail.fields</code> 只把变化了的字段发给后端，消息里能明确列出改了哪几个。</li><li><strong>确认用 <code>window.confirm</code></strong>：删除文章、卸载包、清理站点、关闭未保存的编辑器，都是原生确认框，不额外做弹窗组件。</li></ol>
+<h2 id="关键代码">关键代码</h2>
+<h3 id="1-api-路径到绑定方法的映射">1. api：路径到绑定方法的映射</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">function</span> bindings() {
+  <span class="hl-k">return</span> (window.go &amp;&amp; window.go.main &amp;&amp; window.go.main.App) || <span class="hl-k">null</span>;
+}
+
+<span class="hl-k">async</span> <span class="hl-k">function</span> api(path, body) {
+  <span class="hl-k">var</span> b = bindings();
+  <span class="hl-k">if</span> (b) {
+    <span class="hl-k">switch</span> (path) {
+      <span class="hl-k">case</span> <span class="hl-s">'/api/state'</span>:
+      <span class="hl-k">case</span> <span class="hl-s">'/api/refresh'</span>: <span class="hl-k">return</span> b.GetState();
+      <span class="hl-k">case</span> <span class="hl-s">'/api/settings'</span>: <span class="hl-k">return</span> b.SaveSettings(body.workspace, body.cliHint);
+      <span class="hl-k">case</span> <span class="hl-s">'/api/build'</span>: <span class="hl-k">return</span> b.BuildSite(body.path, body.flags || <span class="hl-s">''</span>);
+      ...
+      <span class="hl-k">case</span> <span class="hl-s">'/api/content/delete'</span>: <span class="hl-k">return</span> b.DeleteContent(body.path, body.rel);
+      <span class="hl-k">case</span> <span class="hl-s">'/api/site/deploy'</span>: <span class="hl-k">return</span> b.SaveDeploySettings(body.path, JSON.stringify(body.deploy || {}));
+      <span class="hl-k">case</span> <span class="hl-s">'/api/deploy'</span>: <span class="hl-k">return</span> b.DeploySite(body.path, JSON.stringify(body.options || {}));
+      <span class="hl-k">case</span> <span class="hl-s">'/api/env/repair'</span>: <span class="hl-k">return</span> b.RepairEnv();
+    }
+  }
+  <span class="hl-c">// HTTP fallback for browser debugging.</span>
+  <span class="hl-k">var</span> options = body === <span class="hl-k">undefined</span>
+    ? { method: <span class="hl-s">'GET'</span> }
+    : { method: <span class="hl-s">'POST'</span>, headers: { <span class="hl-s">'Content-Type'</span>: <span class="hl-s">'application/json'</span> }, body: JSON.stringify(body) };
+  <span class="hl-k">var</span> response = <span class="hl-k">await</span> fetch(path, options);
+  <span class="hl-k">return</span> response.json();
+}</code></pre></div>
+<p><code>switch</code> 漏写某个路径时，Wails 下会掉到 <code>fetch</code> 分支——而 <code>window.go</code> 存在时 Wails 并不提供真实的 HTTP 服务，请求会失败。所以<strong>新增一个后端方法要同时改三处</strong>：<code>app.go</code>、<code>wailsjs</code> 绑定文件、这里的 <code>switch</code>，再加 <code>server.go</code> 的路由（如果希望浏览器调试也能用）。</p>
+<h3 id="2-启动-先绑定-ui-再等-wails-绑定就绪">2. 启动：先绑定 UI，再等 Wails 绑定就绪</h3>
+<div class="code-block"><pre class="language-js"><code>bind();
+waitForBindings().then(<span class="hl-k">function</span> () { setupWindowControls(); <span class="hl-k">return</span> load(); });</code></pre></div>
+<p><code>bind()</code> 里只挂事件监听，不调用任何后端方法，所以可以在绑定就绪前执行。<code>waitForBindings()</code> 每 50ms 查一次 <code>window.go.main.App</code>，最多 3 秒（60 次）；拿到后才 <code>setupWindowControls()</code>（决定是否显示自绘标题栏按钮）并 <code>load()</code> 首次拉状态。</p>
+<h3 id="3-环境自检-轮询与三态横幅">3. 环境自检：轮询与三态横幅</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">function</span> scheduleEnvPoll() {
+  <span class="hl-k">if</span> (envPollTimer) <span class="hl-k">return</span>;
+  envPollTimer = setTimeout(<span class="hl-k">async</span> <span class="hl-k">function</span> () {
+    envPollTimer = <span class="hl-k">null</span>;
+    <span class="hl-k">try</span> {
+      state = <span class="hl-k">await</span> api(<span class="hl-s">'/api/state'</span>);
+      render();
+      renderEnv();
+      <span class="hl-k">if</span> (state.env &amp;&amp; state.env.busy) scheduleEnvPoll();   <span class="hl-c">// 仍在进行则继续排下一次</span>
+    } <span class="hl-k">catch</span> (e) {
+      scheduleEnvPoll();                                     <span class="hl-c">// 单次失败不中断轮询</span>
+    }
+  }, <span class="hl-n">900</span>);
+}
+
+<span class="hl-k">function</span> renderEnv() {
+  <span class="hl-k">var</span> env = (state &amp;&amp; state.env) || {};
+  <span class="hl-k">var</span> banner = $(<span class="hl-s">'envBanner'</span>);
+  <span class="hl-k">var</span> wasBusy = lastEnvBusy;
+  <span class="hl-k">if</span> (env.busy) {
+    lastEnvBusy = <span class="hl-k">true</span>;
+    banner.hidden = <span class="hl-k">false</span>;
+    banner.className = <span class="hl-s">'env-banner busy'</span>;
+    $(<span class="hl-s">'envTitle'</span>).textContent = <span class="hl-s">'正在准备运行环境'</span>;
+    $(<span class="hl-s">'envDetail'</span>).textContent = env.message || <span class="hl-s">'正在检测 Node.js 与 xfmpress…'</span>;
+    $(<span class="hl-s">'envAction'</span>).hidden = <span class="hl-k">true</span>;
+    <span class="hl-k">return</span>;
+  }
+  lastEnvBusy = <span class="hl-k">false</span>;
+  <span class="hl-k">if</span> (env.error) {
+    ...
+    <span class="hl-k">if</span> (wasBusy) toast(env.error, <span class="hl-k">true</span>);   <span class="hl-c">// 只在“刚刚从 busy 变为失败”时弹一次</span>
+    <span class="hl-k">return</span>;
+  }
+  <span class="hl-k">if</span> (env.warning &amp;&amp; !envWarnDismissed) { ... <span class="hl-k">if</span> (wasBusy) toast(env.warning, <span class="hl-k">false</span>); <span class="hl-k">return</span>; }
+  banner.hidden = <span class="hl-k">true</span>;
+  <span class="hl-k">if</span> (wasBusy &amp;&amp; env.ready) toast(<span class="hl-s">'运行环境已就绪：xfmpress '</span> + (env.cliVersion || <span class="hl-s">''</span>));
+}</code></pre></div>
+<p><code>lastEnvBusy</code> 是「沿」检测：轮询每秒都在跑，如果每次状态为就绪都弹 toast，就会每秒弹一次；只在 <code>busy → 非 busy</code> 的跳变时提示。<code>envWarnDismissed</code> 是 <code>envAction()</code> 点「知道了」后置位的本地标记，关掉后即使下次轮询仍有 warning 也不再显示。</p>
+<h3 id="4-站点卡片与事件委托">4. 站点卡片与事件委托</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">var</span> actions = [
+  [<span class="hl-s">'manage'</span>, <span class="hl-s">'站点管理'</span>, <span class="hl-s">''</span>], [<span class="hl-s">'build'</span>, <span class="hl-s">'构建'</span>, <span class="hl-s">''</span>], [dev ? <span class="hl-s">'stop'</span> : <span class="hl-s">'dev'</span>, dev ? <span class="hl-s">'停止预览'</span> : <span class="hl-s">'预览'</span>, <span class="hl-s">''</span>],
+  [<span class="hl-s">'new'</span>, <span class="hl-s">'新建内容'</span>, <span class="hl-s">''</span>], [<span class="hl-s">'info'</span>, <span class="hl-s">'信息'</span>, <span class="hl-s">''</span>], [<span class="hl-s">'open'</span>, <span class="hl-s">'打开目录'</span>, <span class="hl-s">''</span>], [<span class="hl-s">'clean'</span>, <span class="hl-s">'清理'</span>, <span class="hl-s">'danger'</span>]
+].map(<span class="hl-k">function</span> (action) {
+  <span class="hl-k">return</span> <span class="hl-s">'&lt;button class=&quot;action '</span> + action[<span class="hl-n">2</span>] + <span class="hl-s">'&quot; data-action=&quot;'</span> + action[<span class="hl-n">0</span>] +
+    <span class="hl-s">'&quot; data-path=&quot;'</span> + esc(site.path) + <span class="hl-s">'&quot;&gt;'</span> + action[<span class="hl-n">1</span>] + <span class="hl-s">'&lt;/button&gt;'</span>;
+}).join(<span class="hl-s">''</span>);</code></pre></div>
+<div class="code-block"><pre class="language-js"><code>document.addEventListener(<span class="hl-s">'click'</span>, <span class="hl-k">function</span> (event) {
+  <span class="hl-k">var</span> button = event.target.closest(<span class="hl-s">'[data-action]'</span>);
+  <span class="hl-k">if</span> (!button) <span class="hl-k">return</span>;
+  <span class="hl-k">var</span> action = button.dataset.action;
+  <span class="hl-k">if</span> (action === <span class="hl-s">'pkg-uninstall'</span> || action === <span class="hl-s">'theme-use'</span> || action === <span class="hl-s">'file-edit'</span> || action === <span class="hl-s">'file-delete'</span>) {
+    manageAction(button);
+    <span class="hl-k">return</span>;
+  }
+  <span class="hl-k">if</span> (action === <span class="hl-s">'clean'</span> &amp;&amp; !window.confirm(<span class="hl-s">'确定清理该站点的输出目录？'</span>)) <span class="hl-k">return</span>;
+  perform(action, button.dataset.path, button.dataset.url);
+});</code></pre></div>
+<p>两处 <code>data-action</code> 的分流：<code>manageAction</code> 那四个动作都发生在站点管理弹窗内部，依赖 <code>managePath</code>；其余动作针对某个站点卡片，路径从按钮自身的 <code>data-path</code> 取。<code>closest</code> 保证点击按钮里的文字或子元素也能命中。</p>
+<h3 id="5-站点管理-一次加载四块内容">5. 站点管理：一次加载四块内容</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">async</span> <span class="hl-k">function</span> openManage(path) {
+  managePath = path;
+  detail = <span class="hl-k">await</span> api(<span class="hl-s">'/api/site/detail'</span>, { path: path });
+  renderDetail();
+  manageLog(<span class="hl-s">''</span>);
+  switchTab(<span class="hl-s">'packages'</span>);
+  $(<span class="hl-s">'manageDialog'</span>).showModal();
+}
+
+<span class="hl-k">function</span> renderDetail() {
+  <span class="hl-k">if</span> (!detail) <span class="hl-k">return</span>;
+  $(<span class="hl-s">'manageTitle'</span>).textContent = <span class="hl-s">'站点管理 · '</span> + (detail.path || <span class="hl-s">''</span>).split(<span class="hl-s">'/'</span>).pop();
+  $(<span class="hl-s">'managePath'</span>).textContent = detail.path + (detail.configFile ? <span class="hl-s">' · '</span> + detail.configFile : <span class="hl-s">''</span>);
+  renderPackages();
+  renderSettings();
+  renderFiles();
+  renderDeploy();
+  <span class="hl-k">if</span> (detail.error) manageLog(detail.error);
+}</code></pre></div>
+<p><code>/api/site/detail</code> 一次返回四块数据，四个 <code>renderXxx</code> 函数各管一块，互不依赖；这种「大对象 + 多个小渲染器」的结构让新增一个标签页只需加一个 <code>renderDeploy</code> 这样的函数和一个 <code>case</code>。</p>
+<h3 id="6-内容列表上的删除按钮">6. 内容列表上的删除按钮</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">return</span> <span class="hl-s">'&lt;div class=&quot;file-item&quot;&gt;&lt;div&gt;&lt;div class=&quot;file-name&quot;&gt;'</span> + esc(file.title || file.name) + <span class="hl-s">'&lt;/div&gt;'</span> +
+  ... +
+  <span class="hl-s">'&lt;div class=&quot;file-actions&quot;&gt;&lt;span class=&quot;badge&quot;&gt;'</span> + esc(badge) + <span class="hl-s">'&lt;/span&gt;'</span> +
+  <span class="hl-s">'&lt;button class=&quot;mini-btn&quot; data-action=&quot;file-edit&quot; data-rel=&quot;'</span> + esc(file.rel) + <span class="hl-s">'&quot;&gt;编辑&lt;/button&gt;'</span> +
+  <span class="hl-s">'&lt;button class=&quot;mini-btn danger&quot; data-action=&quot;file-delete&quot; data-rel=&quot;'</span> + esc(file.rel) + <span class="hl-s">'&quot; data-title=&quot;'</span> +
+  esc(file.title || file.name) + <span class="hl-s">'&quot;&gt;删除&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;'</span>;</code></pre></div>
+<div class="code-block"><pre class="language-js"><code>} <span class="hl-k">else</span> <span class="hl-k">if</span> (action === <span class="hl-s">'file-delete'</span>) {
+  <span class="hl-k">var</span> name = button.dataset.title || button.dataset.rel;
+  <span class="hl-k">if</span> (!window.confirm(<span class="hl-s">'确定删除「'</span> + name + <span class="hl-s">'」？\n文件会从磁盘移除，无法在应用内撤销。'</span>)) <span class="hl-k">return</span>;
+  <span class="hl-k">var</span> res = <span class="hl-k">await</span> api(<span class="hl-s">'/api/content/delete'</span>, { path: managePath, rel: button.dataset.rel });
+  manageLog((res.output || <span class="hl-s">''</span>) + (res.error ? <span class="hl-s">'\n[错误] '</span> + res.error : <span class="hl-s">''</span>));
+  toast(res.error ? res.error : (res.message || <span class="hl-s">'已删除'</span>), !!res.error);
+  <span class="hl-k">if</span> (res.ok) { <span class="hl-k">await</span> refreshDetail(); <span class="hl-k">await</span> load(); }
+}</code></pre></div>
+<p>删除成功后会调 <code>refreshDetail()</code> 刷新弹窗里的列表与 <code>load()</code> 刷新首页的「内容文件」统计；<code>data-title</code> 只是给确认框显示标题用，真正的参数是 <code>rel</code>。</p>
+<h3 id="7-一键部署-读取配置-防止过期响应">7. 一键部署：读取配置、防止过期响应</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">async</span> <span class="hl-k">function</span> refreshDeployTarget() {
+  <span class="hl-k">var</span> path = $(<span class="hl-s">'deploySite'</span>).value;
+  deployTargetDetail = <span class="hl-k">null</span>;
+  $(<span class="hl-s">'deployConfirm'</span>).disabled = <span class="hl-k">true</span>;
+  <span class="hl-k">if</span> (!path) { $(<span class="hl-s">'deployTargetNote'</span>).textContent = <span class="hl-s">'—'</span>; <span class="hl-k">return</span>; }
+  $(<span class="hl-s">'deployTargetNote'</span>).textContent = <span class="hl-s">'正在读取部署配置…'</span>;
+  <span class="hl-k">var</span> d = <span class="hl-k">await</span> api(<span class="hl-s">'/api/site/detail'</span>, { path: path });
+  <span class="hl-k">if</span> (path !== $(<span class="hl-s">'deploySite'</span>).value) <span class="hl-k">return</span>;   <span class="hl-c">// 期间用户又切了站点，丢弃旧响应</span>
+  deployTargetDetail = d;
+  <span class="hl-k">var</span> dep = (d &amp;&amp; d.deploy) || {};
+  <span class="hl-k">if</span> (dep.type === <span class="hl-s">'git'</span> || dep.type === <span class="hl-s">'local'</span>) {
+    $(<span class="hl-s">'deployTargetNote'</span>).textContent = <span class="hl-s">'部署目标：'</span> + deploySummary(dep) + <span class="hl-s">'...'</span>;
+    $(<span class="hl-s">'deployConfirm'</span>).disabled = <span class="hl-k">false</span>;
+  } <span class="hl-k">else</span> {
+    $(<span class="hl-s">'deployTargetNote'</span>).textContent = <span class="hl-s">'该站点还没有部署配置：...'</span>;
+  }
+}</code></pre></div>
+<p><code>if (path !== $('deploySite').value) return;</code> 防的是快速切换下拉时先后两个请求乱序返回，旧站点的详情把新站点的提示覆盖掉。</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">async</span> <span class="hl-k">function</span> runDeploy(path, options) {
+  <span class="hl-k">var</span> btn = $(<span class="hl-s">'quickDeployBtn'</span>);
+  <span class="hl-k">if</span> (btn.disabled) <span class="hl-k">return</span>;
+  <span class="hl-k">var</span> label = btn.textContent;
+  btn.disabled = <span class="hl-k">true</span>;
+  btn.textContent = <span class="hl-s">'部署中…'</span>;
+  toast(options &amp;&amp; options.dryRun ? <span class="hl-s">'正在试运行部署…'</span> : <span class="hl-s">'正在构建并部署，完成后会显示结果…'</span>, <span class="hl-k">false</span>);
+  <span class="hl-k">var</span> result;
+  <span class="hl-k">try</span> {
+    result = <span class="hl-k">await</span> api(<span class="hl-s">'/api/deploy'</span>, { path: path, options: options || {} });
+  } <span class="hl-k">finally</span> {
+    btn.disabled = <span class="hl-k">false</span>;      <span class="hl-c">// 无论成功、失败还是抛异常都恢复按钮</span>
+    btn.textContent = label;
+  }
+  <span class="hl-k">if</span> (!result) { toast(<span class="hl-s">'部署失败'</span>, <span class="hl-k">true</span>); <span class="hl-k">return</span>; }
+  report(result, result.message || <span class="hl-s">'部署完成'</span>);
+  <span class="hl-k">await</span> load();
+}</code></pre></div>
+<p><code>finally</code> 里恢复按钮是必要的：部署可能耗时数十秒，期间 <code>btn.disabled</code> 防止重复点击；请求若抛异常（例如 Wails 运行时错误），不恢复的话按钮会永远停在「部署中…」。</p>
+<h3 id="8-编辑器-脏标记-保存与关闭确认">8. 编辑器：脏标记、保存与关闭确认</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">function</span> setDirty(dirty) {
+  <span class="hl-k">if</span> (editorState) editorState.dirty = dirty;
+  $(<span class="hl-s">'editorStatus'</span>).textContent = dirty ? <span class="hl-s">'● 未保存'</span> : <span class="hl-s">'已保存'</span>;
+  $(<span class="hl-s">'editorName'</span>).parentNode.classList.toggle(<span class="hl-s">'dirty'</span>, dirty);
+}
+
+$(<span class="hl-s">'editorArea'</span>).addEventListener(<span class="hl-s">'input'</span>, <span class="hl-k">function</span> () {
+  <span class="hl-k">if</span> (editorState) setDirty($(<span class="hl-s">'editorArea'</span>).value !== editorState.original);
+});
+
+$(<span class="hl-s">'editorDialog'</span>).addEventListener(<span class="hl-s">'cancel'</span>, <span class="hl-k">function</span> (event) {
+  <span class="hl-k">if</span> (editorState &amp;&amp; editorState.dirty &amp;&amp; !window.confirm(<span class="hl-s">'有未保存的修改，确定关闭？'</span>)) event.preventDefault();
+});
+document.addEventListener(<span class="hl-s">'keydown'</span>, <span class="hl-k">function</span> (event) {
+  <span class="hl-k">if</span> ((event.ctrlKey || event.metaKey) &amp;&amp; event.key.toLowerCase() === <span class="hl-s">'s'</span> &amp;&amp; $(<span class="hl-s">'editorDialog'</span>).open) {
+    event.preventDefault();
+    saveEditor();
+  }
+});</code></pre></div>
+<p><code>input</code> 事件里比较 <code>value !== original</code> 而不是直接 <code>setDirty(true)</code>：用户改回原样后状态能正确回到「已保存」。<code>cancel</code> 事件是 <code>dialog</code> 按 Esc 触发的，<code>preventDefault()</code> 阻止关闭；点「关闭」按钮走的是 <code>closeEditor(false)</code>，同样有确认。保存成功后 <code>editorState.original = text</code> 并 <code>setDirty(false)</code>，不需要重新读文件。</p>
+<h3 id="9-无边框窗口控制-幂等初始化">9. 无边框窗口控制：幂等初始化</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">function</span> setupWindowControls() {
+  <span class="hl-k">if</span> (document.body.classList.contains(<span class="hl-s">'frameless'</span>)) <span class="hl-k">return</span>;   <span class="hl-c">// 已初始化</span>
+  <span class="hl-k">var</span> b = bindings();
+  <span class="hl-k">var</span> rt = window.runtime || (b &amp;&amp; {
+    WindowMinimise: <span class="hl-k">function</span> () { b.WindowMinimise(); },
+    WindowToggleMaximise: <span class="hl-k">function</span> () { b.WindowToggleMaximise(); },
+    Quit: <span class="hl-k">function</span> () { b.Quit(); }
+  });
+  <span class="hl-k">if</span> (!rt) <span class="hl-k">return</span>;
+  document.body.classList.add(<span class="hl-s">'frameless'</span>);
+  $(<span class="hl-s">'windowControls'</span>).hidden = <span class="hl-k">false</span>;
+  $(<span class="hl-s">'winMin'</span>).onclick = <span class="hl-k">function</span> () { rt.WindowMinimise(); };
+  $(<span class="hl-s">'winMax'</span>).onclick = <span class="hl-k">function</span> () { rt.WindowToggleMaximise(); };
+  $(<span class="hl-s">'winClose'</span>).onclick = <span class="hl-k">function</span> () { rt.Quit(); };
+  $(<span class="hl-s">'topbar'</span>).ondblclick = <span class="hl-k">function</span> (event) {
+    <span class="hl-k">if</span> (!event.target.closest(<span class="hl-s">'button, input, select'</span>)) rt.WindowToggleMaximise();
+  };
+}</code></pre></div>
+<p><code>setupWindowControls()</code> 在 <code>bind()</code> 里调一次、<code>waitForBindings()</code> 后再调一次，靠 <code>body.frameless</code> 类保证只初始化一次。<code>window.runtime</code> 是 Wails 注入的全局对象，某些情况下脚本加载顺序会让它晚于 <code>app.js</code>，所以准备了绑定对象作为等价替代；两者都没有（浏览器调试）就什么也不做。</p>
+<h2 id="几个容易忽略的细节">几个容易忽略的细节</h2>
+<ul class="md-list"><li><strong>所有动态 HTML 都经过 <code>esc()</code></strong>：站点标题、文件名、包名、错误信息都可能含 <code>&lt;</code>、<code>&amp;</code>；唯独纯数字（统计、篇数）和受控枚举（<code>action[2]</code> 的 <code>danger</code>）直接拼接。这是没有框架时的 XSS 防线。</li><li><strong><code>askPrompt</code> 的回调只消费一次</strong>：<code>promptDialog</code> 的 <code>close</code> 监听里先取出 <code>pendingPrompt</code> 并置 <code>null</code>，再 <code>await callback(...)</code>；如果回调里又弹一次 <code>askPrompt</code>（理论上），不会串。</li><li><strong><code>report(result, successMessage)</code></strong> 同时做两件事：把输出写进底部命令抽屉，把结果 toast 出来；错误时 toast 红色并带 <code>result.error</code>。</li><li><strong><code>state.env</code> 可能不存在</strong>：早期后端没有这个字段，所以代码里到处写 <code>state.env &amp;&amp; state.env.busy</code> 而不是 <code>state.env.busy</code>。</li><li><strong>没有路由与 URL 状态</strong>：刷新窗口回到首页，弹窗不会自动恢复；这对桌面应用是合理取舍，但浏览器调试模式下刷新会丢失当前管理的站点。</li></ul>
+<h2 id="相关阅读">相关阅读</h2>
+<ul class="md-list"><li><a href="/2026/12/17/src-desktop-frontend-html/">源码注释 D15｜frontend/index.html</a></li><li><a href="/2026/12/17/src-desktop-app-server/">源码注释 D07｜internal/app/server.go</a></li><li><a href="/2026/12/17/src-desktop-app-deploy/">源码注释 D11｜internal/app/deploy.go</a></li></ul></div>
+      </div>
+
+      
+      <section class="xfm-share" data-share-networks="weibo,wechat,qq,qzone,twitter,telegram,copy" aria-label="分享"><span class="xfm-share-label">分享到</span><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-frontend-js%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D17%EF%BD%9Cfrontend%2Fapp.js%EF%BC%9A%E4%B8%80%E4%BB%BD%E5%89%8D%E7%AB%AF%EF%BC%8C%E4%B8%A4%E7%A7%8D%E4%BC%A0%E8%BE%93%EF%BC%8C%E4%BA%94%E4%B8%AA%E5%BC%B9%E7%AA%97%E7%9A%84%E5%85%A8%E9%83%A8%E4%BA%A4%E4%BA%92" style="--c:#e6162d" target="_blank" rel="noopener" title="分享到微博"><span>微博</span></a>
+<a href="#" style="--c:#07c160" data-share-copy data-share-url="https://xfm0797.github.io/2026/12/17/src-desktop-frontend-js/" data-share-msg="链接已复制，可在微信中粘贴分享" title="微信"><span>微信</span></a>
+<a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-frontend-js%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D17%EF%BD%9Cfrontend%2Fapp.js%EF%BC%9A%E4%B8%80%E4%BB%BD%E5%89%8D%E7%AB%AF%EF%BC%8C%E4%B8%A4%E7%A7%8D%E4%BC%A0%E8%BE%93%EF%BC%8C%E4%BA%94%E4%B8%AA%E5%BC%B9%E7%AA%97%E7%9A%84%E5%85%A8%E9%83%A8%E4%BA%A4%E4%BA%92&amp;summary=" style="--c:#12b7f5" target="_blank" rel="noopener" title="分享到QQ 好友"><span>QQ 好友</span></a>
+<a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-frontend-js%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D17%EF%BD%9Cfrontend%2Fapp.js%EF%BC%9A%E4%B8%80%E4%BB%BD%E5%89%8D%E7%AB%AF%EF%BC%8C%E4%B8%A4%E7%A7%8D%E4%BC%A0%E8%BE%93%EF%BC%8C%E4%BA%94%E4%B8%AA%E5%BC%B9%E7%AA%97%E7%9A%84%E5%85%A8%E9%83%A8%E4%BA%A4%E4%BA%92" style="--c:#f5b60d" target="_blank" rel="noopener" title="分享到QQ 空间"><span>QQ 空间</span></a>
+<a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-frontend-js%2F&amp;text=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D17%EF%BD%9Cfrontend%2Fapp.js%EF%BC%9A%E4%B8%80%E4%BB%BD%E5%89%8D%E7%AB%AF%EF%BC%8C%E4%B8%A4%E7%A7%8D%E4%BC%A0%E8%BE%93%EF%BC%8C%E4%BA%94%E4%B8%AA%E5%BC%B9%E7%AA%97%E7%9A%84%E5%85%A8%E9%83%A8%E4%BA%A4%E4%BA%92" style="--c:#1da1f2" target="_blank" rel="noopener" title="分享到X"><span>X</span></a>
+<a href="https://t.me/share/url?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-frontend-js%2F&amp;text=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D17%EF%BD%9Cfrontend%2Fapp.js%EF%BC%9A%E4%B8%80%E4%BB%BD%E5%89%8D%E7%AB%AF%EF%BC%8C%E4%B8%A4%E7%A7%8D%E4%BC%A0%E8%BE%93%EF%BC%8C%E4%BA%94%E4%B8%AA%E5%BC%B9%E7%AA%97%E7%9A%84%E5%85%A8%E9%83%A8%E4%BA%A4%E4%BA%92" style="--c:#26a5e4" target="_blank" rel="noopener" title="分享到Telegram"><span>Telegram</span></a>
+<a href="#" style="--c:#5f6368" data-share-copy data-share-url="https://xfm0797.github.io/2026/12/17/src-desktop-frontend-js/" data-share-msg="链接已复制" title="复制链接"><span>复制链接</span></a></section>
+      <nav class="post-pn">
+        <a class="pn-card prev" href="/2026/12/17/src-desktop-main/"><span class="pn-label">上一篇</span><span class="pn-title">源码注释 D01｜main.go：Wails 窗口怎么把前端和 Go 后端绑在一起</span></a>
+        
+        <a class="pn-card next" href="/2026/12/17/src-desktop-frontend-html/"><span class="pn-label">下一篇</span><span class="pn-title">源码注释 D15｜frontend/index.html：五个 dialog 撑起整个桌面界面</span></a>
+        
+      </nav>
+
+      
+
+      
+      
+      <section class="post-comments" id="comments">
+        <h2 class="section-title">评论</h2>
+        <div class="post-comments-body" id="waline" data-xfm-comments></div>
+      </section>
+      
+    </div>
+
+    
+    <aside class="post-toc-wrap">
+      
+<nav class="toc" id="toc" aria-label="目录">
+  <div class="toc-title">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    文章目录
+  </div>
+  <ul>
+    <li class="toc-h2"><a href="#它依赖谁">它依赖谁</a></li>
+    <li class="toc-h2"><a href="#编写思路">编写思路</a></li>
+    <li class="toc-h2"><a href="#关键代码">关键代码</a></li>
+    <li class="toc-h3"><a href="#1-api-路径到绑定方法的映射">1. api：路径到绑定方法的映射</a></li>
+    <li class="toc-h3"><a href="#2-启动-先绑定-ui-再等-wails-绑定就绪">2. 启动：先绑定 UI，再等 Wails 绑定就绪</a></li>
+    <li class="toc-h3"><a href="#3-环境自检-轮询与三态横幅">3. 环境自检：轮询与三态横幅</a></li>
+    <li class="toc-h3"><a href="#4-站点卡片与事件委托">4. 站点卡片与事件委托</a></li>
+    <li class="toc-h3"><a href="#5-站点管理-一次加载四块内容">5. 站点管理：一次加载四块内容</a></li>
+    <li class="toc-h3"><a href="#6-内容列表上的删除按钮">6. 内容列表上的删除按钮</a></li>
+    <li class="toc-h3"><a href="#7-一键部署-读取配置-防止过期响应">7. 一键部署：读取配置、防止过期响应</a></li>
+    <li class="toc-h3"><a href="#8-编辑器-脏标记-保存与关闭确认">8. 编辑器：脏标记、保存与关闭确认</a></li>
+    <li class="toc-h3"><a href="#9-无边框窗口控制-幂等初始化">9. 无边框窗口控制：幂等初始化</a></li>
+    <li class="toc-h2"><a href="#几个容易忽略的细节">几个容易忽略的细节</a></li>
+    <li class="toc-h2"><a href="#相关阅读">相关阅读</a></li>
+    
+  </ul>
+</nav>
+
+
+    </aside>
+    
+  </div>
+<script type="module">import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';init({"el":"#waline","serverURL":"https://waline.xfm.qzz.io","path":"/2026/12/17/src-desktop-frontend-js/","lang":"zh-CN","dark":"html[data-theme=\"dark\"]","requiredMeta":["nick","mail"],"login":"enable","commentSorting":"newest"});</script>
+
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-icons">
+      <a href="/feed.xml" aria-label="RSS" title="RSS 订阅">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 11a9 9 0 0 1 9 9h3A12 12 0 0 0 4 8v3zm0-7a16 16 0 0 1 16 16h3A19 19 0 0 0 4 1v3zm2 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+      </a>
+      <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      </a>
+    </div>
+    <p class="copyright">© XFMpress · xfm</p>
+    <p class="powered">由 <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener">xfmpress</a> <span class="powered-version">0.4.27</span> 强力驱动</p>
+  </div>
+</footer>
+
+
+  <button class="back-top" id="back-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="img-mask" id="img-mask" aria-hidden="true"><img src="" alt=""></div>
+
+  <script src="/assets/main.js" defer></script>
+  <script src="/assets/search.js" defer data-index="/search.json"></script>
+  <script>
+    (function(){
+      var k='xfm-theme', r=document.documentElement;
+      var s=localStorage.getItem(k);
+      if(s) r.dataset.theme=s;
+      else if(window.matchMedia('(prefers-color-scheme: dark)').matches) r.dataset.theme='dark';
+    })();
+  </script>
+</body>
+</html>
+<script>
+(function(){
+  function toast(msg){
+    var t=document.querySelector('.xfm-share-toast');
+    if(!t){t=document.createElement('div');t.className='xfm-share-toast';document.body.appendChild(t);}
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);
+  }
+  function legacyCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-share-copy]');
+    if(!el)return;
+    e.preventDefault();
+    var url=el.getAttribute('data-share-url')||location.href;
+    var done=function(){toast(el.getAttribute('data-share-msg')||'已复制');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){legacyCopy(url);done();});
+    }else{legacyCopy(url);done();}
+  });
+})();
+</script>

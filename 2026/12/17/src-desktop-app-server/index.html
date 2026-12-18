@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  
+  
+  <title>源码注释 D07｜internal/app/server.go：整个桌面端的「总控室」 · XFMpress</title>
+  <meta name="description" content="拆解 server.go：Server 结构体持有哪些状态、双锁（mu / envMu）为什么分开、NewServer 如何读设置并解析 CLI、withRuntime 的拷贝-解锁模式、预览进程的启动与回收、OpenURL 白名单，以及同一套能力如何再挂一份 HTTP 路由。">
+  <meta name="theme-color" content="#425aef">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/favicon-512.png">
+  <meta property="og:site_name" content="XFMpress">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="源码注释 D07｜internal/app/server.go：整个桌面端的「总控室」 · XFMpress">
+  <meta property="og:description" content="拆解 server.go：Server 结构体持有哪些状态、双锁（mu / envMu）为什么分开、NewServer 如何读设置并解析 CLI、withRuntime 的拷贝-解锁模式、预览进程的启动与回收、OpenURL 白名单，以及同一套能力如何再挂一份 HTTP 路由。">
+  <meta property="og:url" content="https://xfm0797.github.io/2026/12/17/src-desktop-app-server/">
+  <meta property="og:image" content="https://xfm0797.github.io/assets/cover-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="XFMpress" href="/feed.xml">
+  
+  <link rel="alternate" hreflang="zh-CN" href="https://xfm0797.github.io/2026/12/17/src-desktop-app-server/">
+  <link rel="alternate" hreflang="en" href="https://xfm0797.github.io/en/2026/12/17/src-desktop-app-server/">
+  
+  <link rel="stylesheet" href="/assets/style.css">
+  
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+<style>
+.xfm-share{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--border,#e6e6e6)}
+.xfm-share-label{font-size:.88rem;color:var(--muted,#888)}
+.xfm-share a{display:inline-block;padding:.22rem .85rem;border:1px solid var(--border,#d9d9d9);border-radius:999px;font-size:.85rem;line-height:1.5;color:inherit;text-decoration:none;transition:color .15s,border-color .15s}
+.xfm-share a:hover{color:var(--c);border-color:var(--c)}
+.xfm-share-toast{position:fixed;left:50%;bottom:2.5rem;transform:translateX(-50%);background:#333;color:#fff;padding:.4rem 1rem;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999}
+.xfm-share-toast.show{opacity:.92}
+@media (prefers-color-scheme:dark){.xfm-share{border-top-color:var(--border,#333)}.xfm-share a{border-color:var(--border,#3a3a3a)}}
+</style>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <header class="site-nav" id="site-nav">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="/">
+      <span class="nav-avatar" aria-hidden="true">xfm</span>
+      <span class="nav-title">XFMpress</span>
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="/">首页</a>
+      <a href="/categories/">分类</a>
+      <a href="/archives/">归档</a>
+      <a href="/about/">关于</a>
+      <a href="/friends/">友链</a>
+      
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="nav-menu-btn" type="button" aria-label="菜单" aria-controls="nav-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="nav-icon-btn" type="button" data-search-open aria-label="搜索" title="搜索（Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <a class="nav-icon-btn nav-lang-btn" href="/en/2026/12/17/src-desktop-app-server/" title="Switch to English"><span class="nav-lang-text">EN</span></a>
+      <button class="nav-icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-drawer" id="nav-drawer">
+    <a href="/">首页</a>
+    <a href="/categories/">分类</a>
+    <a href="/archives/">归档</a>
+    <a href="/about/">关于</a>
+    <a href="/friends/">友链</a>
+    
+  </nav>
+</header>
+
+
+  <main class="site-main">
+    
+<article class="post-page">
+  
+  <header class="post-hero" style="background-image:url('/assets/cover-default.png')">
+    <div class="post-hero-mask">
+      <div class="post-hero-crumbs">
+        <a href="/categories/代码注释/">代码注释</a>
+        <span>发布于 2026-12-17</span>
+      </div>
+      <h1 class="post-hero-title">源码注释 D07｜internal/app/server.go：整个桌面端的「总控室」</h1>
+      <div class="post-hero-meta">
+        
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          7 分钟阅读
+        </span>
+        <a class="meta-chip" href="/tags/xfm desktop/"># xfm desktop</a><a class="meta-chip" href="/tags/源码/"># 源码</a><a class="meta-chip" href="/tags/代码注释/"># 代码注释</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    <div class="post-content-wrap">
+      <div class="post-content-card">
+        <div class="prose"><p><code>internal/app/server.go</code> 有 643 行，是 Go 侧最大的文件。它同时扮演三个角色：<strong>状态容器</strong>（设置、CLI 运行时、预览进程表）、<strong>操作实现</strong>（建站、构建、清理、预览、打开目录、打开链接）和<strong>本地 HTTP 服务的路由表</strong>。Wails 绑定层中的绝大多数方法，最终都落在它的某个函数上。</p>
+<h2 id="它依赖谁">它依赖谁</h2>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">type</span> Server <span class="hl-k">struct</span> {
+	mu           sync.Mutex
+	settings     Settings      <span class="hl-c">// 工作目录 + CLI 路径提示</span>
+	runtime      *xfm.Runtime  <span class="hl-c">// 解析成功才有；nil 代表 CLI 未就绪</span>
+	launcher     string        <span class="hl-c">// 展示用的启动命令</span>
+	version      string        <span class="hl-c">// xfm --version 的输出</span>
+	initErr      string        <span class="hl-c">// 解析失败时给用户看的原因</span>
+	devs         <span class="hl-k">map</span>[string]*devProc <span class="hl-c">// 站点路径 → 运行中的预览</span>
+	settingsPath string        <span class="hl-c">// 用户配置目录下的 settings.json</span>
+
+	envMu sync.Mutex
+	env   EnvInfo              <span class="hl-c">// 启动自检的进度与结果（见 bootstrap.go）</span>
+}</code></pre></div>
+<p>两个互斥锁分开是有意的：<code>mu</code> 保护配置与运行时，<code>envMu</code> 保护环境自检状态。自检是在后台 goroutine 里跑几十秒甚至几分钟的，期间前端会不断轮询 <code>GetState()</code>；如果共用一把锁，一次 <code>npm install</code> 就能把整个界面卡住不动。</p>
+<h2 id="编写思路">编写思路</h2>
+<ol><li><strong>一个 <code>Server</code> 给两种前端用</strong>：Wails 绑定通过 <code>app.go</code> 调它；调试时也可以把它挂成 HTTP 服务（<code>Server.Handler()</code>），用普通浏览器打开同一套 <code>index.html</code>。这就是为什么所有方法只接收和返回可 JSON 序列化的类型。</li><li><strong>操作统一返回 <code>OpResult</code></strong>：<code>OK / Message / Output / Error / URL / File</code>。<code>failed(msg)</code> 是构造错误结果的快捷函数，保证每个错误都有中文提示。</li><li><strong>拿运行时先拷贝再解锁</strong>：<code>withRuntime</code> 先在锁内把 <code>*xfm.Runtime</code> 复制到局部变量，解锁后再执行命令。构建一次可能要十几秒，不能攥着锁不放。</li><li><strong>预览进程用 map 管理</strong>：按站点路径做键，天然实现「同一站点只能有一个预览」；停止与退出都走同一套 kill 逻辑。</li><li><strong>HTTP 路由只是薄壳</strong>：每个路由 handler 的职责只有解码 JSON、调方法、写回 JSON，没有任何业务。</li></ol>
+<h2 id="关键代码">关键代码</h2>
+<h3 id="1-newserver-启动时做的三件事">1. NewServer：启动时做的三件事</h3>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">func</span> NewServer() *Server {
+	s := &amp;Server{devs: <span class="hl-k">map</span>[string]*devProc{}}
+	home, _ := os.UserConfigDir()                 <span class="hl-c">// Windows: %AppData%，macOS: ~/Library/Application Support</span>
+	s.settingsPath = filepath.Join(home, <span class="hl-s">&quot;xfm-desktop&quot;</span>, <span class="hl-s">&quot;settings.json&quot;</span>)
+	<span class="hl-k">if</span> raw, err := os.ReadFile(s.settingsPath); err == <span class="hl-k">nil</span> {
+		_ = json.Unmarshal(raw, &amp;s.settings)      <span class="hl-c">// 文件损坏就当没有，不阻断启动</span>
+	}
+	<span class="hl-k">if</span> s.settings.Workspace == <span class="hl-s">&quot;&quot;</span> {
+		<span class="hl-k">if</span> cwd, err := os.Getwd(); err == <span class="hl-k">nil</span> {
+			s.settings.Workspace = filepath.ToSlash(cwd)
+		}
+	}
+	s.reconfigure()   <span class="hl-c">// 解析 CLI</span>
+	s.Bootstrap()     <span class="hl-c">// 后台自检 Node / xfmpress</span>
+	<span class="hl-k">return</span> s
+}</code></pre></div>
+<p><code>reconfigure</code> 读的是 <code>s.settings.CliHint</code> 和 <code>s.settings.Workspace</code> 作为 <code>Resolve</code> 的两个来源。它同步执行一次 <code>xfm --version</code>（15 秒超时），拿不到就记为 <code>&quot;unknown&quot;</code>，但依然认为运行时可用。</p>
+<h3 id="2-withruntime-不在锁里跑子进程">2. withRuntime：不在锁里跑子进程</h3>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">func</span> (s *Server) withRuntime(fn <span class="hl-k">func</span>(*xfm.Runtime) OpResult) OpResult {
+	s.mu.Lock()
+	runtimeRef, errText := s.runtime, s.initErr
+	s.mu.Unlock()
+	<span class="hl-k">if</span> runtimeRef == <span class="hl-k">nil</span> {
+		<span class="hl-k">return</span> failed(errText)
+	}
+	<span class="hl-k">return</span> fn(runtimeRef)
+}</code></pre></div>
+<p>这是这份代码里最值得抄的模式：锁内只做「取指针 + 取错误文本」，真正的 <code>exec</code> 在锁外。<code>ApplySettings</code> 或 <code>Bootstrap</code> 随时可以重新解析 CLI 并替换 <code>s.runtime</code>，正在跑的旧命令不受影响。</p>
+<h3 id="3-getstate-一次快照喂饱整个首页">3. GetState：一次快照喂饱整个首页</h3>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">func</span> (s *Server) GetState() StateResponse {
+	s.mu.Lock()
+	<span class="hl-k">defer</span> s.mu.Unlock()
+	sites, err := Discover(s.settings.Workspace)   <span class="hl-c">// 每次刷新都重新扫目录</span>
+	st := StateResponse{
+		Settings: s.settings,
+		Sites:    sites,
+		Version:  s.version,
+		Launcher: s.launcher,
+		Env:      s.envSnapshot(),                 <span class="hl-c">// 自己加 envMu</span>
+		Error:    s.initErr,
+		Devs:     []DevInfo{},
+	}
+	...
+	<span class="hl-k">for</span> _, dev := <span class="hl-k">range</span> s.devs {
+		st.Devs = append(st.Devs, dev.snapshot())
+	}
+	<span class="hl-k">return</span> st
+}</code></pre></div>
+<p>前端每次轮询都拿到「站点列表 + CLI 状态 + 环境自检 + 运行中的预览」，不需要发四五个请求。<code>Discover</code> 只扫工作区一级子目录，成本很低，所以不做缓存，文件系统变化立刻能反映出来。</p>
+<h3 id="4-startdev-stopdev-一个进程的生命周期">4. StartDev / StopDev：一个进程的生命周期</h3>
+<div class="code-block"><pre class="language-go"><code>ctx, cancel := context.WithCancel(context.Background())
+cmd, err := s.runtime.StartDev(ctx, path, port)
+...
+dev := &amp;devProc{Path: path, Port: port, URL: <span class="hl-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="hl-s">&quot;/&quot;</span>, Started: time.Now(), cancel: cancel, cmd: cmd}
+cmd.Stdout = &amp;dev.buf
+cmd.Stderr = &amp;dev.buf
+<span class="hl-k">if</span> err := cmd.Start(); err != <span class="hl-k">nil</span> {
+	cancel()
+	<span class="hl-k">return</span> failed(<span class="hl-s">&quot;启动预览失败: &quot;</span> + err.Error())
+}
+s.devs[path] = dev
+<span class="hl-k">go</span> <span class="hl-k">func</span>() {
+	_ = cmd.Wait()
+	s.mu.Lock()
+	<span class="hl-k">if</span> s.devs[path] == dev {   <span class="hl-c">// 比较指针：期间可能已被 StopDev 删掉并换成新进程</span>
+		delete(s.devs, path)
+	}
+	s.mu.Unlock()
+}()</code></pre></div>
+<p><code>if s.devs[path] == dev</code> 这行比较指针不是多余的：用户在 stop 之后立刻又 start，map 里的值已经是新进程，旧进程的 <code>Wait</code> 返回时不能把新条目删了。</p>
+<p>端口用 <code>freePort(4173)</code> 从 <code>xfm dev</code> 的默认端口开始试，挨个 <code>net.Listen</code> 看能否绑定，最多试 20 个后放弃——这只是一个探测，绑定在几十毫秒后由子进程完成，理论上存在竞态，但单机桌面场景下足够用。</p>
+<h3 id="5-openurl-平台差异与白名单">5. OpenURL：平台差异与白名单</h3>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">func</span> AllowedURL(url string) bool {
+	<span class="hl-k">if</span> strings.HasPrefix(url, <span class="hl-s">&quot;http://127.0.0.1:&quot;</span>) || strings.HasPrefix(url, <span class="hl-s">&quot;http://localhost:&quot;</span>) {
+		<span class="hl-k">return</span> <span class="hl-k">true</span>
+	}
+	<span class="hl-k">return</span> url == OfficialSite || strings.HasPrefix(url, OfficialSite+<span class="hl-s">&quot;/&quot;</span>)
+}
+
+<span class="hl-k">switch</span> runtime.GOOS {
+<span class="hl-k">case</span> <span class="hl-s">&quot;windows&quot;</span>:
+	cmd = exec.Command(<span class="hl-s">&quot;rundll32&quot;</span>, <span class="hl-s">&quot;url.dll,FileProtocolHandler&quot;</span>, url)
+<span class="hl-k">case</span> <span class="hl-s">&quot;darwin&quot;</span>:
+	cmd = exec.Command(<span class="hl-s">&quot;open&quot;</span>, url)
+<span class="hl-k">default</span>:
+	cmd = exec.Command(<span class="hl-s">&quot;xdg-open&quot;</span>, url)
+}</code></pre></div>
+<p>Windows 没有 <code>open</code> 命令，<code>rundll32 url.dll,FileProtocolHandler</code> 是常见替代；<code>AllowedURL</code> 拒绝了 <code>javascript:</code>、<code>file://</code> 和任意外部站点，避免 WebView 内容被注入后变成「打开任意程序」的入口。</p>
+<h3 id="6-newcontent-从-cli-输出里捞文件路径">6. NewContent：从 CLI 输出里捞文件路径</h3>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">var</span> createdFileRE = regexp.MustCompile(<span class="hl-s">`已创建\s+([^\s]+\.md)`</span>)
+
+clean := ansiRE.ReplaceAllString(result.Output, <span class="hl-s">&quot;&quot;</span>)   <span class="hl-c">// 先去掉颜色控制符</span>
+<span class="hl-k">if</span> m := createdFileRE.FindStringSubmatch(clean); len(m) &gt; <span class="hl-n">1</span> {
+	rel := filepath.ToSlash(m[<span class="hl-n">1</span>])
+	<span class="hl-k">if</span> _, err := os.Stat(filepath.Join(path, filepath.FromSlash(rel))); err == <span class="hl-k">nil</span> {
+		result.File = rel    <span class="hl-c">// 确认文件真的存在，前端据此自动打开编辑器</span>
+	}
+}</code></pre></div>
+<p>xfm CLI 在终端里带颜色输出（<code>\x1b[...m</code>），在管道里会自动降级，但这里仍然先去一遍 ANSI 再匹配，双保险。</p>
+<h3 id="7-handler-把方法挂上-http">7. Handler：把方法挂上 HTTP</h3>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">func</span> (s *Server) Handler() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc(<span class="hl-s">&quot;GET /api/state&quot;</span>, <span class="hl-k">func</span>(w http.ResponseWriter, _ *http.Request) { writeJSON(w, s.GetState()) })
+	mux.HandleFunc(<span class="hl-s">&quot;POST /api/site/deploy&quot;</span>, <span class="hl-k">func</span>(w http.ResponseWriter, r *http.Request) {
+		<span class="hl-k">var</span> body <span class="hl-k">struct</span> {
+			Path   string         <span class="hl-s">`json:&quot;path&quot;`</span>
+			Deploy DeploySettings <span class="hl-s">`json:&quot;deploy&quot;`</span>
+		}
+		<span class="hl-k">if</span> err := decode(r, &amp;body); err != <span class="hl-k">nil</span> {
+			writeJSON(w, failed(<span class="hl-s">&quot;请求格式错误: &quot;</span>+err.Error()))
+			<span class="hl-k">return</span>
+		}
+		raw, _ := json.Marshal(body.Deploy)
+		writeJSON(w, s.SaveDeploySettings(body.Path, string(raw)))
+	})
+	...
+	mux.Handle(<span class="hl-s">&quot;/&quot;</span>, ui.Handler())   <span class="hl-c">// 兜底：返回内嵌的前端静态文件</span>
+	<span class="hl-k">return</span> mux
+}
+
+<span class="hl-k">func</span> decode(r *http.Request, target any) error {
+	<span class="hl-k">return</span> json.NewDecoder(io.LimitReader(r.Body, <span class="hl-n">1</span>&lt;&lt;<span class="hl-n">20</span>)).Decode(target)  <span class="hl-c">// 请求体上限 1 MiB</span>
+}</code></pre></div>
+<p><code>&quot;GET /api/state&quot;</code> 这种带方法的模式是 Go 1.22 起 <code>ServeMux</code> 支持的。<code>decode</code> 用 <code>io.LimitReader</code> 把请求体限制在 1 MiB，防止有人用本地 HTTP 模式往编辑器接口灌超大文件。</p>
+<h2 id="几个容易忽略的细节">几个容易忽略的细节</h2>
+<ul class="md-list"><li><strong><code>devProc.buf</code> 的并发</strong>：子进程的 stdout 由 <code>os/exec</code> 的拷贝 goroutine 写入，<code>snapshot()</code> 读它时只锁了 <code>devProc.mu</code>，写端没锁。这在 <code>go test -race</code> 下可能被报数据竞争；实际影响只是日志截断不完整，属于已知取舍。</li><li><strong><code>Shutdown</code> 不调 <code>cmd.Wait()</code></strong>：直接 cancel + Kill，进程退出后由各 <code>StartDev</code> 里的 goroutine 负责 <code>Wait</code>，避免留下僵尸进程。</li><li><strong><code>ApplySettings</code> 会重写整个 <code>Settings</code> 结构体</strong>：没传的字段会被清空，所以前端必须同时提交 <code>workspace</code> 和 <code>cliHint</code>（<code>app.js</code> 的 <code>settingsDialog close</code> 正是这么做的）。</li><li><strong><code>Build</code> 的 <code>flags</code> 用 <code>strings.Fields</code> 拆</strong>：多个空格、Tab 都行，但带空格的引号参数不支持——这个入口只给内部预留，不面向用户输入。</li><li><strong>对外字段的路径分隔符</strong>：<code>Site.Path</code>、<code>ContentFile.Rel</code> 等对外字段统一 <code>filepath.ToSlash</code>，前端拿到的永远是用 <code>/</code> 的路径，显示和比较都不必考虑平台差异。</li></ul>
+<h2 id="相关阅读">相关阅读</h2>
+<ul class="md-list"><li><a href="/2026/12/17/src-desktop-app-sites/">源码注释 D08｜internal/app/sites.go</a></li><li><a href="/2026/12/17/src-desktop-app-bootstrap/">源码注释 D12｜internal/app/bootstrap.go</a></li><li><a href="/2026/12/17/src-desktop-frontend-js/">源码注释 D17｜frontend/app.js</a></li></ul></div>
+      </div>
+
+      
+      <section class="xfm-share" data-share-networks="weibo,wechat,qq,qzone,twitter,telegram,copy" aria-label="分享"><span class="xfm-share-label">分享到</span><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-app-server%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D07%EF%BD%9Cinternal%2Fapp%2Fserver.go%EF%BC%9A%E6%95%B4%E4%B8%AA%E6%A1%8C%E9%9D%A2%E7%AB%AF%E7%9A%84%E3%80%8C%E6%80%BB%E6%8E%A7%E5%AE%A4%E3%80%8D" style="--c:#e6162d" target="_blank" rel="noopener" title="分享到微博"><span>微博</span></a>
+<a href="#" style="--c:#07c160" data-share-copy data-share-url="https://xfm0797.github.io/2026/12/17/src-desktop-app-server/" data-share-msg="链接已复制，可在微信中粘贴分享" title="微信"><span>微信</span></a>
+<a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-app-server%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D07%EF%BD%9Cinternal%2Fapp%2Fserver.go%EF%BC%9A%E6%95%B4%E4%B8%AA%E6%A1%8C%E9%9D%A2%E7%AB%AF%E7%9A%84%E3%80%8C%E6%80%BB%E6%8E%A7%E5%AE%A4%E3%80%8D&amp;summary=" style="--c:#12b7f5" target="_blank" rel="noopener" title="分享到QQ 好友"><span>QQ 好友</span></a>
+<a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-app-server%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D07%EF%BD%9Cinternal%2Fapp%2Fserver.go%EF%BC%9A%E6%95%B4%E4%B8%AA%E6%A1%8C%E9%9D%A2%E7%AB%AF%E7%9A%84%E3%80%8C%E6%80%BB%E6%8E%A7%E5%AE%A4%E3%80%8D" style="--c:#f5b60d" target="_blank" rel="noopener" title="分享到QQ 空间"><span>QQ 空间</span></a>
+<a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-app-server%2F&amp;text=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D07%EF%BD%9Cinternal%2Fapp%2Fserver.go%EF%BC%9A%E6%95%B4%E4%B8%AA%E6%A1%8C%E9%9D%A2%E7%AB%AF%E7%9A%84%E3%80%8C%E6%80%BB%E6%8E%A7%E5%AE%A4%E3%80%8D" style="--c:#1da1f2" target="_blank" rel="noopener" title="分享到X"><span>X</span></a>
+<a href="https://t.me/share/url?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-app-server%2F&amp;text=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D07%EF%BD%9Cinternal%2Fapp%2Fserver.go%EF%BC%9A%E6%95%B4%E4%B8%AA%E6%A1%8C%E9%9D%A2%E7%AB%AF%E7%9A%84%E3%80%8C%E6%80%BB%E6%8E%A7%E5%AE%A4%E3%80%8D" style="--c:#26a5e4" target="_blank" rel="noopener" title="分享到Telegram"><span>Telegram</span></a>
+<a href="#" style="--c:#5f6368" data-share-copy data-share-url="https://xfm0797.github.io/2026/12/17/src-desktop-app-server/" data-share-msg="链接已复制" title="复制链接"><span>复制链接</span></a></section>
+      <nav class="post-pn">
+        <a class="pn-card prev" href="/2026/12/17/src-desktop-app-sites/"><span class="pn-label">上一篇</span><span class="pn-title">源码注释 D08｜internal/app/sites.go：在工作区里发现站点</span></a>
+        
+        <a class="pn-card next" href="/2026/12/17/src-desktop-app-packages/"><span class="pn-label">下一篇</span><span class="pn-title">源码注释 D10｜internal/app/packages.go：主题与插件的安装、识别和卸载</span></a>
+        
+      </nav>
+
+      
+
+      
+      
+      <section class="post-comments" id="comments">
+        <h2 class="section-title">评论</h2>
+        <div class="post-comments-body" id="waline" data-xfm-comments></div>
+      </section>
+      
+    </div>
+
+    
+    <aside class="post-toc-wrap">
+      
+<nav class="toc" id="toc" aria-label="目录">
+  <div class="toc-title">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    文章目录
+  </div>
+  <ul>
+    <li class="toc-h2"><a href="#它依赖谁">它依赖谁</a></li>
+    <li class="toc-h2"><a href="#编写思路">编写思路</a></li>
+    <li class="toc-h2"><a href="#关键代码">关键代码</a></li>
+    <li class="toc-h3"><a href="#1-newserver-启动时做的三件事">1. NewServer：启动时做的三件事</a></li>
+    <li class="toc-h3"><a href="#2-withruntime-不在锁里跑子进程">2. withRuntime：不在锁里跑子进程</a></li>
+    <li class="toc-h3"><a href="#3-getstate-一次快照喂饱整个首页">3. GetState：一次快照喂饱整个首页</a></li>
+    <li class="toc-h3"><a href="#4-startdev-stopdev-一个进程的生命周期">4. StartDev / StopDev：一个进程的生命周期</a></li>
+    <li class="toc-h3"><a href="#5-openurl-平台差异与白名单">5. OpenURL：平台差异与白名单</a></li>
+    <li class="toc-h3"><a href="#6-newcontent-从-cli-输出里捞文件路径">6. NewContent：从 CLI 输出里捞文件路径</a></li>
+    <li class="toc-h3"><a href="#7-handler-把方法挂上-http">7. Handler：把方法挂上 HTTP</a></li>
+    <li class="toc-h2"><a href="#几个容易忽略的细节">几个容易忽略的细节</a></li>
+    <li class="toc-h2"><a href="#相关阅读">相关阅读</a></li>
+    
+  </ul>
+</nav>
+
+
+    </aside>
+    
+  </div>
+<script type="module">import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';init({"el":"#waline","serverURL":"https://waline.xfm.qzz.io","path":"/2026/12/17/src-desktop-app-server/","lang":"zh-CN","dark":"html[data-theme=\"dark\"]","requiredMeta":["nick","mail"],"login":"enable","commentSorting":"newest"});</script>
+
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-icons">
+      <a href="/feed.xml" aria-label="RSS" title="RSS 订阅">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 11a9 9 0 0 1 9 9h3A12 12 0 0 0 4 8v3zm0-7a16 16 0 0 1 16 16h3A19 19 0 0 0 4 1v3zm2 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+      </a>
+      <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      </a>
+    </div>
+    <p class="copyright">© XFMpress · xfm</p>
+    <p class="powered">由 <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener">xfmpress</a> <span class="powered-version">0.4.27</span> 强力驱动</p>
+  </div>
+</footer>
+
+
+  <button class="back-top" id="back-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="img-mask" id="img-mask" aria-hidden="true"><img src="" alt=""></div>
+
+  <script src="/assets/main.js" defer></script>
+  <script src="/assets/search.js" defer data-index="/search.json"></script>
+  <script>
+    (function(){
+      var k='xfm-theme', r=document.documentElement;
+      var s=localStorage.getItem(k);
+      if(s) r.dataset.theme=s;
+      else if(window.matchMedia('(prefers-color-scheme: dark)').matches) r.dataset.theme='dark';
+    })();
+  </script>
+</body>
+</html>
+<script>
+(function(){
+  function toast(msg){
+    var t=document.querySelector('.xfm-share-toast');
+    if(!t){t=document.createElement('div');t.className='xfm-share-toast';document.body.appendChild(t);}
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);
+  }
+  function legacyCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-share-copy]');
+    if(!el)return;
+    e.preventDefault();
+    var url=el.getAttribute('data-share-url')||location.href;
+    var done=function(){toast(el.getAttribute('data-share-msg')||'已复制');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){legacyCopy(url);done();});
+    }else{legacyCopy(url);done();}
+  });
+})();
+</script>

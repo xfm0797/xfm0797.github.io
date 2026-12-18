@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  
+  
+  <title>xfmpress-theme-anziyu: installation and configuration guide · XFMpress</title>
+  <meta name="description" content="Install and configure the Anzhiyu-flavoured xfmpress theme step by step, including covers, bilingual sites, comments, search, RSS, local customisation and troubleshooting.">
+  <meta name="theme-color" content="#425aef">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/favicon-512.png">
+  <meta property="og:site_name" content="XFMpress">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="xfmpress-theme-anziyu: installation and configuration guide · XFMpress">
+  <meta property="og:description" content="Install and configure the Anzhiyu-flavoured xfmpress theme step by step, including covers, bilingual sites, comments, search, RSS, local customisation and troubleshooting.">
+  <meta property="og:url" content="https://xfm0797.github.io/en/2026/12/17/xfmpress-theme-anziyu-install/">
+  <meta property="og:image" content="/assets/theme-anziyu.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="XFMpress" href="/feed.xml">
+  
+  <link rel="alternate" hreflang="en" href="https://xfm0797.github.io/en/2026/12/17/xfmpress-theme-anziyu-install/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xfm0797.github.io/2026/12/17/xfmpress-theme-anziyu-install/">
+  
+  <link rel="stylesheet" href="/assets/style.css">
+  
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+<style>
+.xfm-share{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--border,#e6e6e6)}
+.xfm-share-label{font-size:.88rem;color:var(--muted,#888)}
+.xfm-share a{display:inline-block;padding:.22rem .85rem;border:1px solid var(--border,#d9d9d9);border-radius:999px;font-size:.85rem;line-height:1.5;color:inherit;text-decoration:none;transition:color .15s,border-color .15s}
+.xfm-share a:hover{color:var(--c);border-color:var(--c)}
+.xfm-share-toast{position:fixed;left:50%;bottom:2.5rem;transform:translateX(-50%);background:#333;color:#fff;padding:.4rem 1rem;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999}
+.xfm-share-toast.show{opacity:.92}
+@media (prefers-color-scheme:dark){.xfm-share{border-top-color:var(--border,#333)}.xfm-share a{border-color:var(--border,#3a3a3a)}}
+</style>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <header class="site-nav" id="site-nav">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="/">
+      <span class="nav-avatar" aria-hidden="true">xfm</span>
+      <span class="nav-title">XFMpress</span>
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="/en/">Home</a>
+      <a href="/en/categories/">Categories</a>
+      <a href="/en/archives/">Archives</a>
+      <a href="/en/about/">About</a>
+      <a href="/en/friends/">Friends</a>
+      
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="nav-menu-btn" type="button" aria-label="菜单" aria-controls="nav-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="nav-icon-btn" type="button" data-search-open aria-label="搜索" title="搜索（Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <a class="nav-icon-btn nav-lang-btn" href="/2026/12/17/xfmpress-theme-anziyu-install/" title="切换到中文"><span class="nav-lang-text">中文</span></a>
+      <button class="nav-icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-drawer" id="nav-drawer">
+    <a href="/en/">Home</a>
+    <a href="/en/categories/">Categories</a>
+    <a href="/en/archives/">Archives</a>
+    <a href="/en/about/">About</a>
+    <a href="/en/friends/">Friends</a>
+    
+  </nav>
+</header>
+
+
+  <main class="site-main">
+    
+<article class="post-page">
+  
+  <header class="post-hero" style="background-image:url('/assets/theme-anziyu.png')">
+    <div class="post-hero-mask">
+      <div class="post-hero-crumbs">
+        <a href="/categories/themes/">themes</a>
+        <span>Published on 2026-12-17</span>
+      </div>
+      <h1 class="post-hero-title">xfmpress-theme-anziyu: installation and configuration guide</h1>
+      <div class="post-hero-meta">
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 15 4-4 4 4 5-5 5 5"/></svg>
+          Cover
+        </span>
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          12 min read
+        </span>
+        <a class="meta-chip" href="/tags/xfmpress/"># xfmpress</a><a class="meta-chip" href="/tags/theme/"># theme</a><a class="meta-chip" href="/tags/installation/"># installation</a><a class="meta-chip" href="/tags/configuration/"># configuration</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    <div class="post-content-wrap">
+      <div class="post-content-card">
+        <div class="prose"><p><code>xfmpress-theme-anziyu</code> is now available on <a href="https://www.npmjs.com/package/xfmpress-theme-anziyu" target="_blank" rel="noopener">npm</a>, currently at <strong>0.4.26</strong>. This guide covers installation, common configuration, plugins, local customisation and troubleshooting. The same documentation ships with the package as <code>INSTALL.md</code>.</p>
+<p>The theme includes glass navigation, a hero banner, cover cards, sidebar widgets, light/dark mode and a mobile drawer, styled after <a href="https://github.com/anzhiyu-c/hexo-theme-anzhiyu" target="_blank" rel="noopener">hexo-theme-anzhiyu</a>.</p>
+<h2 id="requirements">Requirements</h2>
+<ul class="md-list"><li>Node.js 18 or newer</li><li>xfmpress 0.4.25 or newer</li><li>An existing site, or one created with <code>xfm create</code></li></ul>
+<div class="code-block"><pre class="language-bash"><code>node -v
+npx xfm --version</code></pre></div>
+<p>If xfmpress is not installed yet:</p>
+<div class="code-block"><pre class="language-bash"><code>npm i -D xfmpress@latest</code></pre></div>
+<h2 id="install-the-theme">Install the theme</h2>
+<p>Run this in your site root:</p>
+<div class="code-block"><pre class="language-bash"><code>npm i -D xfmpress-theme-anziyu</code></pre></div>
+<p>xfmpress automatically discovers <code>xfmpress-theme-*</code> dependencies in <code>package.json</code>; you do not need to declare the theme under <code>plugins</code>.</p>
+<h2 id="minimal-configuration">Minimal configuration</h2>
+<p>Update <code>xfm.config.mjs</code>:</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">export</span> <span class="hl-k">default</span> {
+  site: {
+    title: <span class="hl-s">'My Blog'</span>,
+    description: <span class="hl-s">'A blog built with xfmpress'</span>,
+    url: <span class="hl-s">'https://example.com'</span>,
+    author: <span class="hl-s">'Your Name'</span>,
+    lang: <span class="hl-s">'zh-CN'</span>,
+    languages: [<span class="hl-s">'zh-CN'</span>],
+    favicon: <span class="hl-s">'/assets/favicon.svg'</span>,
+    nav: [
+      { title: <span class="hl-s">'首页'</span>, url: <span class="hl-s">'/'</span> },
+      { title: <span class="hl-s">'分类'</span>, url: <span class="hl-s">'/categories/'</span> },
+      { title: <span class="hl-s">'归档'</span>, url: <span class="hl-s">'/archives/'</span> },
+      { title: <span class="hl-s">'关于'</span>, url: <span class="hl-s">'/about/'</span> },
+    ],
+  },
+  theme: <span class="hl-s">'anziyu'</span>,
+  defaults: { layout: <span class="hl-s">'post.html'</span> },
+  pagination: { perPage: <span class="hl-n">10</span> },
+};</code></pre></div>
+<p>Start the preview server:</p>
+<div class="code-block"><pre class="language-bash"><code>npx xfm dev</code></pre></div>
+<p>Build the site:</p>
+<div class="code-block"><pre class="language-bash"><code>npx xfm build</code></pre></div>
+<p>You can also use the full package name, <code>xfmpress-theme-anziyu</code>. Theme resolution checks:</p>
+<ol><li>A site-local directory such as <code>themes/anziyu</code></li><li>Installed npm theme packages</li><li>The fallback copy bundled in xfmpress</li></ol>
+<p>Use the npm package until you need customisation. To edit templates or styles, copy the package to <code>themes/anziyu</code>; the local directory then takes priority.</p>
+<h2 id="home-about-and-404-pages">Home, about and 404 pages</h2>
+<h3 id="home">Home</h3>
+<p><code>content/index.md</code>:</p>
+<div class="code-block"><pre class="language-markdown"><code>---
+title: 首页
+layout: index.html
+---</code></pre></div>
+<h3 id="about">About</h3>
+<p><code>content/about.md</code>:</p>
+<div class="code-block"><pre class="language-markdown"><code>---
+title: 关于
+layout: page.html
+type: page
+---
+
+Write a short site introduction.</code></pre></div>
+<h3 id="404">404</h3>
+<p><code>content/404.md</code>:</p>
+<div class="code-block"><pre class="language-markdown"><code>---
+title: 页面走丢了
+layout: 404.html
+type: page
+url: /404.html
+nav: false
+search: false
+sitemap: false
+rss: false
+---</code></pre></div>
+<p>GitHub Pages serves the root <code>404.html</code> automatically. Other servers should be configured to use it for missing paths.</p>
+<h2 id="full-configuration-example">Full configuration example</h2>
+<p>This configuration is for a Chinese blog with English metadata, search and Waline comments:</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">export</span> <span class="hl-k">default</span> {
+  site: {
+    title: <span class="hl-s">'My Blog'</span>,
+    description: <span class="hl-s">'一个使用 xfmpress 搭建的博客'</span>,
+    url: <span class="hl-s">'https://example.com'</span>,
+    author: <span class="hl-s">'Your Name'</span>,
+    lang: <span class="hl-s">'zh-CN'</span>,
+    languages: [<span class="hl-s">'zh-CN'</span>, <span class="hl-s">'en'</span>],
+    favicon: <span class="hl-s">'/assets/favicon.svg'</span>,
+    announcement: <span class="hl-s">'欢迎来到我的博客'</span>,
+    i18n: {
+      en: {
+        description: <span class="hl-s">'A blog built with xfmpress'</span>,
+      },
+    },
+    nav: [
+      {
+        title: <span class="hl-s">'首页'</span>,
+        url: <span class="hl-s">'/'</span>,
+        translations: { en: { title: <span class="hl-s">'Home'</span>, url: <span class="hl-s">'/en/'</span> } },
+      },
+      {
+        title: <span class="hl-s">'分类'</span>,
+        url: <span class="hl-s">'/categories/'</span>,
+        translations: { en: { title: <span class="hl-s">'Categories'</span>, url: <span class="hl-s">'/en/categories/'</span> } },
+      },
+      {
+        title: <span class="hl-s">'归档'</span>,
+        url: <span class="hl-s">'/archives/'</span>,
+        translations: { en: { title: <span class="hl-s">'Archives'</span>, url: <span class="hl-s">'/en/archives/'</span> } },
+      },
+      {
+        title: <span class="hl-s">'关于'</span>,
+        url: <span class="hl-s">'/about/'</span>,
+        translations: { en: { title: <span class="hl-s">'About'</span>, url: <span class="hl-s">'/en/about/'</span> } },
+      },
+    ],
+  },
+  theme: <span class="hl-s">'anziyu'</span>,
+  defaults: { layout: <span class="hl-s">'post.html'</span> },
+  pagination: { perPage: <span class="hl-n">10</span> },
+  search: {
+    path: <span class="hl-s">'/search.json'</span>,
+    maxChars: <span class="hl-n">1500</span>,
+    hint: <span class="hl-s">'搜索文章…'</span>,
+  },
+  comments: {
+    provider: <span class="hl-s">'waline'</span>,
+    serverURL: <span class="hl-s">'https://your-waline-server.example.com'</span>,
+    lang: <span class="hl-s">'zh-CN'</span>,
+    login: <span class="hl-s">'enable'</span>,
+    requiredMeta: [<span class="hl-s">'nick'</span>, <span class="hl-s">'mail'</span>],
+  },
+};</code></pre></div>
+<p>Install the matching plugins:</p>
+<div class="code-block"><pre class="language-bash"><code>npm i -D xfm-plugin-search xfm-plugin-comments xfm-plugin-rss</code></pre></div>
+<p>Plugins load automatically after installation. Do not add a trailing slash to Waline's <code>serverURL</code>, or request paths may contain a double slash.</p>
+<h2 id="post-covers">Post covers</h2>
+<p>Set <code>cover</code> in front-matter:</p>
+<div class="code-block"><pre class="language-markdown"><code>---
+title: My Post
+date: 2026-12-17 10:00:00
+cover: /assets/my-cover.png
+---</code></pre></div>
+<p>Put the image at <code>public/assets/my-cover.png</code>; it will be built to <code>dist/assets/my-cover.png</code>.</p>
+<p>Use a 1200×630 or 16:9 landscape image. Posts without a <code>cover</code> automatically use the bundled <code>assets/cover-default.png</code>.</p>
+<h2 id="bilingual-sites">Bilingual sites</h2>
+<p>Enable two languages with <code>site.languages</code> and <code>site.i18n</code>:</p>
+<div class="code-block"><pre class="language-js"><code>site: {
+  lang: <span class="hl-s">'zh-CN'</span>,
+  languages: [<span class="hl-s">'zh-CN'</span>, <span class="hl-s">'en'</span>],
+  i18n: {
+    en: {
+      description: <span class="hl-s">'A blog built with xfmpress'</span>,
+    },
+  },
+},</code></pre></div>
+<p>Place English posts under <code>content/en/</code> and pair them with Chinese posts using the same <code>translationKey</code>:</p>
+<div class="code-block"><pre class="language-markdown"><code>---
+lang: en
+translationKey: my-post
+title: My Post
+date: 2026-12-17 10:00:00
+layout: post.html
+---</code></pre></div>
+<p>The theme switches navigation, hero, sidebar, post metadata and footer labels based on <code>page.lang</code>. English meta descriptions use this priority: the page's own <code>description</code>, then <code>site.i18n.en.description</code>, then <code>site.description</code>.</p>
+<h2 id="optional-plugins">Optional plugins</h2>
+<h3 id="search">Search</h3>
+<div class="code-block"><pre class="language-bash"><code>npm i -D xfm-plugin-search</code></pre></div>
+<div class="code-block"><pre class="language-js"><code>search: {
+  path: <span class="hl-s">'/search.json'</span>,
+  maxChars: <span class="hl-n">1500</span>,
+  hint: <span class="hl-s">'Search posts…'</span>,
+},</code></pre></div>
+<p>The navigation search button appears after installation, with <code>Ctrl+K</code> / <code>⌘+K</code> support.</p>
+<h3 id="comments">Comments</h3>
+<div class="code-block"><pre class="language-bash"><code>npm i -D xfm-plugin-comments</code></pre></div>
+<p>The post template already provides a <code>#waline</code> mount. Waline configuration:</p>
+<div class="code-block"><pre class="language-js"><code>comments: {
+  provider: <span class="hl-s">'waline'</span>,
+  serverURL: <span class="hl-s">'https://your-waline-server.example.com'</span>,
+  lang: <span class="hl-s">'zh-CN'</span>,
+},</code></pre></div>
+<p>Other providers include giscus, twikoo and artalk. Refer to the plugin README for their fields.</p>
+<h3 id="related-posts">Related posts</h3>
+<div class="code-block"><pre class="language-bash"><code>npm i -D xfm-plugin-related</code></pre></div>
+<p>The theme renders related posts when <code>page.data.related</code> contains data.</p>
+<h3 id="rss">RSS</h3>
+<div class="code-block"><pre class="language-bash"><code>npm i -D xfm-plugin-rss</code></pre></div>
+<p>The default output is <code>/feed.xml</code>, and the footer already links to it.</p>
+<h2 id="local-customisation">Local customisation</h2>
+<p>Copy the theme first:</p>
+<div class="code-block"><pre class="language-bash"><code><span class="hl-k">cp</span> -R node_modules/xfmpress-theme-anziyu themes/anziyu</code></pre></div>
+<p>Windows PowerShell:</p>
+<div class="code-block"><pre class="language-powershell"><code>Copy-Item -Recurse node_modules/xfmpress-theme-anziyu themes/anziyu</code></pre></div>
+<p>Keep the configuration unchanged:</p>
+<div class="code-block"><pre class="language-js"><code>theme: <span class="hl-s">'anziyu'</span>,</code></pre></div>
+<p>Common files to edit:</p>
+<div class="table-wrap"><table><thead><tr><th>Goal</th><th>File</th></tr></thead><tbody><tr><td>Accent colour, gradients, light/dark variables</td><td><code>assets/style.css</code></td></tr><tr><td>Navigation</td><td><code>partials/navbar.html</code></td></tr><tr><td>Home hero and post stream</td><td><code>layouts/index.html</code></td></tr><tr><td>Post page</td><td><code>layouts/post.html</code></td></tr><tr><td>Sidebar widgets</td><td><code>partials/sidebar.html</code></td></tr><tr><td>Post cards</td><td><code>partials/post-card.html</code></td></tr><tr><td>Footer</td><td><code>partials/footer.html</code></td></tr><tr><td>Client-side interactions</td><td><code>assets/main.js</code></td></tr><tr><td>Fallback cover</td><td><code>assets/cover-default.png</code></td></tr></tbody></table></div>
+<p>Run <code>npx xfm dev</code> to preview changes.</p>
+<h2 id="upgrade">Upgrade</h2>
+<p>Upgrade the npm package:</p>
+<div class="code-block"><pre class="language-bash"><code>npm i -D xfmpress-theme-anziyu@latest</code></pre></div>
+<p>If you use a local customised directory, npm upgrades will not overwrite <code>themes/anziyu</code>. Compare upstream changes and merge them manually.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<h3 id="theme-not-found">Theme not found</h3>
+<p>Make sure xfmpress is at least 0.4.25:</p>
+<div class="code-block"><pre class="language-bash"><code>npx xfm --version
+npm <span class="hl-k">ls</span> xfmpress-theme-anziyu</code></pre></div>
+<p>If you configure <code>themes/xfmpress-theme-anziyu</code>, the resolver treats it as a local path. With the npm package, use <code>anziyu</code> or the full package name.</p>
+<h3 id="no-posts-on-the-home-page">No posts on the home page</h3>
+<p>Make sure posts use <code>layout: post.html</code>, or configure <code>defaults: { layout: 'post.html' }</code>. Also check that dates are not in the future and posts are not marked <code>draft: true</code>.</p>
+<h3 id="search-button-is-missing">Search button is missing</h3>
+<p>Install <code>xfm-plugin-search</code>, confirm that <code>search.json</code> exists in the build output, and restart <code>xfm dev</code>.</p>
+<h3 id="comments-are-missing">Comments are missing</h3>
+<p>Install <code>xfm-plugin-comments</code>, check the <code>comments</code> configuration, verify the Waline server URL, and remove any trailing slash.</p>
+<h3 id="subpath-deployment">Subpath deployment</h3>
+<p>Category, archive, about and RSS links in the theme use root paths. For a subpath such as <code>/blog/</code>, update the hard-coded links in the templates or deploy at the domain root.</p>
+<h2 id="license">License</h2>
+<p>MIT © xfm0797</p></div>
+      </div>
+
+      
+      <section class="xfm-share" data-share-networks="weibo,wechat,qq,qzone,twitter,telegram,copy" aria-label="分享"><span class="xfm-share-label">Share to</span><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fxfmpress-theme-anziyu-install%2F&amp;title=xfmpress-theme-anziyu%3A%20installation%20and%20configuration%20guide" style="--c:#e6162d" target="_blank" rel="noopener" title="Share to Weibo"><span>Weibo</span></a>
+<a href="#" style="--c:#07c160" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/17/xfmpress-theme-anziyu-install/" data-share-msg="Link copied — paste it in WeChat to share" title="微信"><span>WeChat</span></a>
+<a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fxfmpress-theme-anziyu-install%2F&amp;title=xfmpress-theme-anziyu%3A%20installation%20and%20configuration%20guide&amp;summary=" style="--c:#12b7f5" target="_blank" rel="noopener" title="Share to QQ"><span>QQ</span></a>
+<a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fxfmpress-theme-anziyu-install%2F&amp;title=xfmpress-theme-anziyu%3A%20installation%20and%20configuration%20guide" style="--c:#f5b60d" target="_blank" rel="noopener" title="Share to Qzone"><span>Qzone</span></a>
+<a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fxfmpress-theme-anziyu-install%2F&amp;text=xfmpress-theme-anziyu%3A%20installation%20and%20configuration%20guide" style="--c:#1da1f2" target="_blank" rel="noopener" title="Share to X"><span>X</span></a>
+<a href="https://t.me/share/url?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fxfmpress-theme-anziyu-install%2F&amp;text=xfmpress-theme-anziyu%3A%20installation%20and%20configuration%20guide" style="--c:#26a5e4" target="_blank" rel="noopener" title="Share to Telegram"><span>Telegram</span></a>
+<a href="#" style="--c:#5f6368" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/17/xfmpress-theme-anziyu-install/" data-share-msg="Link copied" title="复制链接"><span>Copy link</span></a></section>
+      <nav class="post-pn">
+        <a class="pn-card prev" href="/en/2026/12/17/xfmpress-v0-4-25/"><span class="pn-label">Previous</span><span class="pn-title">xfmpress v0.4.25: four official themes are now separate npm packages</span></a>
+        
+        <a class="pn-card next" href="/en/2026/12/17/xfmpress-desktop/"><span class="pn-label">Next</span><span class="pn-title">XFM Desktop: download, installation and usage guide</span></a>
+        
+      </nav>
+
+      
+
+      
+      
+      <section class="post-comments" id="comments">
+        <h2 class="section-title">Comments</h2>
+        <div class="post-comments-body" id="waline" data-xfm-comments></div>
+      </section>
+      
+    </div>
+
+    
+    <aside class="post-toc-wrap">
+      
+<nav class="toc" id="toc" aria-label="Table of contents">
+  <div class="toc-title">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    On This Page
+  </div>
+  <ul>
+    <li class="toc-h2"><a href="#requirements">Requirements</a></li>
+    <li class="toc-h2"><a href="#install-the-theme">Install the theme</a></li>
+    <li class="toc-h2"><a href="#minimal-configuration">Minimal configuration</a></li>
+    <li class="toc-h2"><a href="#home-about-and-404-pages">Home, about and 404 pages</a></li>
+    <li class="toc-h3"><a href="#home">Home</a></li>
+    <li class="toc-h3"><a href="#about">About</a></li>
+    <li class="toc-h3"><a href="#404">404</a></li>
+    <li class="toc-h2"><a href="#full-configuration-example">Full configuration example</a></li>
+    <li class="toc-h2"><a href="#post-covers">Post covers</a></li>
+    <li class="toc-h2"><a href="#bilingual-sites">Bilingual sites</a></li>
+    <li class="toc-h2"><a href="#optional-plugins">Optional plugins</a></li>
+    <li class="toc-h3"><a href="#search">Search</a></li>
+    <li class="toc-h3"><a href="#comments">Comments</a></li>
+    <li class="toc-h3"><a href="#related-posts">Related posts</a></li>
+    <li class="toc-h3"><a href="#rss">RSS</a></li>
+    <li class="toc-h2"><a href="#local-customisation">Local customisation</a></li>
+    <li class="toc-h2"><a href="#upgrade">Upgrade</a></li>
+    <li class="toc-h2"><a href="#troubleshooting">Troubleshooting</a></li>
+    <li class="toc-h3"><a href="#theme-not-found">Theme not found</a></li>
+    <li class="toc-h3"><a href="#no-posts-on-the-home-page">No posts on the home page</a></li>
+    <li class="toc-h3"><a href="#search-button-is-missing">Search button is missing</a></li>
+    <li class="toc-h3"><a href="#comments-are-missing">Comments are missing</a></li>
+    <li class="toc-h3"><a href="#subpath-deployment">Subpath deployment</a></li>
+    <li class="toc-h2"><a href="#license">License</a></li>
+    
+  </ul>
+</nav>
+
+
+    </aside>
+    
+  </div>
+<script type="module">import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';init({"el":"#waline","serverURL":"https://waline.xfm.qzz.io","path":"/en/2026/12/17/xfmpress-theme-anziyu-install/","lang":"en","dark":"html[data-theme=\"dark\"]","requiredMeta":["nick","mail"],"login":"enable","commentSorting":"newest"});</script>
+
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-icons">
+      <a href="/feed.xml" aria-label="RSS" title="RSS 订阅">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 11a9 9 0 0 1 9 9h3A12 12 0 0 0 4 8v3zm0-7a16 16 0 0 1 16 16h3A19 19 0 0 0 4 1v3zm2 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+      </a>
+      <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      </a>
+    </div>
+    <p class="copyright">© XFMpress · xfm</p>
+    <p class="powered">Powered by <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener">xfmpress</a> <span class="powered-version">0.4.27</span></p>
+  </div>
+</footer>
+
+
+  <button class="back-top" id="back-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="img-mask" id="img-mask" aria-hidden="true"><img src="" alt=""></div>
+
+  <script src="/assets/main.js" defer></script>
+  <script src="/assets/search.js" defer data-index="/search.json"></script>
+  <script>
+    (function(){
+      var k='xfm-theme', r=document.documentElement;
+      var s=localStorage.getItem(k);
+      if(s) r.dataset.theme=s;
+      else if(window.matchMedia('(prefers-color-scheme: dark)').matches) r.dataset.theme='dark';
+    })();
+  </script>
+</body>
+</html>
+<script>
+(function(){
+  function toast(msg){
+    var t=document.querySelector('.xfm-share-toast');
+    if(!t){t=document.createElement('div');t.className='xfm-share-toast';document.body.appendChild(t);}
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);
+  }
+  function legacyCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-share-copy]');
+    if(!el)return;
+    e.preventDefault();
+    var url=el.getAttribute('data-share-url')||location.href;
+    var done=function(){toast(el.getAttribute('data-share-msg')||'已复制');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){legacyCopy(url);done();});
+    }else{legacyCopy(url);done();}
+  });
+})();
+</script>

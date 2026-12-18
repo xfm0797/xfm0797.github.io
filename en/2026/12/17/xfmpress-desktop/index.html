@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  
+  
+  <title>XFM Desktop: download, installation and usage guide · XFMpress</title>
+  <meta name="description" content="XFM Desktop guide: five-platform downloads, setup, automatic Node.js and xfmpress installation on launch, site creation, editing and deleting content, themes, plugins, builds, preview, deploy settings and one-click deploy.">
+  <meta name="theme-color" content="#425aef">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/favicon-512.png">
+  <meta property="og:site_name" content="XFMpress">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="XFM Desktop: download, installation and usage guide · XFMpress">
+  <meta property="og:description" content="XFM Desktop guide: five-platform downloads, setup, automatic Node.js and xfmpress installation on launch, site creation, editing and deleting content, themes, plugins, builds, preview, deploy settings and one-click deploy.">
+  <meta property="og:url" content="https://xfm0797.github.io/en/2026/12/17/xfmpress-desktop/">
+  <meta property="og:image" content="/assets/xfm-desktop.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="XFMpress" href="/feed.xml">
+  
+  <link rel="alternate" hreflang="en" href="https://xfm0797.github.io/en/2026/12/17/xfmpress-desktop/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xfm0797.github.io/2026/12/17/xfmpress-desktop/">
+  
+  <link rel="stylesheet" href="/assets/style.css">
+  
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+<style>
+.xfm-share{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--border,#e6e6e6)}
+.xfm-share-label{font-size:.88rem;color:var(--muted,#888)}
+.xfm-share a{display:inline-block;padding:.22rem .85rem;border:1px solid var(--border,#d9d9d9);border-radius:999px;font-size:.85rem;line-height:1.5;color:inherit;text-decoration:none;transition:color .15s,border-color .15s}
+.xfm-share a:hover{color:var(--c);border-color:var(--c)}
+.xfm-share-toast{position:fixed;left:50%;bottom:2.5rem;transform:translateX(-50%);background:#333;color:#fff;padding:.4rem 1rem;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999}
+.xfm-share-toast.show{opacity:.92}
+@media (prefers-color-scheme:dark){.xfm-share{border-top-color:var(--border,#333)}.xfm-share a{border-color:var(--border,#3a3a3a)}}
+</style>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <header class="site-nav" id="site-nav">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="/">
+      <span class="nav-avatar" aria-hidden="true">xfm</span>
+      <span class="nav-title">XFMpress</span>
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="/en/">Home</a>
+      <a href="/en/categories/">Categories</a>
+      <a href="/en/archives/">Archives</a>
+      <a href="/en/about/">About</a>
+      <a href="/en/friends/">Friends</a>
+      
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="nav-menu-btn" type="button" aria-label="菜单" aria-controls="nav-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="nav-icon-btn" type="button" data-search-open aria-label="搜索" title="搜索（Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <a class="nav-icon-btn nav-lang-btn" href="/2026/12/17/xfmpress-desktop/" title="切换到中文"><span class="nav-lang-text">中文</span></a>
+      <button class="nav-icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-drawer" id="nav-drawer">
+    <a href="/en/">Home</a>
+    <a href="/en/categories/">Categories</a>
+    <a href="/en/archives/">Archives</a>
+    <a href="/en/about/">About</a>
+    <a href="/en/friends/">Friends</a>
+    
+  </nav>
+</header>
+
+
+  <main class="site-main">
+    
+<article class="post-page">
+  
+  <header class="post-hero" style="background-image:url('/assets/xfm-desktop.png')">
+    <div class="post-hero-mask">
+      <div class="post-hero-crumbs">
+        <a href="/categories/xfmpress/">xfmpress</a>
+        <span>Published on 2026-12-17</span>
+      </div>
+      <h1 class="post-hero-title">XFM Desktop: download, installation and usage guide</h1>
+      <div class="post-hero-meta">
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 15 4-4 4 4 5-5 5 5"/></svg>
+          Cover
+        </span>
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          42 min read
+        </span>
+        <a class="meta-chip" href="/tags/xfmpress/"># xfmpress</a><a class="meta-chip" href="/tags/desktop/"># desktop</a><a class="meta-chip" href="/tags/guide/"># guide</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    <div class="post-content-wrap">
+      <div class="post-content-card">
+        <div class="prose"><p>If you would rather not type <code>xfm create</code>, <code>xfm build</code> and <code>xfm new</code> all day, there is now a graphical alternative: <strong>XFM Desktop</strong>. This guide is verified against Desktop v1.1.0 and xfmpress 0.4.27; the desktop minimum CLI requirement remains 0.4.19, and newer commands such as <code>doctor</code> can be used alongside it in a terminal.</p>
+<p>It is the official desktop workbench developed in <a href="https://github.com/xfm0797/xfm/tree/go-xfmpress/desktop" target="_blank" rel="noopener"><code>desktop/</code> on the <code>go-xfmpress</code> branch</a> of the <code>xfm</code> repository. <strong>v1.1.0 was released on 2026-12-17</strong>. It adds automatic startup checks that install Node.js and xfmpress globally when missing, content deletion, deploy settings in site management and one-click deploy on the home page. In one sentence:</p>
+<blockquote><p>Go + Wails v2 provides a native window, while the interface drives the familiar xfmpress CLI for site creation, writing, builds, preview, deployment and package management.</p></blockquote>
+<p>It is not another site generator and not an Electron web wrapper. The engine underneath is still xfmpress, so configuration files, generated output, themes and plugins remain compatible with the command line.</p>
+<p><img src="/assets/xfm-desktop-full.png" alt="Official XFM Desktop interface with site statistics and site cards" loading="lazy" decoding="async"></p>
+<h2 id="what-it-does">What it does</h2>
+<div class="table-wrap"><table><thead><tr><th>Area</th><th>Capabilities</th></tr></thead><tbody><tr><td>Environment check</td><td>On launch, checks Node.js and xfmpress, installs missing pieces globally, shows progress in a banner and offers a manual re-check</td></tr><tr><td>Site discovery</td><td>Scans the workspace and its immediate subdirectories for <code>xfm.config.*</code> or xfm configuration in <code>package.json</code></td></tr><tr><td>Site creation</td><td>Runs <code>xfm create --template=blog</code></td></tr><tr><td>Content management</td><td>Creates posts, pages and drafts; browses, edits and deletes Markdown under <code>content/</code></td></tr><tr><td>Build and clean</td><td>Runs <code>xfm build</code> and <code>xfm clean</code>, with output shown in a command drawer</td></tr><tr><td>Local preview</td><td>Starts <code>xfm dev</code>, finds a free port from 4173 onward and opens the system browser</td></tr><tr><td>Themes and plugins</td><td>Installs official packages by short or full name; switches or removes them</td></tr><tr><td>Site settings</td><td>Edits title, description, author, language, URL, base and theme; also supports full-file editing</td></tr><tr><td>Deploy settings</td><td>Configures a git branch or local directory target in site management and writes it to the <code>deploy</code> block</td></tr><tr><td>One-click deploy</td><td>Button next to New site that builds and publishes using the saved deploy settings, with dry-run and force options</td></tr><tr><td>Site information</td><td>Runs <code>xfm info</code> and opens the project in the system file manager</td></tr><tr><td>Persistent settings</td><td>Stores workspace and CLI path in <code>xfm-desktop/settings.json</code> under the user config directory</td></tr></tbody></table></div>
+<p>The interface uses plain HTML/CSS/JS without Vue, React or a frontend build chain. Go handles orchestration and Wails handles window/system integration. The Windows x64 archive is about <strong>5.11 MB</strong>.</p>
+<h2 id="download-v1-1-0">Download v1.1.0</h2>
+<p>Official release: <a href="https://github.com/xfm0797/xfm/releases/tag/desktop-v1.1.0" target="_blank" rel="noopener">github.com/xfm0797/xfm/releases/tag/desktop-v1.1.0</a></p>
+<p>Desktop releases use <code>desktop-v1.1.0</code> tags, separately from engine releases such as <code>v0.4.x</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>System</th><th>Architecture</th><th>Download</th></tr></thead><tbody><tr><td>Windows</td><td>x64</td><td><a href="https://github.com/xfm0797/xfm/releases/download/desktop-v1.1.0/xfm-desktop-1.1.0-windows-amd64.zip" target="_blank" rel="noopener">xfm-desktop-1.1.0-windows-amd64.zip</a></td></tr><tr><td>macOS</td><td>Apple Silicon (M-series)</td><td><a href="https://github.com/xfm0797/xfm/releases/download/desktop-v1.1.0/xfm-desktop-1.1.0-darwin-arm64.tar.gz" target="_blank" rel="noopener">xfm-desktop-1.1.0-darwin-arm64.tar.gz</a></td></tr><tr><td>macOS</td><td>Intel</td><td><a href="https://github.com/xfm0797/xfm/releases/download/desktop-v1.1.0/xfm-desktop-1.1.0-darwin-amd64.tar.gz" target="_blank" rel="noopener">xfm-desktop-1.1.0-darwin-amd64.tar.gz</a></td></tr><tr><td>Linux</td><td>x64</td><td><a href="https://github.com/xfm0797/xfm/releases/download/desktop-v1.1.0/xfm-desktop-1.1.0-linux-amd64.tar.gz" target="_blank" rel="noopener">xfm-desktop-1.1.0-linux-amd64.tar.gz</a></td></tr><tr><td>Linux</td><td>ARM64</td><td><a href="https://github.com/xfm0797/xfm/releases/download/desktop-v1.1.0/xfm-desktop-1.1.0-linux-arm64.tar.gz" target="_blank" rel="noopener">xfm-desktop-1.1.0-linux-arm64.tar.gz</a></td></tr></tbody></table></div>
+<p>Every archive contains the executable, <code>README.md</code>, <code>screenshot.png</code> and <code>appicon.png</code>, plus a matching <code>.sha256</code> file. Verify the archive before running it.</p>
+<p>Windows PowerShell:</p>
+<div class="code-block"><pre class="language-powershell"><code>Get-FileHash .\xfm-desktop-1.1.0-windows-amd64.zip -Algorithm SHA256</code></pre></div>
+<p>macOS / Linux:</p>
+<div class="code-block"><pre class="language-bash"><code>shasum -a <span class="hl-n">256</span> xfm-desktop-<span class="hl-n">1.1</span>.<span class="hl-n">0</span>-darwin-arm64.tar.gz
+<span class="hl-c"># On Linux you can also use: sha256sum archive-name.tar.gz</span></code></pre></div>
+<h2 id="requirements">Requirements</h2>
+<p>XFM Desktop calls the CLI; it <strong>does not bundle Node.js or the xfmpress engine</strong>, but it checks and installs the toolchain automatically on launch:</p>
+<ol><li><strong>Node.js check</strong>: when <code>node</code> is missing, Windows installs Node.js LTS via <code>winget</code> (or Chocolatey) and macOS uses Homebrew; on Linux the app only explains how to install it with the system package manager.</li><li><strong>xfmpress check</strong>: when the CLI is missing, or older than the required <code>0.4.19</code>, the app runs <code>npm install -g xfmpress</code> automatically.</li><li>A banner at the top of the home page shows each step while it runs. When finished the banner disappears and the version chip shows the detected xfmpress version. On failure the banner keeps the error and offers a <strong>Re-check</strong> button.</li></ol>
+<p>If automatic installation is unavailable (no winget/Homebrew, restricted npm access), install manually:</p>
+<div class="code-block"><pre class="language-bash"><code><span class="hl-c"># after installing Node.js 18+</span>
+npm i -g xfmpress
+xfm --version</code></pre></div>
+<p>You also need a <strong>system WebView</strong>:</p>
+<ul class="md-list"><li>Windows 11 includes WebView2 Runtime; Windows 10 needs the <a href="https://developer.microsoft.com/microsoft-edge/webview2/" target="_blank" rel="noopener">Evergreen Runtime</a>.</li><li>macOS uses WKWebView.</li><li>Linux uses WebKitGTK. If the app reports a missing <code>libwebkit2gtk-4.1</code>, install the matching WebKitGTK 4.1 runtime for your distribution.</li></ul>
+<p>When developing from the repository, you can skip the global CLI installation and point the desktop settings to the absolute path of <code>bin/xfm.js</code>. Detection order is: <strong>manual path → workspace/site <code>bin/xfm.js</code> → <code>node_modules/xfmpress/bin/xfm.js</code> → <code>xfm</code> on PATH → npm global directory</strong>.</p>
+<h2 id="install-and-launch">Install and launch</h2>
+<h3 id="windows">Windows</h3>
+<ol><li>Download and extract <code>xfm-desktop-1.1.0-windows-amd64.zip</code>.</li><li>Run <code>xfm-desktop-1.1.0-windows-amd64.exe</code>.</li><li>This is a portable ZIP release rather than an MSI installer. Keep it in a permanent folder and create a desktop shortcut if needed.</li></ol>
+<h3 id="macos">macOS</h3>
+<ol><li>Download the arm64 or amd64 archive for your chip.</li><li>Extract the <code>.app</code> bundle and move it to Applications.</li><li>If macOS blocks an unverified developer, allow it under System Settings → Privacy &amp; Security, or build the application from source yourself.</li></ol>
+<h3 id="linux">Linux</h3>
+<div class="code-block"><pre class="language-bash"><code>tar -xzf xfm-desktop-<span class="hl-n">1.1</span>.<span class="hl-n">0</span>-linux-amd64.tar.gz
+chmod +x xfm-desktop-<span class="hl-n">1.1</span>.<span class="hl-n">0</span>-linux-amd64
+./xfm-desktop-<span class="hl-n">1.1</span>.<span class="hl-n">0</span>-linux-amd64</code></pre></div>
+<p>On ARM64, replace <code>amd64</code> with <code>arm64</code> in the filenames.</p>
+<h2 id="first-run-workspace-and-cli">First run: workspace and CLI</h2>
+<p>Click the gear icon in the top-right corner:</p>
+<ul class="md-list"><li><strong>Workspace</strong>: the directory that contains your sites, for example <code>E:/projects/blogs</code>. The app scans this directory and its immediate subdirectories.</li><li><strong>xfm CLI path</strong>: leave empty for automatic detection. If detection fails, enter the absolute path to <code>bin/xfm.js</code> from the global installation or source repository.</li></ul>
+<p>After saving, the version label should show the detected xfm version. If it says the CLI is not ready, check:</p>
+<div class="code-block"><pre class="language-bash"><code>node -v
+npm -v
+xfm --version</code></pre></div>
+<p>Then make sure the desktop app sees the same PATH, or enter the absolute path to <code>xfm.js</code> in settings.</p>
+<h2 id="create-your-first-site">Create your first site</h2>
+<ol><li>Click <strong>New site</strong> in the top-right corner.</li><li>Enter a name such as <code>my-blog</code>.</li><li>The app runs <code>xfm create my-blog --template=blog</code> in the workspace.</li><li>The new site appears as a card under My sites.</li></ol>
+<p>Existing projects do not need to be recreated. Put an xfmpress project in the workspace and click Refresh. Discovery currently scans <strong>only immediate subdirectories, not recursively</strong>.</p>
+<p>Each site card shows its theme, content count, build state and preview state, and provides:</p>
+<ul class="md-list"><li><strong>Build</strong>: generate the static site.</li><li><strong>Preview / Stop preview</strong>: start or stop the development server.</li><li><strong>New content</strong>: create a post, page or draft.</li><li><strong>Info</strong>: show <code>xfm info</code> output.</li><li><strong>Open folder</strong>: open the project in the file manager.</li><li><strong>Clean</strong>: remove generated output after confirmation.</li></ul>
+<h2 id="write-your-first-post">Write your first post</h2>
+<p>Click <strong>New content</strong> on a site card:</p>
+<ol><li>Enter a title.</li><li>Choose <strong>Post</strong>, <strong>Page</strong> or <strong>Draft</strong>.</li><li>The app runs the matching <code>xfm new</code> command and opens its editor.</li><li>Write Markdown, then click <strong>Save (Ctrl+S)</strong>; <code>Cmd+S</code> also works on macOS.</li></ol>
+<p>The editor is a plain source editor, not a WYSIWYG tool. Write Markdown and front matter directly:</p>
+<div class="code-block"><pre class="language-md"><code>---
+title: My first post
+date: 2026-12-17 18:00:00
+category: Notes
+tags:
+  - life
+---
+
+The body starts here.</code></pre></div>
+<p>To edit an existing file, open <strong>Site management → Content editing</strong>. Markdown files are listed by modification time; click <strong>Edit</strong> to open one, and closing with unsaved changes prompts for confirmation. Each post or page also has a <strong>Delete</strong> button: after confirmation the <code>.md</code> file is removed from disk (this cannot be undone inside the app, so keep backups or version control), and the list refreshes immediately.</p>
+<blockquote><p>There is no dedicated desktop media panel yet. Reference images using normal xfmpress asset paths. For complex directory structures, use <strong>Open folder</strong> and manage files in the system file manager.</p></blockquote>
+<h2 id="configure-the-site">Configure the site</h2>
+<p>Open <strong>Site management → Site settings</strong> to edit:</p>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Purpose</th></tr></thead><tbody><tr><td>Title</td><td>Home and page title</td></tr><tr><td>Description</td><td>SEO and site introduction</td></tr><tr><td>Author</td><td>Copyright and author information</td></tr><tr><td>Language</td><td>For example <code>zh-CN</code> or <code>en</code></td></tr><tr><td>Site URL</td><td>Public site address</td></tr><tr><td>Base path</td><td>Used for deployments under a subdirectory such as <code>/repo/</code></td></tr><tr><td>Theme</td><td>Short name of an installed theme</td></tr></tbody></table></div>
+<p>Plain string values are replaced in place, preserving comments and formatting where possible. Fields containing expressions cannot be parsed safely by the form, so use <strong>Edit configuration file</strong> instead.</p>
+<p>For example, edit values like this in the full-file editor:</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">export</span> <span class="hl-k">default</span> {
+  site: {
+    title: process.env.SITE_TITLE || <span class="hl-s">'My blog'</span>,
+    description: <span class="hl-s">'A site managed with XFM Desktop'</span>,
+    url: <span class="hl-s">'https://example.com'</span>,
+    lang: <span class="hl-s">'en'</span>,
+    author: <span class="hl-s">'XFM'</span>,
+  },
+  theme: <span class="hl-s">'butterfly'</span>,
+};</code></pre></div>
+<p>Rebuild after saving. JSON configuration also needs the full-file editor so its formatting remains valid.</p>
+<h2 id="install-themes-and-plugins">Install themes and plugins</h2>
+<p>Open <strong>Site management → Themes / plugins</strong>:</p>
+<ol><li>Select <strong>Theme</strong> or <strong>Plugin</strong>.</li><li>Enter a short or full package name:<ul class="md-list"><li>Theme: <code>butterfly</code> → <code>xfmpress-theme-butterfly</code></li><li>Plugin: <code>rss</code> → <code>xfm-plugin-rss</code></li><li>Full names such as <code>xfmpress-theme-anziyu</code> also work.</li></ul></li><li>Optionally mark the package as a development dependency.</li><li>Click <strong>Install</strong>.</li><li>After a theme is installed, click <strong>Enable</strong> in the installed-theme list. The active theme is marked <strong>In use</strong>.</li></ol>
+<p>This version accepts only the official prefixes <code>xfmpress-theme-*</code> and <code>xfm-plugin-*</code>. This makes short-name completion reliable and prevents arbitrary package names from being passed to npm. If installation fails or times out, expand <strong>Command output</strong> for details; npm operations time out after three minutes.</p>
+<h2 id="build-and-preview">Build and preview</h2>
+<p>Click <strong>Build</strong> on the site card to run <code>xfm build</code>. Output statistics and the destination directory appear in the command drawer.</p>
+<p>When you click <strong>Preview</strong>:</p>
+<ol><li>The app starts <code>xfm dev</code>.</li><li>It finds a free port starting at 4173.</li><li>The address opens in your system browser.</li><li>Save or rebuild after changes, then refresh the browser.</li><li>Click <strong>Stop preview</strong> when finished.</li></ol>
+<p>Preview runs in the system browser, <strong>not in an embedded iframe</strong>. Stopping it does not delete content or build output.</p>
+<h2 id="deployment-deploy-settings-and-one-click-deploy">Deployment: deploy settings and one-click deploy</h2>
+<p>The desktop app wraps <code>xfm deploy</code> in two steps: configure a target once in site management, then publish from the home page with one click.</p>
+<h3 id="1-configure-deploy-settings-in-site-management">1. Configure deploy settings in site management</h3>
+<p>Open <strong>Site management → Deploy settings</strong> and choose a mode:</p>
+<div class="table-wrap"><table><thead><tr><th>Mode</th><th>Fields</th><th>Behaviour</th></tr></thead><tbody><tr><td><code>git</code></td><td><code>repo</code>, <code>branch</code> (defaults to <code>gh-pages</code>), optional <code>message</code></td><td>Turns <code>dist/</code> into an orphan commit and force-pushes it to the remote branch, the classic GitHub Pages workflow</td></tr><tr><td><code>local</code></td><td><code>dest</code>, optional <code>keep</code></td><td>Syncs <code>dist/</code> into a local directory: changed files are overwritten and files missing from <code>dist/</code> are deleted</td></tr><tr><td>Not configured</td><td>—</td><td>Removes the <code>deploy</code> block from the config file and disables deployment</td></tr></tbody></table></div>
+<p><strong>Save deploy settings</strong> rewrites only the <code>deploy</code> block and keeps the rest of the config file intact, for example:</p>
+<div class="code-block"><pre class="language-js"><code>deploy: { type: <span class="hl-s">'git'</span>, repo: <span class="hl-s">'git@github.com:user/repo.git'</span>, branch: <span class="hl-s">'gh-pages'</span> },</code></pre></div>
+<p><code>xfm.config.json</code> is rewritten as JSON; if the site stores its config in the <code>xfm</code> field of <code>package.json</code>, the panel asks you to edit the config file directly instead. <strong>Save and deploy now</strong> saves the form and runs a deploy immediately.</p>
+<h3 id="2-one-click-deploy-on-the-home-page">2. One-click deploy on the home page</h3>
+<p>Click <strong>One-click deploy</strong>, the button to the right of <strong>New site</strong>:</p>
+<ol><li>Pick a site in the dialog; the app reads its deploy config and shows the target, such as <code>git → git@github.com:user/repo.git#gh-pages</code>.</li><li>Optionally tick:<ul class="md-list"><li><strong>Dry run (<code>--dry-run</code>)</strong>: prints the plan without pushing or changing anything;</li><li><strong>Force push (<code>--force</code>)</strong>: required when the deploy branch is <code>main</code>, <code>master</code> or <code>trunk</code>.</li></ul></li><li>Click <strong>Start deploy</strong>. The app runs <code>xfm deploy</code>, which builds first and then publishes to the target; the build summary and deploy result appear in the command drawer.</li></ol>
+<p>If the site has no deploy config yet, the dialog points you to <strong>Site management → Deploy settings</strong>. More details:</p>
+<ul class="md-list"><li><a href="/en/2026/11/29/xfmpress-deploy-command/">xfm deploy: build and publish in one command</a></li><li><a href="/en/2026/11/21/xfmpress-deploy/">XFMpress deployment guide</a></li><li><a href="/en/2026/11/21/xfmpress-cli/">Complete CLI guide</a></li></ul>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<h3 id="cli-not-ready">CLI not ready</h3>
+<p>Read the error in the environment banner first. Automatic installation can fail when winget/Homebrew is unavailable, on Linux where no automatic installer is provided, or when npm access is blocked or lacks permissions. Install manually, confirm <code>node -v</code>, <code>npm -v</code> and <code>xfm --version</code> work, then click <strong>Re-check</strong> in the banner or save settings once. If needed, enter the absolute path to <code>bin/xfm.js</code>, not just the package directory.</p>
+<h3 id="one-click-deploy-says-no-deploy-target-is-configured">One-click deploy says no deploy target is configured</h3>
+<p>The site config has no <code>deploy</code> block. Open <strong>Site management → Deploy settings</strong>, choose git or local and save, then use <strong>One-click deploy</strong> again.</p>
+<h3 id="no-sites-appear">No sites appear</h3>
+<p>Make sure the project contains <code>xfm.config.*</code>, or an xfm configuration in <code>package.json</code>. It must be the workspace itself or an immediate child directory. Click Refresh to scan again.</p>
+<h3 id="settings-cannot-be-saved">Settings cannot be saved</h3>
+<p>The value may be an expression, JSON configuration, or syntax the field parser does not recognise. Use <strong>Edit configuration file</strong>, and check quotes, commas and the export syntax.</p>
+<h3 id="theme-installation-fails">Theme installation fails</h3>
+<p>Use an official theme short name or an <code>xfmpress-theme-*</code> package, and check network access to npm. The command drawer contains the underlying npm error.</p>
+<h3 id="preview-does-not-open">Preview does not open</h3>
+<p>Check the command output for an address such as <code>http://127.0.0.1:...</code>, then open it manually. If a port is occupied, the app tries another one.</p>
+<h3 id="deployment-fails">Deployment fails</h3>
+<ul class="md-list"><li>The branch is <code>main</code>, <code>master</code> or <code>trunk</code>: tick <strong>Force push (<code>--force</code>)</strong> in the dialog, or switch the deploy branch to <code>gh-pages</code>.</li><li><code>git</code> mode cannot find git or authentication fails: confirm <code>git --version</code> works and the current user can push to the repository (SSH key or HTTPS credentials).</li><li><code>local</code> mode rejects the directory: <code>dest</code> must be a dedicated directory outside the site and the user home directory, because local deploy deletes files in the target that are not in <code>dist/</code>. Tick <strong>keep extra files</strong> if you do not want deletions.</li><li>For anything else, read the full <code>xfm deploy</code> log in the command drawer, or run a dry run first to inspect the plan.</li></ul>
+<h3 id="posts-disappeared-after-cleaning">Posts disappeared after cleaning</h3>
+<p><strong>Clean</strong> targets generated output, not <code>content/</code>. If source files are missing, stop and inspect project backups before rebuilding repeatedly.</p>
+<h2 id="current-limitations">Current limitations</h2>
+<p>v1.1.0 covers the main flow of creating, writing and deploying sites, but it is not a full IDE:</p>
+<ul class="md-list"><li>Only immediate workspace subdirectories are scanned.</li><li>Titles and themes are read with regular expressions; JavaScript configuration is not executed, so complex expressions may not display correctly.</li><li>The editor has no live preview, image drag-and-drop or asset-management panel.</li><li>Preview opens in the system browser rather than inside the desktop window.</li><li>Deleting content removes the file from disk without using the trash; use Git or another version control system if you need recovery.</li><li>Packages cover Windows x64, Linux x64/ARM64 and macOS Intel/Apple Silicon; Windows ARM64 is not available.</li></ul>
+<p>If you mainly write Markdown and manage a few sites, it moves everyday work from the terminal to a graphical interface. For complex media management or live preview, keep using your file manager and editor alongside it.</p>
+<h2 id="project-and-feedback">Project and feedback</h2>
+<ul class="md-list"><li>Desktop source: <a href="https://github.com/xfm0797/xfm/tree/go-xfmpress/desktop" target="_blank" rel="noopener">xfm/desktop on go-xfmpress</a></li><li>Full documentation: <a href="https://github.com/xfm0797/xfm/blob/go-xfmpress/desktop/README.md" target="_blank" rel="noopener">desktop/README.md</a></li><li>Download: <a href="https://github.com/xfm0797/xfm/releases/tag/desktop-v1.1.0" target="_blank" rel="noopener">desktop-v1.1.0</a></li><li>xfmpress engine: <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener">github.com/xfm0797/xfm</a></li></ul>
+<p>On first launch the app checks Node.js and xfmpress and installs them globally when missing; you can also install them ahead of time. Extract the archive for your platform and start. When reporting a problem, include the text from the desktop command drawer and use the <a href="/en/2026/11/21/xfmpress-cli/">complete CLI guide</a> to narrow it down.</p></div>
+      </div>
+
+      
+      <section class="xfm-share" data-share-networks="weibo,wechat,qq,qzone,twitter,telegram,copy" aria-label="分享"><span class="xfm-share-label">Share to</span><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fxfmpress-desktop%2F&amp;title=XFM%20Desktop%3A%20download%2C%20installation%20and%20usage%20guide" style="--c:#e6162d" target="_blank" rel="noopener" title="Share to Weibo"><span>Weibo</span></a>
+<a href="#" style="--c:#07c160" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/17/xfmpress-desktop/" data-share-msg="Link copied — paste it in WeChat to share" title="微信"><span>WeChat</span></a>
+<a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fxfmpress-desktop%2F&amp;title=XFM%20Desktop%3A%20download%2C%20installation%20and%20usage%20guide&amp;summary=" style="--c:#12b7f5" target="_blank" rel="noopener" title="Share to QQ"><span>QQ</span></a>
+<a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fxfmpress-desktop%2F&amp;title=XFM%20Desktop%3A%20download%2C%20installation%20and%20usage%20guide" style="--c:#f5b60d" target="_blank" rel="noopener" title="Share to Qzone"><span>Qzone</span></a>
+<a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fxfmpress-desktop%2F&amp;text=XFM%20Desktop%3A%20download%2C%20installation%20and%20usage%20guide" style="--c:#1da1f2" target="_blank" rel="noopener" title="Share to X"><span>X</span></a>
+<a href="https://t.me/share/url?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fxfmpress-desktop%2F&amp;text=XFM%20Desktop%3A%20download%2C%20installation%20and%20usage%20guide" style="--c:#26a5e4" target="_blank" rel="noopener" title="Share to Telegram"><span>Telegram</span></a>
+<a href="#" style="--c:#5f6368" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/17/xfmpress-desktop/" data-share-msg="Link copied" title="复制链接"><span>Copy link</span></a></section>
+      <nav class="post-pn">
+        <a class="pn-card prev" href="/en/2026/12/17/xfmpress-theme-anziyu-install/"><span class="pn-label">Previous</span><span class="pn-title">xfmpress-theme-anziyu: installation and configuration guide</span></a>
+        
+        <a class="pn-card next" href="/en/2026/12/17/src-lib-index/"><span class="pn-label">Next</span><span class="pn-title">Source notes 02 | lib/index.js: a 56-line programmatic API that lends the engine out</span></a>
+        
+      </nav>
+
+      
+
+      
+      
+      <section class="post-comments" id="comments">
+        <h2 class="section-title">Comments</h2>
+        <div class="post-comments-body" id="waline" data-xfm-comments></div>
+      </section>
+      
+    </div>
+
+    
+    <aside class="post-toc-wrap">
+      
+<nav class="toc" id="toc" aria-label="Table of contents">
+  <div class="toc-title">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    On This Page
+  </div>
+  <ul>
+    <li class="toc-h2"><a href="#what-it-does">What it does</a></li>
+    <li class="toc-h2"><a href="#download-v1-1-0">Download v1.1.0</a></li>
+    <li class="toc-h2"><a href="#requirements">Requirements</a></li>
+    <li class="toc-h2"><a href="#install-and-launch">Install and launch</a></li>
+    <li class="toc-h3"><a href="#windows">Windows</a></li>
+    <li class="toc-h3"><a href="#macos">macOS</a></li>
+    <li class="toc-h3"><a href="#linux">Linux</a></li>
+    <li class="toc-h2"><a href="#first-run-workspace-and-cli">First run: workspace and CLI</a></li>
+    <li class="toc-h2"><a href="#create-your-first-site">Create your first site</a></li>
+    <li class="toc-h2"><a href="#write-your-first-post">Write your first post</a></li>
+    <li class="toc-h2"><a href="#configure-the-site">Configure the site</a></li>
+    <li class="toc-h2"><a href="#install-themes-and-plugins">Install themes and plugins</a></li>
+    <li class="toc-h2"><a href="#build-and-preview">Build and preview</a></li>
+    <li class="toc-h2"><a href="#deployment-deploy-settings-and-one-click-deploy">Deployment: deploy settings and one-click deploy</a></li>
+    <li class="toc-h3"><a href="#1-configure-deploy-settings-in-site-management">1. Configure deploy settings in site management</a></li>
+    <li class="toc-h3"><a href="#2-one-click-deploy-on-the-home-page">2. One-click deploy on the home page</a></li>
+    <li class="toc-h2"><a href="#troubleshooting">Troubleshooting</a></li>
+    <li class="toc-h3"><a href="#cli-not-ready">CLI not ready</a></li>
+    <li class="toc-h3"><a href="#one-click-deploy-says-no-deploy-target-is-configured">One-click deploy says no deploy target is configured</a></li>
+    <li class="toc-h3"><a href="#no-sites-appear">No sites appear</a></li>
+    <li class="toc-h3"><a href="#settings-cannot-be-saved">Settings cannot be saved</a></li>
+    <li class="toc-h3"><a href="#theme-installation-fails">Theme installation fails</a></li>
+    <li class="toc-h3"><a href="#preview-does-not-open">Preview does not open</a></li>
+    <li class="toc-h3"><a href="#deployment-fails">Deployment fails</a></li>
+    <li class="toc-h3"><a href="#posts-disappeared-after-cleaning">Posts disappeared after cleaning</a></li>
+    <li class="toc-h2"><a href="#current-limitations">Current limitations</a></li>
+    <li class="toc-h2"><a href="#project-and-feedback">Project and feedback</a></li>
+    
+  </ul>
+</nav>
+
+
+    </aside>
+    
+  </div>
+<script type="module">import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';init({"el":"#waline","serverURL":"https://waline.xfm.qzz.io","path":"/en/2026/12/17/xfmpress-desktop/","lang":"en","dark":"html[data-theme=\"dark\"]","requiredMeta":["nick","mail"],"login":"enable","commentSorting":"newest"});</script>
+
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-icons">
+      <a href="/feed.xml" aria-label="RSS" title="RSS 订阅">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 11a9 9 0 0 1 9 9h3A12 12 0 0 0 4 8v3zm0-7a16 16 0 0 1 16 16h3A19 19 0 0 0 4 1v3zm2 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+      </a>
+      <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      </a>
+    </div>
+    <p class="copyright">© XFMpress · xfm</p>
+    <p class="powered">Powered by <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener">xfmpress</a> <span class="powered-version">0.4.27</span></p>
+  </div>
+</footer>
+
+
+  <button class="back-top" id="back-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="img-mask" id="img-mask" aria-hidden="true"><img src="" alt=""></div>
+
+  <script src="/assets/main.js" defer></script>
+  <script src="/assets/search.js" defer data-index="/search.json"></script>
+  <script>
+    (function(){
+      var k='xfm-theme', r=document.documentElement;
+      var s=localStorage.getItem(k);
+      if(s) r.dataset.theme=s;
+      else if(window.matchMedia('(prefers-color-scheme: dark)').matches) r.dataset.theme='dark';
+    })();
+  </script>
+</body>
+</html>
+<script>
+(function(){
+  function toast(msg){
+    var t=document.querySelector('.xfm-share-toast');
+    if(!t){t=document.createElement('div');t.className='xfm-share-toast';document.body.appendChild(t);}
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);
+  }
+  function legacyCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-share-copy]');
+    if(!el)return;
+    e.preventDefault();
+    var url=el.getAttribute('data-share-url')||location.href;
+    var done=function(){toast(el.getAttribute('data-share-msg')||'已复制');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){legacyCopy(url);done();});
+    }else{legacyCopy(url);done();}
+  });
+})();
+</script>

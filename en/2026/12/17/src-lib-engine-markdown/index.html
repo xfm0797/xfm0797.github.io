@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  
+  
+  <title>Source notes 08 | lib/engine/markdown.js: a 1194-line Markdown compiler, linear scan, zero dependencies · XFMpress</title>
+  <meta name="description" content="One of xfmpress's largest files — a single inline regex with 19 ordered branches, a pool of 9 prebuilt regexes so recursion never recompiles, a highlighter that tokenises before escaping, definition pre-collection and the &quot;check the previous line lazily&quot; performance trade-off, plus CommonMark details in list parsing.">
+  <meta name="theme-color" content="#425aef">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/favicon-512.png">
+  <meta property="og:site_name" content="XFMpress">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Source notes 08 | lib/engine/markdown.js: a 1194-line Markdown compiler, linear scan, zero dependencies · XFMpress">
+  <meta property="og:description" content="One of xfmpress's largest files — a single inline regex with 19 ordered branches, a pool of 9 prebuilt regexes so recursion never recompiles, a highlighter that tokenises before escaping, definition pre-collection and the &quot;check the previous line lazily&quot; performance trade-off, plus CommonMark details in list parsing.">
+  <meta property="og:url" content="https://xfm0797.github.io/en/2026/12/17/src-lib-engine-markdown/">
+  <meta property="og:image" content="https://xfm0797.github.io/assets/cover-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="XFMpress" href="/feed.xml">
+  
+  <link rel="alternate" hreflang="en" href="https://xfm0797.github.io/en/2026/12/17/src-lib-engine-markdown/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xfm0797.github.io/2026/12/17/src-lib-engine-markdown/">
+  
+  <link rel="stylesheet" href="/assets/style.css">
+  
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+<style>
+.xfm-share{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--border,#e6e6e6)}
+.xfm-share-label{font-size:.88rem;color:var(--muted,#888)}
+.xfm-share a{display:inline-block;padding:.22rem .85rem;border:1px solid var(--border,#d9d9d9);border-radius:999px;font-size:.85rem;line-height:1.5;color:inherit;text-decoration:none;transition:color .15s,border-color .15s}
+.xfm-share a:hover{color:var(--c);border-color:var(--c)}
+.xfm-share-toast{position:fixed;left:50%;bottom:2.5rem;transform:translateX(-50%);background:#333;color:#fff;padding:.4rem 1rem;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999}
+.xfm-share-toast.show{opacity:.92}
+@media (prefers-color-scheme:dark){.xfm-share{border-top-color:var(--border,#333)}.xfm-share a{border-color:var(--border,#3a3a3a)}}
+</style>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <header class="site-nav" id="site-nav">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="/">
+      <span class="nav-avatar" aria-hidden="true">xfm</span>
+      <span class="nav-title">XFMpress</span>
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="/en/">Home</a>
+      <a href="/en/categories/">Categories</a>
+      <a href="/en/archives/">Archives</a>
+      <a href="/en/about/">About</a>
+      <a href="/en/friends/">Friends</a>
+      
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="nav-menu-btn" type="button" aria-label="菜单" aria-controls="nav-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="nav-icon-btn" type="button" data-search-open aria-label="搜索" title="搜索（Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <a class="nav-icon-btn nav-lang-btn" href="/2026/12/17/src-lib-engine-markdown/" title="切换到中文"><span class="nav-lang-text">中文</span></a>
+      <button class="nav-icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-drawer" id="nav-drawer">
+    <a href="/en/">Home</a>
+    <a href="/en/categories/">Categories</a>
+    <a href="/en/archives/">Archives</a>
+    <a href="/en/about/">About</a>
+    <a href="/en/friends/">Friends</a>
+    
+  </nav>
+</header>
+
+
+  <main class="site-main">
+    
+<article class="post-page">
+  
+  <header class="post-hero" style="background-image:url('/assets/cover-default.png')">
+    <div class="post-hero-mask">
+      <div class="post-hero-crumbs">
+        <a href="/categories/code-notes/">code-notes</a>
+        <span>Published on 2026-12-17</span>
+      </div>
+      <h1 class="post-hero-title">Source notes 08 | lib/engine/markdown.js: a 1194-line Markdown compiler, linear scan, zero dependencies</h1>
+      <div class="post-hero-meta">
+        
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          14 min read
+        </span>
+        <a class="meta-chip" href="/tags/xfmpress/"># xfmpress</a><a class="meta-chip" href="/tags/source/"># source</a><a class="meta-chip" href="/tags/code-notes/"># code-notes</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    <div class="post-content-wrap">
+      <div class="post-content-card">
+        <div class="prose"><p><code>markdown.js</code> is one of the longest files in the engine (1194 lines) and implements every Markdown construct xfmpress supports. The first line states the design goal:</p>
+<div class="code-block"><pre class="language-text"><code>Single file, zero dependencies, linear scan, avoid backtracking regexes, output HTML that can be inlined directly.
+Supports: ATX/Setext headings (auto anchors + TOC collection), paragraphs, emphasis/bold/strikethrough/inline code,
+          fenced code blocks (with a language hook), indented code blocks, GFM tables, blockquotes,
+          ordered/unordered/task lists (with continuation lines, lazy continuation and nesting), horizontal rules,
+          inline links / reference links ([text][ref], [ref]), images, autolinks,
+          footnotes, backslash escapes, hard line breaks, raw HTML passthrough, HTML entity escaping.
+Does not support (deliberately kept lean): math, definition lists (can be injected by plugins).</code></pre></div>
+<h2 id="key-code">Key code</h2>
+<h3 id="1-inline-parsing-one-regex-19-branches">1. Inline parsing: one regex, 19 branches</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">const</span> INLINE = <span class="hl-k">new</span> RegExp(
+  [
+    <span class="hl-s">'\\\\([\\\\`*_{}\\[\\]()#+\\-.!&gt;~|])'</span>,            <span class="hl-c">// 1 backslash escape</span>
+    <span class="hl-s">'\\[\\^([^\\]\\s]+)\\]'</span>,                          <span class="hl-c">// 2 footnote reference</span>
+    <span class="hl-s">'(`+)([\\s\\S]*?)\\3'</span>,                            <span class="hl-c">// 3,4 inline code</span>
+    <span class="hl-s">'&lt;(https?:\\/\\/[^\\s&gt;]+)&gt;'</span>,                      <span class="hl-c">// 5 autolink</span>
+    <span class="hl-s">'(!?)\\[([^\\]]*)\\]\\(([^)\\s]+)(?:\\s+&quot;([^&quot;]*)&quot;)?\\)'</span>, <span class="hl-c">// 6-9 inline link/image</span>
+    <span class="hl-s">'(!?)\\[([^\\]]*)\\]\\[([^\\]]*)\\]'</span>,             <span class="hl-c">// 10-12 [text][ref]</span>
+    <span class="hl-s">'(!?)\\[([^\\]]+)\\](?!\\(|\\[)'</span>,                 <span class="hl-c">// 13,14 [ref] shorthand</span>
+    <span class="hl-s">'\\*\\*([^*\\n]+?)\\*\\*'</span>,                        <span class="hl-c">// 15 bold</span>
+    <span class="hl-s">'~~([^~\\n]+?)~~'</span>,                                <span class="hl-c">// 16 strikethrough</span>
+    <span class="hl-s">'(?&lt;![*\\w])\\*([^*\\n]+?)\\*(?![*\\w])'</span>,          <span class="hl-c">// 17 italic *</span>
+    <span class="hl-s">'(?&lt;![_\\w])_([^_\\n]+?)_(?![_\\w])'</span>,              <span class="hl-c">// 18 italic _</span>
+    <span class="hl-s">'(https?:\\/\\/[^\\s&lt;&gt;()&quot;\\u4e00-\\u9fa5]+...)'</span>,  <span class="hl-c">// 19 bare link</span>
+  ].join(<span class="hl-s">'|'</span>),
+  <span class="hl-s">'g'</span>
+);</code></pre></div>
+<p>The comment states that <strong>branch order is priority</strong>: escape → footnote → inline code (whose content is not parsed further) → autolink → inline link → full reference → shorthand reference → bold/strikethrough/italic → bare link. The reference branches come after inline links so <code>[a](b)</code> is never claimed by <code>[a]</code> first.</p>
+<p>There is also a <strong>regex pool</strong>:</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-c">// Prebuild 9 regex instances (max recursion depth 8 + top level) so recursion never calls new RegExp</span>
+<span class="hl-k">const</span> INLINE_POOL = Array.<span class="hl-k">from</span>({ length: <span class="hl-n">9</span> }, () =&gt; <span class="hl-k">new</span> RegExp(INLINE.source, <span class="hl-s">'g'</span>));</code></pre></div>
+<p><code>inline()</code> recursively hands bold content back to <code>inline()</code> (<code>depth + 1</code>), and <code>depth &gt; 8</code> falls back to escaping. Reusing one <code>g</code>-flagged regex across recursion would make <code>lastIndex</code> interfere, while <code>new RegExp</code> each time has a cost — taking one instance from the pool per depth solves both.</p>
+<h3 id="2-safety-protocol-filtering-and-whitespace-stripping">2. Safety: protocol filtering and whitespace stripping</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">function</span> safeUrl(input, isImg = <span class="hl-k">false</span>) {
+  <span class="hl-k">const</span> raw = String(input == <span class="hl-k">null</span> ? <span class="hl-s">''</span> : input);
+  <span class="hl-c">// Strip whitespace and control characters before testing so java\nscript: cannot sneak through</span>
+  <span class="hl-k">const</span> probe = raw.replace(/[\u0000-\u0020\u007f]/g, <span class="hl-s">''</span>).toLowerCase();
+  <span class="hl-k">if</span> (/^(javascript|vbscript|file):/.test(probe)) <span class="hl-k">return</span> <span class="hl-s">'#'</span>;
+  <span class="hl-k">if</span> (probe.startsWith(<span class="hl-s">'data:'</span>)) {
+    <span class="hl-c">// Images may be inlined if small; everything else becomes #</span>
+    <span class="hl-k">return</span> isImg &amp;&amp; /^data:image\/(?:png|gif|jpeg|webp|avif|bmp);/i.test(raw.trim()) ? raw : <span class="hl-s">'#'</span>;
+  }
+  <span class="hl-k">return</span> raw;
+}</code></pre></div>
+<p><code>data:</code> is handled separately because inline small images are legitimate, while <code>data:text/html</code> links are an XSS vector.</p>
+<h3 id="3-link-and-image-output">3. Link and image output</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">function</span> linkTag(href, text, title, env, depth, isImg) {
+  <span class="hl-k">const</span> safe = safeUrl(href, isImg);
+  <span class="hl-k">const</span> url = env.link ? env.link(safe) : safe;        <span class="hl-c">// relative .md links are rewritten by the site resolver</span>
+  <span class="hl-k">const</span> t = title ? <span class="hl-s">` title=&quot;${escapeHtml(title)}&quot;`</span> : <span class="hl-s">''</span>;
+  <span class="hl-k">if</span> (isImg) {
+    <span class="hl-k">return</span> <span class="hl-s">`&lt;img src=&quot;${escapeHtml(url)}&quot; alt=&quot;${escapeHtml(text)}&quot;${t} loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;`</span>;
+  }
+  <span class="hl-k">const</span> external = /^https?:\/\<span class="hl-c">//.test(href);</span>
+  <span class="hl-c">// External links get target/rel automatically; internal links do not</span>
+  <span class="hl-k">return</span> <span class="hl-s">`&lt;a href=&quot;${escapeHtml(url)}&quot;${t}${external ? ' target=&quot;_blank&quot; rel=&quot;noopener&quot;' : ''}&gt;${inline(text, env, depth + 1)}&lt;/a&gt;`</span>;
+}</code></pre></div>
+<p><code>env.link</code> is <code>resolveLink</code> from <a href="/en/2026/12/17/src-lib-engine-render/"><code>render.js</code></a>, injected at render time, so <code>[another post](./other.md)</code> is rewritten to its real URL during rendering.</p>
+<h3 id="4-footnotes-numbered-by-order-of-first-reference">4. Footnotes: numbered by order of first reference</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">function</span> footnoteRef(id, env) {
+  <span class="hl-k">const</span> raw = <span class="hl-s">`[^${id}]`</span>;
+  <span class="hl-k">const</span> state = env.state;
+  <span class="hl-k">if</span> (!state) <span class="hl-k">return</span> escapeHtml(raw);
+  <span class="hl-k">const</span> def = state.footnotes.get(refKey(id));
+  <span class="hl-k">if</span> (!def) <span class="hl-k">return</span> escapeHtml(raw);           <span class="hl-c">// no definition: output as-is, never create a dead link</span>
+  <span class="hl-k">const</span> n = def.refs.length + <span class="hl-n">1</span>;
+  def.refs.push(n);
+  <span class="hl-k">if</span> (def.number === <span class="hl-n">0</span>) { state.fnOrder.push(def); def.number = state.fnOrder.length; }
+  <span class="hl-c">// First reference uses fnref-id; repeats append -2/-3 so each has its own backlink anchor</span>
+  <span class="hl-k">const</span> anchor = n === <span class="hl-n">1</span> ? <span class="hl-s">`fnref-${def.key}`</span> : <span class="hl-s">`fnref-${def.key}-${n}`</span>;
+  <span class="hl-k">return</span> <span class="hl-s">`&lt;sup class=&quot;footnote-ref&quot;&gt;&lt;a href=&quot;#fn-${escapeHtml(def.key)}&quot; id=&quot;${escapeHtml(anchor)}&quot;&gt;${def.number}&lt;/a&gt;&lt;/sup&gt;`</span>;
+}</code></pre></div>
+<p>Numbers follow <strong>the order of first reference</strong>, not the order of definition — the academic convention, and it makes &quot;define everything at the end, cite it throughout&quot; read naturally.</p>
+<h3 id="5-highlighter-tokenise-first-then-escape-piece-by-piece">5. Highlighter: tokenise first, then escape piece by piece</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-c">/**
+ * Key fix: string matching used to run on already-escaped text, but `&amp;quot;` is not a delimiter —
+ * the old implementation paired &amp;quot; as if it were &quot;, misreading everything after it as a string.
+ * Here the raw code is tokenised first and each piece is escaped afterwards, so entities never take part in pairing.
+ */</span></code></pre></div>
+<p>The flow: <code>specialCharsRe(cfg)</code> builds a character-class regex of &quot;first characters of comments or strings&quot;, and <code>lastIndex</code> jumps straight to the next candidate (avoiding a per-character <code>startsWith</code>). On a hit it tries block comments → line comments → strings in order, splitting the code into <code>{ type: 'code' | 'comment' | 'string', text }</code> segments. Finally each segment is escaped, comments and strings get <code>&lt;span&gt;</code> wrappers, and <code>code</code> segments go through <code>paintCode</code> for keywords and numbers.</p>
+<p>The language table <code>LANGS</code> covers 20 common languages, with <code>ALIAS</code> normalising aliases (<code>javascript → js</code>, <code>shell → bash</code>, <code>vue → html</code>, <code>md → markdown</code>…). HTML and CSS each have a dedicated scanner: <code>highlightMarkup</code> splits tag by tag (colouring tag names, attribute names and attribute values separately), and <code>highlightCss</code> parses block structure recursively (selectors outside blocks / declarations inside / nested blocks).</p>
+<p>A bug is also recorded in the comments:</p>
+<blockquote><p>Previously an empty string such as <code>html: ''</code> was used as a marker, which made <code>!KEYWORDS[id]</code> truthy and returned unhighlighted text (html/css/jsx all stopped working). Now it is explicit configuration.</p></blockquote>
+<p>That is why <code>html: { markup: true }</code>, <code>css: { css: true }</code> and <code>markdown: { plain: true }</code> are explicit flags.</p>
+<h3 id="6-pre-collecting-definitions-a-one-line-look-back-trade-off">6. Pre-collecting definitions: a one-line look-back trade-off</h3>
+<p>Definitions for reference links <code>[text][ref]</code> and footnotes <code>[^1]: ...</code> may appear anywhere in the document, so a pass before rendering collects them into <code>state</code> and marks which lines to skip:</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">function</span> collectDefinitions(lines, state) {
+  <span class="hl-k">const</span> skip = <span class="hl-k">new</span> Uint8Array(lines.length);   <span class="hl-c">// a byte array for skipped lines is cheaper than a Set</span>
+  <span class="hl-k">let</span> fence = <span class="hl-k">null</span>;                            <span class="hl-c">// never collect definitions inside code blocks</span>
+  <span class="hl-k">let</span> prev = <span class="hl-s">''</span>, prevDef = <span class="hl-k">false</span>;
+  <span class="hl-c">// &quot;Are we inside a paragraph&quot; is decided lazily from the previous line, only when a definition line is actually seen</span>
+  <span class="hl-k">const</span> atParagraphStart = () =&gt; !prev.trim() || prevDef || startsBlock(prev);
+  ...
+  <span class="hl-c">// Definitions cannot interrupt a paragraph (CommonMark): a [a]: /x mid-paragraph is just text</span>
+  <span class="hl-k">if</span> (rd &amp;&amp; rd[<span class="hl-n">1</span>][<span class="hl-n">0</span>] !== <span class="hl-s">'^'</span> &amp;&amp; atParagraphStart()) { ... skip[i] = <span class="hl-n">1</span>; ... }
+}</code></pre></div>
+<p>The comment explains why:</p>
+<blockquote><p>&quot;Are we inside a paragraph&quot; is decided lazily from the <strong>previous line</strong>: the look-back only happens when a definition line is actually encountered. Otherwise every line would run the block-start regex, which costs about 5% of render time on long documents.</p></blockquote>
+<p>The same section explains the indentation rule for footnote continuation lines:</p>
+<div class="code-block"><pre class="language-text"><code>A following line belongs to the same footnote when:
+  1. it is indented 4 spaces (or a tab) → block content inside the footnote (lists, code, new paragraphs all rely on this)
+  2. it is less indented but does not start a new block → lazy continuation of the same paragraph
+Previously rule 1 tested for 2 spaces, so a following 2-space sub-list was swallowed into the footnote.</code></pre></div>
+<h3 id="7-list-parsing-commonmark-details-inside-one-function">7. List parsing: CommonMark details inside one function</h3>
+<p><code>parseList()</code> is about 160 lines and handles:</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-c">// Indentation of the list item's content (`- ` = 2, `1. ` = 3): block content inside the item is relative to this</span>
+<span class="hl-k">const</span> contentIndent = ind + m[<span class="hl-n">2</span>].length + <span class="hl-n">1</span>;
+<span class="hl-c">// CommonMark: 1–4 spaces after the marker counts as indentation; 5 or more counts as 1 and the rest belongs to content.</span>
+<span class="hl-c">// So `-     code` (5 spaces after -) is &quot;an indented code block at the start of the item&quot;, not the text &quot;code&quot;</span>
+<span class="hl-k">const</span> gap = m[<span class="hl-n">3</span>].length;
+<span class="hl-k">let</span> content = gap &gt;= <span class="hl-n">5</span> ? <span class="hl-s">' '</span>.repeat(gap - <span class="hl-n">1</span>) + m[<span class="hl-n">4</span>] : m[<span class="hl-n">4</span>];
+
+<span class="hl-c">// Task list: [ ] / [x] only at the start of the first line</span>
+<span class="hl-k">const</span> tk = /^\[([ xX])\]\s+/.exec(content);
+<span class="hl-k">if</span> (tk) { task = tk[<span class="hl-n">1</span>] !== <span class="hl-s">' '</span>; content = content.slice(tk[<span class="hl-n">0</span>].length); }</code></pre></div>
+<p>And the tight/loose determination:</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-c">// Plain paragraphs in a tight list get no &lt;p&gt;; items containing standalone blocks (code/quote/container) do,</span>
+<span class="hl-c">// and loose lists (blank lines between items or inside an item) always get &lt;p&gt;</span>
+<span class="hl-k">const</span> wrapP = loose || it.parts.some((p) =&gt; p.t === <span class="hl-s">'block'</span>);</code></pre></div>
+<p>The function header holds the most complete summary of the rules and is worth reading verbatim:</p>
+<div class="code-block"><pre class="language-text"><code>- A list item indented deeper than the current item → sub-list (recursive; 2 or 4 spaces both recognised)
+- A block start indented deeper than the current item (`&gt;` / ``` / `:::` / `---`) → a block inside the item, passed to the block parser
+- A plain line indented deeper than the current item → continuation of the item, merged into the same paragraph
+- A line that is less indented but does not start a new block → lazy continuation (CommonMark), still part of the current item
+- Blank line: following lines belong to this item if indented enough (new paragraph/list inside), otherwise check for the next sibling item;
+  as soon as &quot;a blank line between items&quot; or &quot;a blank line splitting an item&quot; appears, the whole list renders as loose
+  (every paragraph gets &lt;p&gt;, matching CommonMark tight / loose)</code></pre></div>
+<p>The fact that list items can contain quotes, fenced code and <code>:::</code> containers comes from two helpers, <code>collectItemBlock</code> and <code>collectItemRest</code>: strip leading spaces according to content indentation, then hand the whole block back to <code>renderMarkdown</code> for recursive parsing.</p>
+<h3 id="8-rendermarkdown-the-main-loop-is-an-ordered-pipeline">8. renderMarkdown: the main loop is an ordered pipeline</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">const</span> top = !opts.__state;
+<span class="hl-k">const</span> state = opts.__state || createState(opts);   <span class="hl-c">// nested renders share one state</span>
+...
+<span class="hl-k">const</span> lines = src.replace(/\r\n?/g, <span class="hl-s">'\n'</span>).split(<span class="hl-s">'\n'</span>);
+<span class="hl-k">const</span> skip = collectDefinitions(lines, state);</code></pre></div>
+<p>Every branch in the main loop catches one kind of block, in a fixed order: skipped definition lines → blank lines → fenced code → ATX heading → Setext heading → horizontal rule → <code>:::</code> container → blockquote → table → list → indented code → raw HTML → paragraph buffer.</p>
+<p><code>state</code> is shared across nested renders (<code>const sub = (text) =&gt; renderMarkdown(text, { ...opts, headings, __state: state })</code>), so heading anchors inside blockquotes, footnote numbers inside containers and code blocks inside lists all share one counter with the top level and never produce duplicate ids.</p>
+<h3 id="9-stripduplicateh1">9. stripDuplicateH1</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">function</span> stripDuplicateH1(html, title) {
+  <span class="hl-k">if</span> (!html || !title) <span class="hl-k">return</span> html;
+  <span class="hl-k">const</span> m = /^&lt;h1[^&gt;]*&gt;([\s\S]*?)&lt;\/h1&gt;\s*/.exec(html);
+  <span class="hl-k">if</span> (!m) <span class="hl-k">return</span> html;
+  <span class="hl-k">const</span> text = m[<span class="hl-n">1</span>].replace(/&lt;[^&gt;]+&gt;/g, <span class="hl-s">''</span>).replace(/&amp;amp;/g, <span class="hl-s">'&amp;'</span>).trim();
+  <span class="hl-k">if</span> (text === String(title).trim()) <span class="hl-k">return</span> html.slice(m[<span class="hl-n">0</span>].length);   <span class="hl-c">// only when the text is an exact match</span>
+  <span class="hl-k">return</span> html;
+}</code></pre></div>
+<p>It only strips when &quot;the plain text of the first H1 in the body is exactly the page title&quot; — not every H1 blindly; using H1 for section headings in the body is perfectly fine.</p>
+<h2 id="further-reading">Further reading</h2>
+<ul class="md-list"><li><a href="/en/2026/12/17/src-lib-engine-render/">Source notes 09 | lib/engine/render.js</a></li><li><a href="/en/2026/12/17/src-lib-engine-frontmatter/">Source notes 07 | lib/engine/frontmatter.js</a></li></ul></div>
+      </div>
+
+      
+      <section class="xfm-share" data-share-networks="weibo,wechat,qq,qzone,twitter,telegram,copy" aria-label="分享"><span class="xfm-share-label">Share to</span><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-lib-engine-markdown%2F&amp;title=Source%20notes%2008%20%7C%20lib%2Fengine%2Fmarkdown.js%3A%20a%201194-line%20Markdown%20compiler%2C%20linear%20scan%2C%20zero%20dependencies" style="--c:#e6162d" target="_blank" rel="noopener" title="Share to Weibo"><span>Weibo</span></a>
+<a href="#" style="--c:#07c160" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/17/src-lib-engine-markdown/" data-share-msg="Link copied — paste it in WeChat to share" title="微信"><span>WeChat</span></a>
+<a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-lib-engine-markdown%2F&amp;title=Source%20notes%2008%20%7C%20lib%2Fengine%2Fmarkdown.js%3A%20a%201194-line%20Markdown%20compiler%2C%20linear%20scan%2C%20zero%20dependencies&amp;summary=" style="--c:#12b7f5" target="_blank" rel="noopener" title="Share to QQ"><span>QQ</span></a>
+<a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-lib-engine-markdown%2F&amp;title=Source%20notes%2008%20%7C%20lib%2Fengine%2Fmarkdown.js%3A%20a%201194-line%20Markdown%20compiler%2C%20linear%20scan%2C%20zero%20dependencies" style="--c:#f5b60d" target="_blank" rel="noopener" title="Share to Qzone"><span>Qzone</span></a>
+<a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-lib-engine-markdown%2F&amp;text=Source%20notes%2008%20%7C%20lib%2Fengine%2Fmarkdown.js%3A%20a%201194-line%20Markdown%20compiler%2C%20linear%20scan%2C%20zero%20dependencies" style="--c:#1da1f2" target="_blank" rel="noopener" title="Share to X"><span>X</span></a>
+<a href="https://t.me/share/url?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-lib-engine-markdown%2F&amp;text=Source%20notes%2008%20%7C%20lib%2Fengine%2Fmarkdown.js%3A%20a%201194-line%20Markdown%20compiler%2C%20linear%20scan%2C%20zero%20dependencies" style="--c:#26a5e4" target="_blank" rel="noopener" title="Share to Telegram"><span>Telegram</span></a>
+<a href="#" style="--c:#5f6368" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/17/src-lib-engine-markdown/" data-share-msg="Link copied" title="复制链接"><span>Copy link</span></a></section>
+      <nav class="post-pn">
+        <a class="pn-card prev" href="/en/2026/12/17/src-lib-engine-paths/"><span class="pn-label">Previous</span><span class="pn-title">Source notes 04 | lib/engine/paths.js: path safety, so front-matter cannot write outside dist</span></a>
+        
+        <a class="pn-card next" href="/en/2026/12/17/src-lib-engine-helpers/"><span class="pn-label">Next</span><span class="pn-title">Source notes 06 | lib/engine/helpers.js: a stable toolkit for plugins, and why it has only seven functions</span></a>
+        
+      </nav>
+
+      
+
+      
+      
+      <section class="post-comments" id="comments">
+        <h2 class="section-title">Comments</h2>
+        <div class="post-comments-body" id="waline" data-xfm-comments></div>
+      </section>
+      
+    </div>
+
+    
+    <aside class="post-toc-wrap">
+      
+<nav class="toc" id="toc" aria-label="Table of contents">
+  <div class="toc-title">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    On This Page
+  </div>
+  <ul>
+    <li class="toc-h2"><a href="#key-code">Key code</a></li>
+    <li class="toc-h3"><a href="#1-inline-parsing-one-regex-19-branches">1. Inline parsing: one regex, 19 branches</a></li>
+    <li class="toc-h3"><a href="#2-safety-protocol-filtering-and-whitespace-stripping">2. Safety: protocol filtering and whitespace stripping</a></li>
+    <li class="toc-h3"><a href="#3-link-and-image-output">3. Link and image output</a></li>
+    <li class="toc-h3"><a href="#4-footnotes-numbered-by-order-of-first-reference">4. Footnotes: numbered by order of first reference</a></li>
+    <li class="toc-h3"><a href="#5-highlighter-tokenise-first-then-escape-piece-by-piece">5. Highlighter: tokenise first, then escape piece by piece</a></li>
+    <li class="toc-h3"><a href="#6-pre-collecting-definitions-a-one-line-look-back-trade-off">6. Pre-collecting definitions: a one-line look-back trade-off</a></li>
+    <li class="toc-h3"><a href="#7-list-parsing-commonmark-details-inside-one-function">7. List parsing: CommonMark details inside one function</a></li>
+    <li class="toc-h3"><a href="#8-rendermarkdown-the-main-loop-is-an-ordered-pipeline">8. renderMarkdown: the main loop is an ordered pipeline</a></li>
+    <li class="toc-h3"><a href="#9-stripduplicateh1">9. stripDuplicateH1</a></li>
+    <li class="toc-h2"><a href="#further-reading">Further reading</a></li>
+    
+  </ul>
+</nav>
+
+
+    </aside>
+    
+  </div>
+<script type="module">import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';init({"el":"#waline","serverURL":"https://waline.xfm.qzz.io","path":"/en/2026/12/17/src-lib-engine-markdown/","lang":"en","dark":"html[data-theme=\"dark\"]","requiredMeta":["nick","mail"],"login":"enable","commentSorting":"newest"});</script>
+
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-icons">
+      <a href="/feed.xml" aria-label="RSS" title="RSS 订阅">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 11a9 9 0 0 1 9 9h3A12 12 0 0 0 4 8v3zm0-7a16 16 0 0 1 16 16h3A19 19 0 0 0 4 1v3zm2 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+      </a>
+      <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      </a>
+    </div>
+    <p class="copyright">© XFMpress · xfm</p>
+    <p class="powered">Powered by <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener">xfmpress</a> <span class="powered-version">0.4.27</span></p>
+  </div>
+</footer>
+
+
+  <button class="back-top" id="back-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="img-mask" id="img-mask" aria-hidden="true"><img src="" alt=""></div>
+
+  <script src="/assets/main.js" defer></script>
+  <script src="/assets/search.js" defer data-index="/search.json"></script>
+  <script>
+    (function(){
+      var k='xfm-theme', r=document.documentElement;
+      var s=localStorage.getItem(k);
+      if(s) r.dataset.theme=s;
+      else if(window.matchMedia('(prefers-color-scheme: dark)').matches) r.dataset.theme='dark';
+    })();
+  </script>
+</body>
+</html>
+<script>
+(function(){
+  function toast(msg){
+    var t=document.querySelector('.xfm-share-toast');
+    if(!t){t=document.createElement('div');t.className='xfm-share-toast';document.body.appendChild(t);}
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);
+  }
+  function legacyCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-share-copy]');
+    if(!el)return;
+    e.preventDefault();
+    var url=el.getAttribute('data-share-url')||location.href;
+    var done=function(){toast(el.getAttribute('data-share-msg')||'已复制');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){legacyCopy(url);done();});
+    }else{legacyCopy(url);done();}
+  });
+})();
+</script>

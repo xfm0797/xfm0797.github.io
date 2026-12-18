@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  
+  
+  <title>xfmpress v0.4.27: read-only doctor checks, strict templates, theme i18n and incremental dev editing · XFMpress</title>
+  <meta name="description" content="Adds xfm doctor with JSON output, theme capability manifests, template strict mode and static linting, versioned plugin APIs, theme text dictionaries and sharded search; dev mode caches Markdown parsing and the SEO share-image base prefix is fixed.">
+  <meta name="theme-color" content="#425aef">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/favicon-512.png">
+  <meta property="og:site_name" content="XFMpress">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="xfmpress v0.4.27: read-only doctor checks, strict templates, theme i18n and incremental dev editing · XFMpress">
+  <meta property="og:description" content="Adds xfm doctor with JSON output, theme capability manifests, template strict mode and static linting, versioned plugin APIs, theme text dictionaries and sharded search; dev mode caches Markdown parsing and the SEO share-image base prefix is fixed.">
+  <meta property="og:url" content="https://xfm0797.github.io/en/2026/12/18/xfmpress-v0-4-27/">
+  <meta property="og:image" content="https://xfm0797.github.io/assets/cover-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="XFMpress" href="/feed.xml">
+  
+  <link rel="alternate" hreflang="en" href="https://xfm0797.github.io/en/2026/12/18/xfmpress-v0-4-27/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xfm0797.github.io/2026/12/18/xfmpress-v0-4-27/">
+  
+  <link rel="stylesheet" href="/assets/style.css">
+  
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+<style>
+.xfm-share{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--border,#e6e6e6)}
+.xfm-share-label{font-size:.88rem;color:var(--muted,#888)}
+.xfm-share a{display:inline-block;padding:.22rem .85rem;border:1px solid var(--border,#d9d9d9);border-radius:999px;font-size:.85rem;line-height:1.5;color:inherit;text-decoration:none;transition:color .15s,border-color .15s}
+.xfm-share a:hover{color:var(--c);border-color:var(--c)}
+.xfm-share-toast{position:fixed;left:50%;bottom:2.5rem;transform:translateX(-50%);background:#333;color:#fff;padding:.4rem 1rem;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999}
+.xfm-share-toast.show{opacity:.92}
+@media (prefers-color-scheme:dark){.xfm-share{border-top-color:var(--border,#333)}.xfm-share a{border-color:var(--border,#3a3a3a)}}
+</style>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <header class="site-nav" id="site-nav">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="/">
+      <span class="nav-avatar" aria-hidden="true">xfm</span>
+      <span class="nav-title">XFMpress</span>
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="/en/">Home</a>
+      <a href="/en/categories/">Categories</a>
+      <a href="/en/archives/">Archives</a>
+      <a href="/en/about/">About</a>
+      <a href="/en/friends/">Friends</a>
+      
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="nav-menu-btn" type="button" aria-label="菜单" aria-controls="nav-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="nav-icon-btn" type="button" data-search-open aria-label="搜索" title="搜索（Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <a class="nav-icon-btn nav-lang-btn" href="/2026/12/18/xfmpress-v0-4-27/" title="切换到中文"><span class="nav-lang-text">中文</span></a>
+      <button class="nav-icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-drawer" id="nav-drawer">
+    <a href="/en/">Home</a>
+    <a href="/en/categories/">Categories</a>
+    <a href="/en/archives/">Archives</a>
+    <a href="/en/about/">About</a>
+    <a href="/en/friends/">Friends</a>
+    
+  </nav>
+</header>
+
+
+  <main class="site-main">
+    
+<article class="post-page">
+  
+  <header class="post-hero" style="background-image:url('/assets/cover-default.png')">
+    <div class="post-hero-mask">
+      <div class="post-hero-crumbs">
+        <a href="/categories/changelog/">changelog</a>
+        <span>Published on 2026-12-18</span>
+      </div>
+      <h1 class="post-hero-title">xfmpress v0.4.27: read-only doctor checks, strict templates, theme i18n and incremental dev editing</h1>
+      <div class="post-hero-meta">
+        
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          15 min read
+        </span>
+        <a class="meta-chip" href="/tags/xfmpress/"># xfmpress</a><a class="meta-chip" href="/tags/changelog/"># changelog</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    <div class="post-content-wrap">
+      <div class="post-content-card">
+        <div class="prose"><p>v0.4.27 focuses on finding problems earlier. The new read-only <code>xfm doctor</code> command checks Node, configuration, the output directory, themes, plugins, template variables, theme copy and internal links in one pass. The release also introduces template strict mode, theme capability manifests, theme text i18n, plugin API versions and search sharding, while dev mode moves to incremental editing.</p>
+<h2 id="new-command-xfm-doctor">New command: xfm doctor</h2>
+<div class="code-block"><pre class="language-bash"><code>xfm doctor                 <span class="hl-c"># check the current site</span>
+xfm doctor ./my-site       <span class="hl-c"># check a specific site</span>
+xfm doctor --json          <span class="hl-c"># structured output for CI</span>
+xfm doctor --no-links      <span class="hl-c"># skip rendering and link checks</span></code></pre></div>
+<p>The check covers:</p>
+<ul class="md-list"><li>the Node.js version and site configuration;</li><li>the output directory and the <code>site.base</code> / <code>site.url</code> pairing;</li><li>theme resolution and the <code>theme.json</code> capability manifest;</li><li>plugin loading, API versions and <code>peerDependencies</code>;</li><li>the content directory and static template-variable checks;</li><li>theme text dictionaries;</li><li>internal dead links.</li></ul>
+<p>The command is <strong>read-only</strong>: it writes nothing to <code>dist/</code> or <code>.xfm/</code>. Its exit code is 1 when any check is an error; warnings do not fail. <code>runDoctor</code> and <code>satisfies</code> are exported from the programmatic API. The dead-link scanner shares the plugin's rules and honors <code>deadlinks.ignore</code>.</p>
+<p>Run it locally before an upgrade and in CI before publishing to turn “the build succeeded but assets are missing” into an earlier diagnosis.</p>
+<h2 id="template-strict-mode-and-variable-linting">Template strict mode and variable linting</h2>
+<p>Undefined variables still render as empty strings by default for compatibility. With strict mode enabled, reading a root variable missing from the context immediately raises a <code>TemplateError</code> naming the template and variable. Main-thread and worker rendering behave the same way.</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">export</span> <span class="hl-k">default</span> {
+  templates: { strict: <span class="hl-k">true</span> }
+}</code></pre></div>
+<p>Static linting reports undefined root variables without executing the template:</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">const</span> { lintTemplate } = require(<span class="hl-s">'xfmpress'</span>)
+
+lintTemplate(source, <span class="hl-s">'index.html'</span>, { known: knownVariables })</code></pre></div>
+<p><code>Theme#lint(known)</code> checks an entire theme. The scanner ignores property accesses, object-literal keys, function parameters and <code>set</code> / <code>for</code> / <code>loop</code> bindings, and supports comments and <code>{% raw %}</code> blocks. Even without strict mode, <code>xfm doctor</code> reports lint results as warnings.</p>
+<p><strong>Recommendation:</strong> fix doctor warnings on an existing site before enabling strict mode. New sites can enable it during development.</p>
+<h2 id="theme-capabilities-and-text-i18n">Theme capabilities and text i18n</h2>
+<h3 id="the-theme-json-capability-manifest">The theme.json capability manifest</h3>
+<p>Themes can declare <code>capabilities</code> and <code>layouts</code> instead of making the engine inspect template sources:</p>
+<div class="code-block"><pre class="language-json"><code>{
+  <span class="hl-s">&quot;capabilities&quot;</span>: {
+    <span class="hl-s">&quot;listing&quot;</span>: <span class="hl-k">true</span>,
+    <span class="hl-s">&quot;taxonomy&quot;</span>: <span class="hl-k">true</span>,
+    <span class="hl-s">&quot;archives&quot;</span>: <span class="hl-k">true</span>,
+    <span class="hl-s">&quot;toc&quot;</span>: <span class="hl-k">true</span>,
+    <span class="hl-s">&quot;search&quot;</span>: <span class="hl-k">true</span>,
+    <span class="hl-s">&quot;darkMode&quot;</span>: <span class="hl-k">true</span>,
+    <span class="hl-s">&quot;i18n&quot;</span>: [<span class="hl-s">&quot;zh-CN&quot;</span>, <span class="hl-s">&quot;en&quot;</span>]
+  },
+  <span class="hl-s">&quot;layouts&quot;</span>: {
+    <span class="hl-s">&quot;index&quot;</span>: <span class="hl-s">&quot;index.html&quot;</span>,
+    <span class="hl-s">&quot;post&quot;</span>: <span class="hl-s">&quot;post.html&quot;</span>
+  }
+}</code></pre></div>
+<p><code>Theme#capability(name)</code> and <code>Theme#has(name)</code> expose the manifest to the engine and plugins. Themes without one keep the old probing behavior. All six built-in themes now ship <code>theme.json</code>.</p>
+<h3 id="theme-text-dictionaries">Theme text dictionaries</h3>
+<p>A theme can provide <code>i18n/&lt;lang&gt;.json</code> files and read them from templates with <code>t('key', vars)</code>:</p>
+<div class="code-block"><pre class="language-json"><code>{
+  <span class="hl-s">&quot;ui&quot;</span>: {
+    <span class="hl-s">&quot;previous&quot;</span>: <span class="hl-s">&quot;Previous&quot;</span>,
+    <span class="hl-s">&quot;next&quot;</span>: <span class="hl-s">&quot;Next&quot;</span>
+  }
+}</code></pre></div>
+<div class="code-block"><pre class="language-html"><code>{{ t('ui.previous') }}</code></pre></div>
+<p>Nested JSON, flattened dotted keys, <code>{n}</code> placeholders and prefix groups are supported. Missing keys fall back through exact match → case/underscore normalization → primary-language prefix → <code>zh-CN</code> → <code>en</code> → the key itself.</p>
+<p>default, docs and butterfly now include Chinese and English dictionaries. Pager, TOC, footer, empty-state, search-panel and copy-button strings have moved to <code>t()</code>, and base layouts inject <code>window.__XFM_I18N__</code> for client scripts. doctor checks that keys referenced by templates exist in every declared dictionary.</p>
+<h2 id="plugin-apis-and-shared-helpers">Plugin APIs and shared helpers</h2>
+<p>Plugins now declare <code>apiVersion</code>, and the core exports <code>API_VERSION = 1</code>. Incompatible or non-integer versions are rejected at load time with a clear error; every official plugin declares <code>apiVersion: 1</code>.</p>
+<p><code>site.helpers</code> gains:</p>
+<ul class="md-list"><li><code>slugify(text, fallback)</code>;</li><li><code>html</code>, a tagged template that escapes interpolations, plus <code>html.safe()</code> and <code>html.escape()</code>;</li><li><code>localDay(date)</code>.</li></ul>
+<p>Official plugins reuse these helpers instead of copying their own escaping and slug logic. Plugin authors should use the public helpers rather than depending on <code>xfm/lib/...</code> internals.</p>
+<h2 id="search-index-sharding">Search index sharding</h2>
+<p><code>xfm-plugin-search</code> adds <code>search.shardSize</code>, defaulting to 200 entries:</p>
+<div class="code-block"><pre class="language-js"><code>search: { shardSize: <span class="hl-n">200</span> }</code></pre></div>
+<p>Above the threshold, <code>search.json</code> becomes a v2 manifest and entries move into <code>search-0.json</code>, <code>search-1.json</code> and so on. The theme search panel loads shards in order and displays progress. Smaller sites keep the existing v1 single-file format, so older panels remain compatible. Set the option to <code>0</code> or <code>false</code> to disable sharding. This capability ships in <strong>xfm-plugin-search 0.4.4</strong>.</p>
+<h2 id="faster-dev-editing">Faster dev editing</h2>
+<p><code>xfm dev</code> caches parsed Markdown by content hash and coalesces rebuilds through a change queue. On the 300-page example site, a single-file save completes in roughly <strong>30–40 ms</strong>, with 308 of 309 pages served from the parse cache. The production build path is unchanged; the cache is only used in dev mode.</p>
+<p>Theme templates now write root-absolute URLs without a base prefix, and the render exit applies <code>applyBase()</code> uniformly. The default, docs and butterfly npm packages are at 0.4.27, include their <code>i18n/</code> dictionaries and require <code>xfmpress &gt;= 0.4.27</code>. nav, company and enterprise do not declare an i18n capability yet.</p>
+<h2 id="fixes">Fixes</h2>
+<p><strong>xfm-plugin-seo no longer double-prefixes the default share image.</strong> <code>site.helpers.imageUrl</code> is now idempotent with respect to <code>site.base</code>, and the SEO plugin computes the fallback image URL in one pass.</p>
+<h2 id="upgrade-notes">Upgrade notes</h2>
+<div class="code-block"><pre class="language-bash"><code>npm i -D xfmpress@latest xfm-plugin-search@latest xfm-plugin-seo@latest
+npx xfm doctor
+npx xfm build</code></pre></div>
+<p>If you use the standalone default, docs or butterfly theme packages, upgrade them to 0.4.27 as well. Resolve doctor findings first, then enable <code>templates.strict</code> as needed. Search sharding and plugin API checks are automatic.</p></div>
+      </div>
+
+      
+      <section class="xfm-share" data-share-networks="weibo,wechat,qq,qzone,twitter,telegram,copy" aria-label="分享"><span class="xfm-share-label">Share to</span><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F18%2Fxfmpress-v0-4-27%2F&amp;title=xfmpress%20v0.4.27%3A%20read-only%20doctor%20checks%2C%20strict%20templates%2C%20theme%20i18n%20and%20incremental%20dev%20editing" style="--c:#e6162d" target="_blank" rel="noopener" title="Share to Weibo"><span>Weibo</span></a>
+<a href="#" style="--c:#07c160" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/18/xfmpress-v0-4-27/" data-share-msg="Link copied — paste it in WeChat to share" title="微信"><span>WeChat</span></a>
+<a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F18%2Fxfmpress-v0-4-27%2F&amp;title=xfmpress%20v0.4.27%3A%20read-only%20doctor%20checks%2C%20strict%20templates%2C%20theme%20i18n%20and%20incremental%20dev%20editing&amp;summary=" style="--c:#12b7f5" target="_blank" rel="noopener" title="Share to QQ"><span>QQ</span></a>
+<a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F18%2Fxfmpress-v0-4-27%2F&amp;title=xfmpress%20v0.4.27%3A%20read-only%20doctor%20checks%2C%20strict%20templates%2C%20theme%20i18n%20and%20incremental%20dev%20editing" style="--c:#f5b60d" target="_blank" rel="noopener" title="Share to Qzone"><span>Qzone</span></a>
+<a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F18%2Fxfmpress-v0-4-27%2F&amp;text=xfmpress%20v0.4.27%3A%20read-only%20doctor%20checks%2C%20strict%20templates%2C%20theme%20i18n%20and%20incremental%20dev%20editing" style="--c:#1da1f2" target="_blank" rel="noopener" title="Share to X"><span>X</span></a>
+<a href="https://t.me/share/url?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F18%2Fxfmpress-v0-4-27%2F&amp;text=xfmpress%20v0.4.27%3A%20read-only%20doctor%20checks%2C%20strict%20templates%2C%20theme%20i18n%20and%20incremental%20dev%20editing" style="--c:#26a5e4" target="_blank" rel="noopener" title="Share to Telegram"><span>Telegram</span></a>
+<a href="#" style="--c:#5f6368" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/18/xfmpress-v0-4-27/" data-share-msg="Link copied" title="复制链接"><span>Copy link</span></a></section>
+      <nav class="post-pn">
+        <a class="pn-card prev" href="/en/2026/12/18/xfmpress-v0-4-26/"><span class="pn-label">Previous</span><span class="pn-title">xfmpress v0.4.26: company and enterprise themes, tighter template and output safety</span></a>
+        
+        <span class="pn-card is-empty"></span>
+      </nav>
+
+      
+
+      
+      
+      <section class="post-comments" id="comments">
+        <h2 class="section-title">Comments</h2>
+        <div class="post-comments-body" id="waline" data-xfm-comments></div>
+      </section>
+      
+    </div>
+
+    
+    <aside class="post-toc-wrap">
+      
+<nav class="toc" id="toc" aria-label="Table of contents">
+  <div class="toc-title">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    On This Page
+  </div>
+  <ul>
+    <li class="toc-h2"><a href="#new-command-xfm-doctor">New command: xfm doctor</a></li>
+    <li class="toc-h2"><a href="#template-strict-mode-and-variable-linting">Template strict mode and variable linting</a></li>
+    <li class="toc-h2"><a href="#theme-capabilities-and-text-i18n">Theme capabilities and text i18n</a></li>
+    <li class="toc-h3"><a href="#the-theme-json-capability-manifest">The theme.json capability manifest</a></li>
+    <li class="toc-h3"><a href="#theme-text-dictionaries">Theme text dictionaries</a></li>
+    <li class="toc-h2"><a href="#plugin-apis-and-shared-helpers">Plugin APIs and shared helpers</a></li>
+    <li class="toc-h2"><a href="#search-index-sharding">Search index sharding</a></li>
+    <li class="toc-h2"><a href="#faster-dev-editing">Faster dev editing</a></li>
+    <li class="toc-h2"><a href="#fixes">Fixes</a></li>
+    <li class="toc-h2"><a href="#upgrade-notes">Upgrade notes</a></li>
+    
+  </ul>
+</nav>
+
+
+    </aside>
+    
+  </div>
+<script type="module">import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';init({"el":"#waline","serverURL":"https://waline.xfm.qzz.io","path":"/en/2026/12/18/xfmpress-v0-4-27/","lang":"en","dark":"html[data-theme=\"dark\"]","requiredMeta":["nick","mail"],"login":"enable","commentSorting":"newest"});</script>
+
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-icons">
+      <a href="/feed.xml" aria-label="RSS" title="RSS 订阅">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 11a9 9 0 0 1 9 9h3A12 12 0 0 0 4 8v3zm0-7a16 16 0 0 1 16 16h3A19 19 0 0 0 4 1v3zm2 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+      </a>
+      <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      </a>
+    </div>
+    <p class="copyright">© XFMpress · xfm</p>
+    <p class="powered">Powered by <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener">xfmpress</a> <span class="powered-version">0.4.27</span></p>
+  </div>
+</footer>
+
+
+  <button class="back-top" id="back-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="img-mask" id="img-mask" aria-hidden="true"><img src="" alt=""></div>
+
+  <script src="/assets/main.js" defer></script>
+  <script src="/assets/search.js" defer data-index="/search.json"></script>
+  <script>
+    (function(){
+      var k='xfm-theme', r=document.documentElement;
+      var s=localStorage.getItem(k);
+      if(s) r.dataset.theme=s;
+      else if(window.matchMedia('(prefers-color-scheme: dark)').matches) r.dataset.theme='dark';
+    })();
+  </script>
+</body>
+</html>
+<script>
+(function(){
+  function toast(msg){
+    var t=document.querySelector('.xfm-share-toast');
+    if(!t){t=document.createElement('div');t.className='xfm-share-toast';document.body.appendChild(t);}
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);
+  }
+  function legacyCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-share-copy]');
+    if(!el)return;
+    e.preventDefault();
+    var url=el.getAttribute('data-share-url')||location.href;
+    var done=function(){toast(el.getAttribute('data-share-msg')||'已复制');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){legacyCopy(url);done();});
+    }else{legacyCopy(url);done();}
+  });
+})();
+</script>

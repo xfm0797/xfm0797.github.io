@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  
+  
+  <title>源码注释 09｜lib/engine/render.js：主线程与 worker 共用的一条渲染管线 · XFMpress</title>
+  <meta name="description" content="render.js 只有 168 行，却是「同一份源文件无论走不走 worker 都产出同样 HTML」的唯一保证。拆解纯文本化、摘要与阅读时长、相对链接解析器、正文渲染与模板上下文组装。">
+  <meta name="theme-color" content="#425aef">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/favicon-512.png">
+  <meta property="og:site_name" content="XFMpress">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="源码注释 09｜lib/engine/render.js：主线程与 worker 共用的一条渲染管线 · XFMpress">
+  <meta property="og:description" content="render.js 只有 168 行，却是「同一份源文件无论走不走 worker 都产出同样 HTML」的唯一保证。拆解纯文本化、摘要与阅读时长、相对链接解析器、正文渲染与模板上下文组装。">
+  <meta property="og:url" content="https://xfm0797.github.io/2026/12/17/src-lib-engine-render/">
+  <meta property="og:image" content="https://xfm0797.github.io/assets/cover-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="XFMpress" href="/feed.xml">
+  
+  <link rel="alternate" hreflang="zh-CN" href="https://xfm0797.github.io/2026/12/17/src-lib-engine-render/">
+  <link rel="alternate" hreflang="en" href="https://xfm0797.github.io/en/2026/12/17/src-lib-engine-render/">
+  
+  <link rel="stylesheet" href="/assets/style.css">
+  
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+<style>
+.xfm-share{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--border,#e6e6e6)}
+.xfm-share-label{font-size:.88rem;color:var(--muted,#888)}
+.xfm-share a{display:inline-block;padding:.22rem .85rem;border:1px solid var(--border,#d9d9d9);border-radius:999px;font-size:.85rem;line-height:1.5;color:inherit;text-decoration:none;transition:color .15s,border-color .15s}
+.xfm-share a:hover{color:var(--c);border-color:var(--c)}
+.xfm-share-toast{position:fixed;left:50%;bottom:2.5rem;transform:translateX(-50%);background:#333;color:#fff;padding:.4rem 1rem;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999}
+.xfm-share-toast.show{opacity:.92}
+@media (prefers-color-scheme:dark){.xfm-share{border-top-color:var(--border,#333)}.xfm-share a{border-color:var(--border,#3a3a3a)}}
+</style>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <header class="site-nav" id="site-nav">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="/">
+      <span class="nav-avatar" aria-hidden="true">xfm</span>
+      <span class="nav-title">XFMpress</span>
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="/">首页</a>
+      <a href="/categories/">分类</a>
+      <a href="/archives/">归档</a>
+      <a href="/about/">关于</a>
+      <a href="/friends/">友链</a>
+      
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="nav-menu-btn" type="button" aria-label="菜单" aria-controls="nav-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="nav-icon-btn" type="button" data-search-open aria-label="搜索" title="搜索（Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <a class="nav-icon-btn nav-lang-btn" href="/en/2026/12/17/src-lib-engine-render/" title="Switch to English"><span class="nav-lang-text">EN</span></a>
+      <button class="nav-icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-drawer" id="nav-drawer">
+    <a href="/">首页</a>
+    <a href="/categories/">分类</a>
+    <a href="/archives/">归档</a>
+    <a href="/about/">关于</a>
+    <a href="/friends/">友链</a>
+    
+  </nav>
+</header>
+
+
+  <main class="site-main">
+    
+<article class="post-page">
+  
+  <header class="post-hero" style="background-image:url('/assets/cover-default.png')">
+    <div class="post-hero-mask">
+      <div class="post-hero-crumbs">
+        <a href="/categories/代码注释/">代码注释</a>
+        <span>发布于 2026-12-17</span>
+      </div>
+      <h1 class="post-hero-title">源码注释 09｜lib/engine/render.js：主线程与 worker 共用的一条渲染管线</h1>
+      <div class="post-hero-meta">
+        
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          2 分钟阅读
+        </span>
+        <a class="meta-chip" href="/tags/xfmpress/"># xfmpress</a><a class="meta-chip" href="/tags/源码/"># 源码</a><a class="meta-chip" href="/tags/代码注释/"># 代码注释</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    <div class="post-content-wrap">
+      <div class="post-content-card">
+        <div class="prose"><p>xfmpress 有一个性能开关：页面数 ≥ <code>workerThreshold</code>（默认 40）时，渲染交给 worker 线程池；否则主线程自己渲染。两条路径如果各写一套「解析 → 渲染 → 组装上下文」，迟早会漂移。<code>render.js</code> 就是被抽出来的那一份<strong>共用实现</strong>。</p>
+<h2 id="文件头注释讲了一个真实的故事">文件头注释讲了一个真实的故事</h2>
+<div class="code-block"><pre class="language-text"><code>之前主线程和 worker 各自实现了一遍&quot;解析 front-matter → 渲染 Markdown →
+组装模板上下文&quot;，两份实现逐渐漂移，导致同一份源文件在
+&quot;页面数 &lt; workerThreshold&quot; 与 &quot;&gt;= workerThreshold&quot; 时产出不同：
+  - 相对 .md 链接只在主线程被重写
+  - date 格式一个走 UTC、一个走字符串截断
+  - page.data.prev/next 只有主线程有
+  - 阅读时长为 0，列表页永远不显示
+
+现在这里只保留一份实现，两边都调用，保证产物逐字节一致。</code></pre></div>
+<p>这段注释比任何设计文档都值钱：它记录了「为什么会这样」，也解释了为什么 worker.js 里除了通信就是调用这里的函数。</p>
+<h2 id="关键代码">关键代码</h2>
+<h3 id="1-两种纯文本化">1. 两种纯文本化</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-c">/** HTML / 任意输入 → 纯文本（去标签、折叠空白） */</span>
+<span class="hl-k">function</span> plainText(input) {
+  <span class="hl-k">return</span> String(input == <span class="hl-k">null</span> ? <span class="hl-s">''</span> : input)
+    .replace(/&lt;[^&gt;]*&gt;/g, <span class="hl-s">' '</span>)
+    .replace(/\s+/g, <span class="hl-s">' '</span>)
+    .trim();
+}</code></pre></div>
+<p><code>markdownPlain</code> 更讲究：<strong>不渲染 HTML，只剥离 Markdown 符号</strong>。原因写在注释里 —— 摘要与字数统计不需要完整解析，在 <code>collect</code> 阶段就能拿到，列表页因此也能显示阅读时长。</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">function</span> markdownPlain(src) {
+  <span class="hl-k">return</span> String(src == <span class="hl-k">null</span> ? <span class="hl-s">''</span> : src)
+    .replace(/<span class="hl-s">``</span><span class="hl-s">`[\s\S]*?`</span><span class="hl-s">``</span>/g, <span class="hl-s">' '</span>)            <span class="hl-c">// 围栏代码块整块丢弃</span>
+    .replace(/~~~[\s\S]*?~~~/g, <span class="hl-s">' '</span>)
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, <span class="hl-s">' '</span>)      <span class="hl-c">// 图片：链接也不留</span>
+    <span class="hl-c">// 引用式链接定义 / 脚注定义整行丢弃，否则摘要里会冒出 &quot;[home]: https://...&quot;</span>
+    .replace(/^ {<span class="hl-n">0</span>,<span class="hl-n">3</span>}\[[^\]]+\]:[ \t]*\S.*$/gm, <span class="hl-s">' '</span>)
+    .replace(/\[\^[^\]]+\]/g, <span class="hl-s">' '</span>)              <span class="hl-c">// 脚注引用</span>
+    .replace(/!?\[([^\]]*)\]\[[^\]]*\]/g, <span class="hl-s">'$1'</span>) <span class="hl-c">// 引用式链接保留文字</span>
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, <span class="hl-s">'$1'</span>)    <span class="hl-c">// 行内链接保留文字</span>
+    .replace(/^\s{<span class="hl-n">0</span>,<span class="hl-n">3</span>}(?:#{<span class="hl-n">1</span>,<span class="hl-n">6</span>}|&gt;)\s?/gm, <span class="hl-s">''</span>)   <span class="hl-c">// 标题 / 引用标记</span>
+    .replace(/^\s{<span class="hl-n">0</span>,<span class="hl-n">3</span>}(?:[-*+]|\d{<span class="hl-n">1</span>,<span class="hl-n">9</span>}[.)])\s+/gm, <span class="hl-s">''</span>)  <span class="hl-c">// 列表序号</span>
+    .replace(/^\s{<span class="hl-n">0</span>,<span class="hl-n">3</span>}(?:=+|-{<span class="hl-n">2</span>,}|\*{<span class="hl-n">3</span>,})\s*$/gm, <span class="hl-s">' '</span>)  <span class="hl-c">// setext 标题下划线 / 分隔线</span>
+    .replace(/^\s*:{<span class="hl-n">3</span>,}\s*\w*/gm, <span class="hl-s">' '</span>)          <span class="hl-c">// 提示容器 ::: tip</span>
+    .replace(/[<span class="hl-s">`*_~#&gt;|]/g, ' ')                  // 残留的行内符号与表格竖线
+    .replace(/\s+/g, ' ')
+    .trim();
+}</span></code></pre></div>
+<p>顺序有讲究：先整块丢代码和图片，再处理链接（否则链接里的 <code>[</code> <code>]</code> 会被后面误伤），最后收尾清符号。</p>
+<h3 id="2-摘要与阅读时长">2. 摘要与阅读时长</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">const</span> EXCERPT_MAX = <span class="hl-n">140</span>;
+<span class="hl-k">const</span> READ_CHARS_PER_MIN = <span class="hl-n">350</span>;
+
+<span class="hl-k">function</span> summarize(source, isMd, description) {
+  <span class="hl-k">const</span> text = isMd ? markdownPlain(source) : plainText(source);
+  <span class="hl-c">// description 优先：作者写了描述就用它，没写才从正文截</span>
+  <span class="hl-k">const</span> excerpt = description || (text.length &gt; EXCERPT_MAX ? text.slice(<span class="hl-n">0</span>, EXCERPT_MAX) + <span class="hl-s">'…'</span> : text);
+  <span class="hl-k">return</span> { excerpt, readTime: Math.max(<span class="hl-n">1</span>, Math.round(text.length / READ_CHARS_PER_MIN)) };
+}</code></pre></div>
+<p>中文按 350 字/分钟、最少 1 分钟。两个常数直接写在文件顶部，改口径只改一处。</p>
+<h3 id="3-相对链接解析器">3. 相对链接解析器</h3>
+<p>Markdown 里写 <code>[另一篇](./other.md)</code> 时，浏览器不知道 <code>.md</code> 对应哪个页面 URL。这个解析器据此把相对路径映射成真实 URL：</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">const</span> ABSOLUTE_LINK = /^(?:[a-z][a-z0-<span class="hl-n">9</span>+.-]*:|\/\/|\/|#)/i;
+
+<span class="hl-k">function</span> createLinkResolver(index) {
+  <span class="hl-k">return</span> <span class="hl-k">function</span> resolveLink(href, page, cache) {
+    <span class="hl-k">if</span> (!href) <span class="hl-k">return</span> href;
+    <span class="hl-c">// 带协议、协议相对、根路径、纯锚点：交给浏览器</span>
+    <span class="hl-k">if</span> (ABSOLUTE_LINK.test(href)) <span class="hl-k">return</span> href;
+
+    <span class="hl-k">const</span> hit = cache &amp;&amp; cache.get(href);
+    <span class="hl-k">if</span> (hit !== <span class="hl-k">undefined</span>) <span class="hl-k">return</span> hit;
+
+    <span class="hl-k">const</span> hashAt = href.indexOf(<span class="hl-s">'#'</span>);
+    <span class="hl-k">const</span> anchor = hashAt === -<span class="hl-n">1</span> ? <span class="hl-s">''</span> : href.slice(hashAt);      <span class="hl-c">// 拆出 #锚点</span>
+    <span class="hl-k">const</span> clean = (hashAt === -<span class="hl-n">1</span> ? href : href.slice(<span class="hl-n">0</span>, hashAt)).replace(/^\.\<span class="hl-c">//, '').split('?')[0];</span>
+    <span class="hl-c">// 相对「当前页面的 rel 目录」做 posix 归一：./a/../b.md → b.md</span>
+    <span class="hl-k">const</span> target = path.posix.normalize(path.posix.join(path.posix.dirname(page.rel), clean));
+
+    <span class="hl-k">let</span> found = index.get(target);
+    <span class="hl-k">if</span> (!found) {
+      <span class="hl-c">// 省略扩展名：./a → a.md</span>
+      <span class="hl-k">for</span> (<span class="hl-k">const</span> ext <span class="hl-k">of</span> [<span class="hl-s">'.md'</span>, <span class="hl-s">'.markdown'</span>, <span class="hl-s">'.html'</span>]) {
+        found = index.get(target + ext);
+        <span class="hl-k">if</span> (found) <span class="hl-k">break</span>;
+      }
+    }
+    <span class="hl-k">if</span> (!found) found = index.get(path.posix.join(target, <span class="hl-s">'index.md'</span>)); <span class="hl-c">// 指向目录</span>
+
+    <span class="hl-k">const</span> result = found ? found + anchor : href;   <span class="hl-c">// 找不到就原样返回，不瞎改</span>
+    <span class="hl-k">if</span> (cache) cache.set(href, result);
+    <span class="hl-k">return</span> result;
+  };
+}</code></pre></div>
+<p><code>index</code> 是 <code>Map&lt;rel 路径, 页面 URL&gt;</code>，由 <code>site.js</code> 在 <code>prepare</code> 阶段建好并传给 worker（消息里的 <code>links</code> 字段）。<code>cache</code> 是每个页面一份，避免同一页反复解析同一个链接。</p>
+<h3 id="4-renderbody-与-buildcontext">4. renderBody 与 buildContext</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">function</span> renderBody(page, source, opts = {}) {
+  <span class="hl-k">const</span> headings = [];                       <span class="hl-c">// 由 markdown 渲染器往里 push 标题，TOC 的来源</span>
+  <span class="hl-k">const</span> src = source == <span class="hl-k">null</span> ? <span class="hl-s">''</span> : String(source);
+  <span class="hl-k">if</span> (!page.isMd) <span class="hl-k">return</span> { bodyHtml: src, headings };   <span class="hl-c">// .html 文件原样透传</span>
+  <span class="hl-k">const</span> bodyHtml = renderMarkdown(src, { headings, link: opts.link, highlight: opts.highlight });
+  <span class="hl-k">return</span> { bodyHtml, headings };
+}</code></pre></div>
+<p><code>buildContext</code> 把页面视图拼成模板能直接用的上下文，有三处值得注意：</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">const</span> toc = (headings || []).filter((h) =&gt; h.level &gt;= <span class="hl-n">2</span> &amp;&amp; h.level &lt;= <span class="hl-n">3</span>);  <span class="hl-c">// 只要 h2 / h3</span>
+view.toc = toc;
+
+<span class="hl-c">// 导航本地化：nav 条目可带 translations: { &lt;lang&gt;: { title, url } }</span>
+<span class="hl-k">const</span> nav = (site.nav || []).map((item) =&gt; {
+  <span class="hl-k">const</span> t = item &amp;&amp; item.translations &amp;&amp; view.lang &amp;&amp; item.translations[view.lang];
+  <span class="hl-k">if</span> (!t) <span class="hl-k">return</span> item;                     <span class="hl-c">// 没有翻译的条目原样返回，单语站行为不变</span>
+  <span class="hl-k">return</span> Object.assign({}, item, { title: t.title != <span class="hl-k">null</span> ? t.title : item.title, url: t.url != <span class="hl-k">null</span> ? t.url : item.url });
+});
+
+<span class="hl-c">// 分页页用本页总数，否则回落到站点默认文章流</span>
+<span class="hl-k">const</span> postsTotal = pagination ? pagination.total : (site.posts || []).length;
+
+<span class="hl-k">return</span> {
+  page: view,
+  title: view.title,
+  content: stripDuplicateH1(bodyHtml, view.title),  <span class="hl-c">// 正文里的一级标题与页面标题重复时去掉</span>
+  data: view.data || {},
+  headings: toc,
+  excerpt: view.excerpt || <span class="hl-s">''</span>,
+  readTime: view.readTime || <span class="hl-n">0</span>,
+  posts: pagination ? pagination.posts : site.posts,
+  postsTotal, pagination, nav, site,
+};</code></pre></div>
+<p><code>stripDuplicateH1</code> 是一个很实用的细节：Hexo 迁过来的文章经常在正文开头再写一遍 <code># 标题</code>，主题又渲染了一次标题，页面上就会出现两个 H1。这里在组装上下文时直接去掉正文里的重复 H1，而不是要求作者改文章。</p>
+<h2 id="相关阅读">相关阅读</h2>
+<ul class="md-list"><li><a href="/2026/12/17/src-lib-engine-markdown/">源码注释 08｜lib/engine/markdown.js</a></li><li><a href="/2026/12/17/src-lib-engine-worker/">源码注释 13｜lib/engine/worker.js</a></li></ul></div>
+      </div>
+
+      
+      <section class="xfm-share" data-share-networks="weibo,wechat,qq,qzone,twitter,telegram,copy" aria-label="分享"><span class="xfm-share-label">分享到</span><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-lib-engine-render%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%2009%EF%BD%9Clib%2Fengine%2Frender.js%EF%BC%9A%E4%B8%BB%E7%BA%BF%E7%A8%8B%E4%B8%8E%20worker%20%E5%85%B1%E7%94%A8%E7%9A%84%E4%B8%80%E6%9D%A1%E6%B8%B2%E6%9F%93%E7%AE%A1%E7%BA%BF" style="--c:#e6162d" target="_blank" rel="noopener" title="分享到微博"><span>微博</span></a>
+<a href="#" style="--c:#07c160" data-share-copy data-share-url="https://xfm0797.github.io/2026/12/17/src-lib-engine-render/" data-share-msg="链接已复制，可在微信中粘贴分享" title="微信"><span>微信</span></a>
+<a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-lib-engine-render%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%2009%EF%BD%9Clib%2Fengine%2Frender.js%EF%BC%9A%E4%B8%BB%E7%BA%BF%E7%A8%8B%E4%B8%8E%20worker%20%E5%85%B1%E7%94%A8%E7%9A%84%E4%B8%80%E6%9D%A1%E6%B8%B2%E6%9F%93%E7%AE%A1%E7%BA%BF&amp;summary=" style="--c:#12b7f5" target="_blank" rel="noopener" title="分享到QQ 好友"><span>QQ 好友</span></a>
+<a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-lib-engine-render%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%2009%EF%BD%9Clib%2Fengine%2Frender.js%EF%BC%9A%E4%B8%BB%E7%BA%BF%E7%A8%8B%E4%B8%8E%20worker%20%E5%85%B1%E7%94%A8%E7%9A%84%E4%B8%80%E6%9D%A1%E6%B8%B2%E6%9F%93%E7%AE%A1%E7%BA%BF" style="--c:#f5b60d" target="_blank" rel="noopener" title="分享到QQ 空间"><span>QQ 空间</span></a>
+<a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-lib-engine-render%2F&amp;text=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%2009%EF%BD%9Clib%2Fengine%2Frender.js%EF%BC%9A%E4%B8%BB%E7%BA%BF%E7%A8%8B%E4%B8%8E%20worker%20%E5%85%B1%E7%94%A8%E7%9A%84%E4%B8%80%E6%9D%A1%E6%B8%B2%E6%9F%93%E7%AE%A1%E7%BA%BF" style="--c:#1da1f2" target="_blank" rel="noopener" title="分享到X"><span>X</span></a>
+<a href="https://t.me/share/url?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-lib-engine-render%2F&amp;text=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%2009%EF%BD%9Clib%2Fengine%2Frender.js%EF%BC%9A%E4%B8%BB%E7%BA%BF%E7%A8%8B%E4%B8%8E%20worker%20%E5%85%B1%E7%94%A8%E7%9A%84%E4%B8%80%E6%9D%A1%E6%B8%B2%E6%9F%93%E7%AE%A1%E7%BA%BF" style="--c:#26a5e4" target="_blank" rel="noopener" title="分享到Telegram"><span>Telegram</span></a>
+<a href="#" style="--c:#5f6368" data-share-copy data-share-url="https://xfm0797.github.io/2026/12/17/src-lib-engine-render/" data-share-msg="链接已复制" title="复制链接"><span>复制链接</span></a></section>
+      <nav class="post-pn">
+        <a class="pn-card prev" href="/2026/12/17/src-lib-engine-server/"><span class="pn-label">上一篇</span><span class="pn-title">源码注释 15｜lib/engine/server.js：开发服务器，不写盘的内存构建与 SSE 热刷新</span></a>
+        
+        <a class="pn-card next" href="/2026/12/17/src-lib-engine-plugins/"><span class="pn-label">下一篇</span><span class="pn-title">源码注释 12｜lib/engine/plugins.js：插件从哪来、钩子怎么调、缓存什么时候失效</span></a>
+        
+      </nav>
+
+      
+
+      
+      
+      <section class="post-comments" id="comments">
+        <h2 class="section-title">评论</h2>
+        <div class="post-comments-body" id="waline" data-xfm-comments></div>
+      </section>
+      
+    </div>
+
+    
+    <aside class="post-toc-wrap">
+      
+<nav class="toc" id="toc" aria-label="目录">
+  <div class="toc-title">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    文章目录
+  </div>
+  <ul>
+    <li class="toc-h2"><a href="#文件头注释讲了一个真实的故事">文件头注释讲了一个真实的故事</a></li>
+    <li class="toc-h2"><a href="#关键代码">关键代码</a></li>
+    <li class="toc-h3"><a href="#1-两种纯文本化">1. 两种纯文本化</a></li>
+    <li class="toc-h3"><a href="#2-摘要与阅读时长">2. 摘要与阅读时长</a></li>
+    <li class="toc-h3"><a href="#3-相对链接解析器">3. 相对链接解析器</a></li>
+    <li class="toc-h3"><a href="#4-renderbody-与-buildcontext">4. renderBody 与 buildContext</a></li>
+    <li class="toc-h2"><a href="#相关阅读">相关阅读</a></li>
+    
+  </ul>
+</nav>
+
+
+    </aside>
+    
+  </div>
+<script type="module">import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';init({"el":"#waline","serverURL":"https://waline.xfm.qzz.io","path":"/2026/12/17/src-lib-engine-render/","lang":"zh-CN","dark":"html[data-theme=\"dark\"]","requiredMeta":["nick","mail"],"login":"enable","commentSorting":"newest"});</script>
+
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-icons">
+      <a href="/feed.xml" aria-label="RSS" title="RSS 订阅">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 11a9 9 0 0 1 9 9h3A12 12 0 0 0 4 8v3zm0-7a16 16 0 0 1 16 16h3A19 19 0 0 0 4 1v3zm2 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+      </a>
+      <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      </a>
+    </div>
+    <p class="copyright">© XFMpress · xfm</p>
+    <p class="powered">由 <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener">xfmpress</a> <span class="powered-version">0.4.27</span> 强力驱动</p>
+  </div>
+</footer>
+
+
+  <button class="back-top" id="back-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="img-mask" id="img-mask" aria-hidden="true"><img src="" alt=""></div>
+
+  <script src="/assets/main.js" defer></script>
+  <script src="/assets/search.js" defer data-index="/search.json"></script>
+  <script>
+    (function(){
+      var k='xfm-theme', r=document.documentElement;
+      var s=localStorage.getItem(k);
+      if(s) r.dataset.theme=s;
+      else if(window.matchMedia('(prefers-color-scheme: dark)').matches) r.dataset.theme='dark';
+    })();
+  </script>
+</body>
+</html>
+<script>
+(function(){
+  function toast(msg){
+    var t=document.querySelector('.xfm-share-toast');
+    if(!t){t=document.createElement('div');t.className='xfm-share-toast';document.body.appendChild(t);}
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);
+  }
+  function legacyCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-share-copy]');
+    if(!el)return;
+    e.preventDefault();
+    var url=el.getAttribute('data-share-url')||location.href;
+    var done=function(){toast(el.getAttribute('data-share-msg')||'已复制');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){legacyCopy(url);done();});
+    }else{legacyCopy(url);done();}
+  });
+})();
+</script>

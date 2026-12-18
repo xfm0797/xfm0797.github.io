@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  
+  
+  <title>company 主题安装与配置：用 xfmpress 做企业官网 · XFMpress</title>
+  <meta name="description" content="xfmpress-theme-company 是面向企业官网与产品落地页的 npm 主题。本文从安装、最小配置、首页数据、产品与案例集合、预约表单一直讲到 SEO、部署和常见问题。">
+  <meta name="theme-color" content="#425aef">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/favicon-512.png">
+  <meta property="og:site_name" content="XFMpress">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="company 主题安装与配置：用 xfmpress 做企业官网 · XFMpress">
+  <meta property="og:description" content="xfmpress-theme-company 是面向企业官网与产品落地页的 npm 主题。本文从安装、最小配置、首页数据、产品与案例集合、预约表单一直讲到 SEO、部署和常见问题。">
+  <meta property="og:url" content="https://xfm0797.github.io/2026/12/17/xfmpress-theme-company/">
+  <meta property="og:image" content="/assets/theme-company.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="XFMpress" href="/feed.xml">
+  
+  <link rel="alternate" hreflang="zh-CN" href="https://xfm0797.github.io/2026/12/17/xfmpress-theme-company/">
+  <link rel="alternate" hreflang="en" href="https://xfm0797.github.io/en/2026/12/17/xfmpress-theme-company/">
+  
+  <link rel="stylesheet" href="/assets/style.css">
+  
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+<style>
+.xfm-share{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--border,#e6e6e6)}
+.xfm-share-label{font-size:.88rem;color:var(--muted,#888)}
+.xfm-share a{display:inline-block;padding:.22rem .85rem;border:1px solid var(--border,#d9d9d9);border-radius:999px;font-size:.85rem;line-height:1.5;color:inherit;text-decoration:none;transition:color .15s,border-color .15s}
+.xfm-share a:hover{color:var(--c);border-color:var(--c)}
+.xfm-share-toast{position:fixed;left:50%;bottom:2.5rem;transform:translateX(-50%);background:#333;color:#fff;padding:.4rem 1rem;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999}
+.xfm-share-toast.show{opacity:.92}
+@media (prefers-color-scheme:dark){.xfm-share{border-top-color:var(--border,#333)}.xfm-share a{border-color:var(--border,#3a3a3a)}}
+</style>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <header class="site-nav" id="site-nav">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="/">
+      <span class="nav-avatar" aria-hidden="true">xfm</span>
+      <span class="nav-title">XFMpress</span>
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="/">首页</a>
+      <a href="/categories/">分类</a>
+      <a href="/archives/">归档</a>
+      <a href="/about/">关于</a>
+      <a href="/friends/">友链</a>
+      
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="nav-menu-btn" type="button" aria-label="菜单" aria-controls="nav-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="nav-icon-btn" type="button" data-search-open aria-label="搜索" title="搜索（Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <a class="nav-icon-btn nav-lang-btn" href="/en/2026/12/17/xfmpress-theme-company/" title="Switch to English"><span class="nav-lang-text">EN</span></a>
+      <button class="nav-icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-drawer" id="nav-drawer">
+    <a href="/">首页</a>
+    <a href="/categories/">分类</a>
+    <a href="/archives/">归档</a>
+    <a href="/about/">关于</a>
+    <a href="/friends/">友链</a>
+    
+  </nav>
+</header>
+
+
+  <main class="site-main">
+    
+<article class="post-page">
+  
+  <header class="post-hero" style="background-image:url('/assets/theme-company.png')">
+    <div class="post-hero-mask">
+      <div class="post-hero-crumbs">
+        <a href="/categories/主题模板/">主题模板</a>
+        <span>发布于 2026-12-17</span>
+      </div>
+      <h1 class="post-hero-title">company 主题安装与配置：用 xfmpress 做企业官网</h1>
+      <div class="post-hero-meta">
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 15 4-4 4 4 5-5 5 5"/></svg>
+          封面图
+        </span>
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          10 分钟阅读
+        </span>
+        <a class="meta-chip" href="/tags/xfmpress/"># xfmpress</a><a class="meta-chip" href="/tags/主题/"># 主题</a><a class="meta-chip" href="/tags/企业官网/"># 企业官网</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    <div class="post-content-wrap">
+      <div class="post-content-card">
+        <div class="prose"><p><code>xfmpress-theme-company</code> 是 xfmpress 官方主题中少见的<strong>企业产品展示主题</strong>。它不是把文章铺成卡片流，而是把首页拆成 Hero、客户信任栏、产品矩阵、核心能力、数据指标、解决方案、客户案例、新闻动态和行动号召，适合公司官网、SaaS 产品页、解决方案页和业务落地页。</p>
+<p>主题采用深蓝渐变、大留白、细边框与克制阴影，所有样式和交互均为手写，零外部字体、零 CDN、零运行时框架。仓库里的 <a href="https://github.com/xfm0797/xfm/tree/main/examples/company" target="_blank" rel="noopener"><code>examples/company/</code></a> 是一份完整可构建的示例。</p>
+<p><img src="/assets/theme-company.png" alt="company 主题首页：深蓝 Hero、产品矩阵入口与企业客户栏" loading="lazy" decoding="async"></p>
+<h2 id="1-安装">1. 安装</h2>
+<h3 id="版本要求">版本要求</h3>
+<ul class="md-list"><li>Node.js 18 或更高版本</li><li>xfmpress 0.4.25 或更高版本</li><li>主题当前版本：<code>xfmpress-theme-company@0.4.25</code></li></ul>
+<p>company 是<strong>首个 npm-only 主题</strong>：它没有作为副本打进 xfmpress 内核包，正式站点必须单独安装。</p>
+<div class="code-block"><pre class="language-bash"><code>npm i -D xfmpress@^<span class="hl-n">0.4</span>.<span class="hl-n">25</span> xfmpress-theme-company@^<span class="hl-n">0.4</span>.<span class="hl-n">25</span></code></pre></div>
+<p>如果站点已经使用 xfmpress，只装主题即可：</p>
+<div class="code-block"><pre class="language-bash"><code>npm i -D xfmpress-theme-company</code></pre></div>
+<p>然后在 <code>xfm.config.mjs</code> 中启用：</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">export</span> <span class="hl-k">default</span> {
+  site: {
+    title: <span class="hl-s">'澜图科技'</span>,
+    description: <span class="hl-s">'面向企业级业务的智能数据平台'</span>,
+  },
+  theme: <span class="hl-s">'company'</span>,
+  pagination: { enabled: <span class="hl-k">false</span> },
+};</code></pre></div>
+<p>这里有两个关键点：</p>
+<ol><li><code>theme</code> 写短名 <code>company</code>，引擎会解析为 <code>xfmpress-theme-company</code>。</li><li>企业站首页是落地页，不是文章流，必须关闭 <code>pagination</code>。否则引擎可能生成 <code>/page/2/</code>，并重复渲染整个首页。</li></ol>
+<p>主题解析顺序是：<strong>站点本地目录 → npm 主题包 → 内核内置主题</strong>。因此在仓库内开发时，<code>theme: 'company'</code> 会直接找到 <code>themes/company/</code>；<code>theme: 'themes/company'</code> 也可以显式指向仓库副本。正式发布请使用 npm 包方式。</p>
+<h2 id="2-从零建站的最小结构">2. 从零建站的最小结构</h2>
+<p>已有站点可以跳过这一步。新站点先创建项目，再安装主题：</p>
+<div class="code-block"><pre class="language-bash"><code>xfm create company-site --template=blog
+<span class="hl-k">cd</span> company-site
+npm i -D xfmpress@^<span class="hl-n">0.4</span>.<span class="hl-n">25</span> xfmpress-theme-company@^<span class="hl-n">0.4</span>.<span class="hl-n">25</span></code></pre></div>
+<p>建议的内容目录如下：</p>
+<div class="code-block"><pre class="language-text"><code>company-site/
+├── xfm.config.mjs
+├── content/
+│   ├── index.md                 # 首页，必须使用 index.html
+│   ├── about.md                 # 关于我们
+│   ├── contact.md               # 联系 / 预约演示
+│   ├── products/
+│   │   ├── cloud.md
+│   │   └── analytics.md
+│   ├── cases/
+│   │   └── manufacturing.md
+│   └── news/
+│       └── 2026-product-release.md
+├── data/
+│   └── products.json            # 可选：把产品矩阵移到 JSON
+└── package.json</code></pre></div>
+<p>首页 front-matter：</p>
+<div class="code-block"><pre class="language-yaml"><code>---
+title: 澜图科技
+layout: index.html
+type: page
+---</code></pre></div>
+<p>普通页面：</p>
+<div class="code-block"><pre class="language-yaml"><code>---
+title: 关于我们
+description: 我们让每一家企业都能用上可靠、可控的数据基础设施。
+layout: page.html
+type: page
+eyebrow: 关于澜图
+---</code></pre></div>
+<p>联系页：</p>
+<div class="code-block"><pre class="language-yaml"><code>---
+title: 联系我们
+description: 预约一次产品演示，或与我们讨论业务方案。
+layout: contact.html
+type: page
+eyebrow: 联系我们
+---</code></pre></div>
+<p>如果大部分页面都使用 <code>page.html</code>，也可以在配置里设置默认布局：</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">export</span> <span class="hl-k">default</span> {
+  defaults: { layout: <span class="hl-s">'page.html'</span> },
+};</code></pre></div>
+<h2 id="3-一份可直接改的配置">3. 一份可直接改的配置</h2>
+<p>下面是一份适合大多数企业站点的配置。把标题、域名、导航、产品、案例和联系方式替换成自己的信息即可。</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">export</span> <span class="hl-k">default</span> {
+  site: {
+    title: <span class="hl-s">'澜图科技'</span>,
+    description: <span class="hl-s">'让每一家企业都能用上可靠、可控的数据基础设施。'</span>,
+    slogan: <span class="hl-s">'企业级数据平台'</span>,
+    lang: <span class="hl-s">'zh-CN'</span>,
+    url: <span class="hl-s">'https://company.example.com'</span>, <span class="hl-c">// 结尾不要加斜杠</span>
+    brandTag: <span class="hl-s">'企业服务'</span>,
+    copyright: <span class="hl-s">'© 澜图科技有限公司'</span>,
+
+    nav: [
+      { title: <span class="hl-s">'首页'</span>, url: <span class="hl-s">'/'</span> },
+      { title: <span class="hl-s">'产品中心'</span>, url: <span class="hl-s">'/products/'</span> },
+      { title: <span class="hl-s">'客户案例'</span>, url: <span class="hl-s">'/cases/'</span> },
+      { title: <span class="hl-s">'关于我们'</span>, url: <span class="hl-s">'/about/'</span> },
+      { title: <span class="hl-s">'联系我们'</span>, url: <span class="hl-s">'/contact/'</span> },
+    ],
+    footerLinks: [
+      { title: <span class="hl-s">'公司简介'</span>, url: <span class="hl-s">'/about/'</span> },
+      { title: <span class="hl-s">'客户案例'</span>, url: <span class="hl-s">'/cases/'</span> },
+      { title: <span class="hl-s">'联系我们'</span>, url: <span class="hl-s">'/contact/'</span> },
+    ],
+
+    hero: {
+      eyebrow: <span class="hl-s">'企业级产品与服务'</span>,
+      title: <span class="hl-s">'把复杂的数据，变成确定的增长'</span>,
+      description: <span class="hl-s">'一体化数据平台，覆盖采集、治理、分析与应用的完整链路。'</span>,
+      primary: { text: <span class="hl-s">'预约演示'</span>, url: <span class="hl-s">'/contact/'</span> },
+      secondary: { text: <span class="hl-s">'查看产品'</span>, url: <span class="hl-s">'/products/'</span> },
+      note: <span class="hl-s">'支持私有化部署 · 7×24 技术支持'</span>,
+    },
+
+    productsTitle: <span class="hl-s">'为不同规模的业务而构建'</span>,
+    productsDesc: <span class="hl-s">'模块化产品组合覆盖数据生命周期的每一环。'</span>,
+    featuresTitle: <span class="hl-s">'稳定、可控、可持续'</span>,
+    casesTitle: <span class="hl-s">'他们正在用它创造价值'</span>,
+    newsTitle: <span class="hl-s">'产品与公司的近期进展'</span>,
+    trustLabel: <span class="hl-s">'已服务 1200+ 企业客户'</span>,
+
+    cta: {
+      eyebrow: <span class="hl-s">'下一步'</span>,
+      title: <span class="hl-s">'聊聊你的业务，我们给出可落地的方案'</span>,
+      description: <span class="hl-s">'留下需求，产品顾问将在一个工作日内与你联系。'</span>,
+      buttonText: <span class="hl-s">'预约演示'</span>,
+      url: <span class="hl-s">'/contact/'</span>,
+    },
+
+    contact: {
+      phone: <span class="hl-s">'400-800-1234'</span>,
+      email: <span class="hl-s">'hello@example.com'</span>,
+      address: <span class="hl-s">'上海市浦东新区科苑路 88 号'</span>,
+      hours: <span class="hl-s">'工作日 09:00–18:00'</span>,
+      formTitle: <span class="hl-s">'预约产品演示'</span>,
+      formDesc: <span class="hl-s">'填写以下信息，我们会尽快与你取得联系。'</span>,
+      submitText: <span class="hl-s">'提交需求'</span>,
+    },
+  },
+
+  theme: <span class="hl-s">'company'</span>,
+  pagination: { enabled: <span class="hl-k">false</span> },
+  indexes: {
+    categories: { enabled: <span class="hl-k">false</span> },
+    archives: { enabled: <span class="hl-k">false</span> },
+  },
+  collections: {
+    products: {
+      title: <span class="hl-s">'产品中心'</span>,
+      description: <span class="hl-s">'模块化产品组合，覆盖数据生命周期的每一环'</span>,
+      dir: <span class="hl-s">'products'</span>,
+      perPage: <span class="hl-n">9</span>,
+    },
+    cases: {
+      title: <span class="hl-s">'客户案例'</span>,
+      description: <span class="hl-s">'来自不同行业的真实实践'</span>,
+      dir: <span class="hl-s">'cases'</span>,
+      perPage: <span class="hl-n">9</span>,
+    },
+  },
+  defaults: { layout: <span class="hl-s">'page.html'</span> },
+};</code></pre></div>
+<h3 id="导航为什么建议只指向真实页面">导航为什么建议只指向真实页面</h3>
+<p>company 没有 <code>categories.html</code> 和 <code>archives.html</code> 布局，因此示例关闭了分类索引与归档索引。它提供了 <code>taxonomy.html</code>，用于渲染分类、标签和系列词条页；只要新闻写了 <code>category</code>、<code>tags</code> 或 <code>series</code>，就需要这个布局，否则构建会因缺少布局而失败。</p>
+<h2 id="4-首页数据怎么填">4. 首页数据怎么填</h2>
+<p>首页所有区块都可以由站点配置或 <code>data/*.json</code> 驱动。优先级是：</p>
+<div class="code-block"><pre class="language-text"><code>site.&lt;字段&gt; → data/&lt;字段&gt;.json</code></pre></div>
+<p>产品数据还多支持一种常见格式：</p>
+<div class="code-block"><pre class="language-text"><code>site.products → data/products.json 的 items 字段 → data/products.json 数组</code></pre></div>
+<p>没有配置的区块会自动隐藏，不会留下空标题。新闻区块例外：它自动读取默认文章流的最新 3 篇文章。</p>
+<h3 id="hero">Hero</h3>
+<div class="code-block"><pre class="language-js"><code>site: {
+  title: <span class="hl-s">'澜图科技'</span>,
+  description: <span class="hl-s">'默认描述'</span>,
+  hero: {
+    eyebrow: <span class="hl-s">'企业级产品与服务'</span>,
+    title: <span class="hl-s">'把复杂的数据，变成确定的增长'</span>,
+    description: <span class="hl-s">'这里会覆盖 site.description 作为 Hero 描述。'</span>,
+    primary: { text: <span class="hl-s">'预约演示'</span>, url: <span class="hl-s">'/contact/'</span> },
+    secondary: { text: <span class="hl-s">'查看产品'</span>, url: <span class="hl-s">'/products/'</span> },
+    note: <span class="hl-s">'已通过等保三级 · 支持私有化部署'</span>,
+  },
+}</code></pre></div>
+<p>不写 <code>hero.title</code> 时使用 <code>site.title</code>，不写 <code>hero.description</code> 时使用 <code>site.description</code>。</p>
+<h3 id="产品矩阵">产品矩阵</h3>
+<div class="code-block"><pre class="language-js"><code>site: {
+  products: [
+    {
+      name: <span class="hl-s">'澜图云'</span>,
+      tagline: <span class="hl-s">'一体化数据底座'</span>,
+      icon: <span class="hl-s">'▦'</span>,
+      badge: <span class="hl-s">'旗舰'</span>,
+      desc: <span class="hl-s">'统一的数据接入、存储与计算底座。'</span>,
+      url: <span class="hl-s">'/products/lantu-cloud/'</span>,
+      features: [<span class="hl-s">'多源实时接入'</span>, <span class="hl-s">'弹性算力调度'</span>, <span class="hl-s">'细粒度权限'</span>],
+    },
+  ],
+}</code></pre></div>
+<p>建议放 3 个或 6 个产品，桌面端三列布局最整齐。也可以使用 <code>data/products.json</code>：</p>
+<div class="code-block"><pre class="language-json"><code>{
+  <span class="hl-s">&quot;items&quot;</span>: [
+    {
+      <span class="hl-s">&quot;name&quot;</span>: <span class="hl-s">&quot;澜图云&quot;</span>,
+      <span class="hl-s">&quot;tagline&quot;</span>: <span class="hl-s">&quot;一体化数据底座&quot;</span>,
+      <span class="hl-s">&quot;icon&quot;</span>: <span class="hl-s">&quot;▦&quot;</span>,
+      <span class="hl-s">&quot;desc&quot;</span>: <span class="hl-s">&quot;统一的数据接入、存储与计算底座。&quot;</span>,
+      <span class="hl-s">&quot;url&quot;</span>: <span class="hl-s">&quot;/products/lantu-cloud/&quot;</span>,
+      <span class="hl-s">&quot;features&quot;</span>: [<span class="hl-s">&quot;多源实时接入&quot;</span>, <span class="hl-s">&quot;弹性算力调度&quot;</span>]
+    }
+  ]
+}</code></pre></div>
+<p>产品卡片的 <code>url</code> 建议指向 <code>content/products/</code> 下对应的详情页。</p>
+<h3 id="核心能力与数据指标">核心能力与数据指标</h3>
+<div class="code-block"><pre class="language-js"><code>site: {
+  features: [
+    { icon: <span class="hl-s">'◈'</span>, title: <span class="hl-s">'稳定可靠'</span>, desc: <span class="hl-s">'多可用区容灾，服务可用性 99.99%。'</span> },
+    { icon: <span class="hl-s">'◇'</span>, title: <span class="hl-s">'安全合规'</span>, desc: <span class="hl-s">'全链路审计与行列级权限控制。'</span> },
+    { icon: <span class="hl-s">'↗'</span>, title: <span class="hl-s">'弹性扩展'</span>, desc: <span class="hl-s">'从试点到集团级规模，无需重构。'</span> },
+    { icon: <span class="hl-s">'☷'</span>, title: <span class="hl-s">'开放集成'</span>, desc: <span class="hl-s">'标准 API 与主流生态无缝对接。'</span> },
+  ],
+  stats: [
+    { value: <span class="hl-s">'1200'</span>, suffix: <span class="hl-s">'+'</span>, label: <span class="hl-s">'企业客户'</span>, desc: <span class="hl-s">'覆盖 60+ 细分行业'</span> },
+    { value: <span class="hl-s">'99.99'</span>, suffix: <span class="hl-s">'%'</span>, label: <span class="hl-s">'服务可用性'</span>, desc: <span class="hl-s">'多可用区容灾'</span> },
+    { value: <span class="hl-s">'30'</span>, suffix: <span class="hl-s">'PB'</span>, label: <span class="hl-s">'日均处理数据量'</span>, desc: <span class="hl-s">'实时与离线一体'</span> },
+    { value: <span class="hl-s">'42'</span>, suffix: <span class="hl-s">'%'</span>, label: <span class="hl-s">'平均运维成本下降'</span>, desc: <span class="hl-s">'来自客户实测'</span> },
+  ],
+}</code></pre></div>
+<p><code>stats.value</code> 使用字符串即可，模板会输出原值；支持 <code>IntersectionObserver</code> 的浏览器会在指标进入视口时播放递增动画，不支持时直接显示最终数字。</p>
+<h3 id="客户-解决方案与案例">客户、解决方案与案例</h3>
+<div class="code-block"><pre class="language-js"><code>site: {
+  clients: [<span class="hl-s">'华辰集团'</span>, <span class="hl-s">'远海物流'</span>, <span class="hl-s">'启明金融'</span>],
+  solutions: [
+    { title: <span class="hl-s">'集团数据中台'</span>, desc: <span class="hl-s">'打通多业务系统，建立统一指标与资产目录。'</span> },
+    { title: <span class="hl-s">'实时经营分析'</span>, desc: <span class="hl-s">'秒级数据新鲜度，让决策跟上业务变化。'</span> },
+  ],
+  cases: [
+    {
+      tag: <span class="hl-s">'制造'</span>,
+      metric: <span class="hl-s">'42%'</span>,
+      metricLabel: <span class="hl-s">'运维成本下降'</span>,
+      title: <span class="hl-s">'某大型制造集团的数据整合'</span>,
+      desc: <span class="hl-s">'统一 17 套业务系统的数据口径，报表产出从天级缩短到分钟级。'</span>,
+      client: <span class="hl-s">'华辰集团'</span>,
+      url: <span class="hl-s">'/cases/manufacturing/'</span>,
+    },
+  ],
+}</code></pre></div>
+<p><code>clients</code> 既可以是字符串数组，也可以是 <code>{ name: '客户名称' }</code> 数组。案例卡片的 <code>url</code> 可省略；省略后只展示摘要，不出现详情入口。</p>
+<h3 id="区块标题与描述">区块标题与描述</h3>
+<p>每个区块都支持单独覆盖文案：</p>
+<div class="code-block"><pre class="language-js"><code>site: {
+  productsLabel: <span class="hl-s">'产品矩阵'</span>,
+  productsTitle: <span class="hl-s">'为不同规模的业务而构建'</span>,
+  productsDesc: <span class="hl-s">'从启动到规模化，模块化产品组合覆盖每一个阶段。'</span>,
+  featuresLabel: <span class="hl-s">'核心能力'</span>,
+  featuresTitle: <span class="hl-s">'稳定、可控、可持续'</span>,
+  solutionsTitle: <span class="hl-s">'贴合真实业务场景'</span>,
+  casesTitle: <span class="hl-s">'他们正在用它创造价值'</span>,
+  newsTitle: <span class="hl-s">'产品与公司的近期进展'</span>,
+}</code></pre></div>
+<h2 id="5-产品中心-案例中心与新闻集合">5. 产品中心、案例中心与新闻集合</h2>
+<p>主题提供 <code>collection.html</code>，但引擎只有在配置中声明集合后才会生成对应列表页：</p>
+<div class="code-block"><pre class="language-js"><code>collections: {
+  products: {
+    title: <span class="hl-s">'产品中心'</span>,
+    description: <span class="hl-s">'模块化产品组合'</span>,
+    dir: <span class="hl-s">'products'</span>,
+    perPage: <span class="hl-n">9</span>,
+  },
+  cases: {
+    title: <span class="hl-s">'客户案例'</span>,
+    description: <span class="hl-s">'来自不同行业的真实实践'</span>,
+    dir: <span class="hl-s">'cases'</span>,
+    perPage: <span class="hl-n">9</span>,
+  },
+  news: {
+    title: <span class="hl-s">'新闻动态'</span>,
+    dir: <span class="hl-s">'news'</span>,
+    perPage: <span class="hl-n">9</span>,
+  },
+}</code></pre></div>
+<p><code>dir</code> 对应 <code>content/</code> 下的子目录。以上配置会生成：</p>
+<ul class="md-list"><li><code>/products/</code></li><li><code>/cases/</code></li><li><code>/news/</code></li></ul>
+<p>产品详情页使用普通页面布局：</p>
+<div class="code-block"><pre class="language-yaml"><code>---
+title: 澜图云
+description: 统一的数据接入、存储与计算底座。
+layout: page.html
+type: page
+eyebrow: 产品中心
+---
+
+<span class="hl-c">## 产品概述</span>
+
+这里写产品介绍、核心能力、部署方式或适用场景。</code></pre></div>
+<p>新闻文章使用 <code>post.html</code>：</p>
+<div class="code-block"><pre class="language-yaml"><code>---
+title: 澜图云 <span class="hl-n">3.0</span> 正式发布
+description: 新版统一批处理与实时任务的资源池。
+date: <span class="hl-n">2026</span>-<span class="hl-n">12</span>-<span class="hl-n">08</span>
+category: 产品发布
+layout: post.html
+---
+
+这里写新闻正文。</code></pre></div>
+<p>首页的「新闻动态」会自动取最新 3 篇文章。<code>site.newsUrl</code> 用来配置「全部动态」入口：</p>
+<div class="code-block"><pre class="language-js"><code>site: {
+  newsUrl: <span class="hl-s">'/news/'</span>,
+}</code></pre></div>
+<h2 id="6-预约演示表单">6. 预约演示表单</h2>
+<p><code>contact.html</code> 自带姓名、公司、邮箱、电话和需求描述表单，支持两种后端。</p>
+<h3 id="方式一-第三方表单服务">方式一：第三方表单服务</h3>
+<div class="code-block"><pre class="language-js"><code>site: {
+  contact: {
+    action: <span class="hl-s">'https://formspree.io/f/your-id'</span>,
+    email: <span class="hl-s">'hello@example.com'</span>,
+  },
+}</code></pre></div>
+<p>配置 <code>action</code> 后，表单会以 POST 方式提交到该地址。可以使用 Formspree、FormSubmit 或你自己的接口。生产环境建议在表单服务端增加限流、验证码或垃圾信息过滤。</p>
+<h3 id="方式二-邮件客户端回退">方式二：邮件客户端回退</h3>
+<p>不配置 <code>action</code>，但配置邮箱：</p>
+<div class="code-block"><pre class="language-js"><code>site: {
+  contact: {
+    email: <span class="hl-s">'hello@example.com'</span>,
+  },
+}</code></pre></div>
+<p>提交时会打开访客默认的邮件客户端，并自动生成邮件主题与正文。</p>
+<h3 id="两种都不配置">两种都不配置</h3>
+<p>主题会阻止提交，并在表单下方提示“尚未配置表单服务或联系邮箱”，不会静默丢弃数据。contact 页正文会显示在左侧联系方式下方，适合写演示流程、服务时间或联系说明。</p>
+<h2 id="7-favicon-分享图与-seo">7. Favicon、分享图与 SEO</h2>
+<p>主题内置一套品牌资源，构建时会复制到站点 <code>assets/</code>：</p>
+<ul class="md-list"><li><code>favicon.svg</code> / <code>favicon.ico</code></li><li><code>favicon-16.png</code> / <code>favicon-32.png</code> / <code>favicon-48.png</code></li><li><code>apple-touch-icon.png</code></li><li><code>og-default.png</code>（1200×630）</li><li><code>cover-default.svg</code>（文章与案例默认封面占位）</li></ul>
+<p>覆盖默认图标和分享图：</p>
+<div class="code-block"><pre class="language-js"><code>site: {
+  url: <span class="hl-s">'https://company.example.com'</span>,
+  favicon: <span class="hl-s">'/assets/my-favicon.svg'</span>,
+  ogImage: <span class="hl-s">'/assets/my-og.png'</span>,
+  twitter: <span class="hl-s">'@yourcompany'</span>,
+}</code></pre></div>
+<p>单页可以覆盖分享信息：</p>
+<div class="code-block"><pre class="language-yaml"><code>---
+title: 澜图云 <span class="hl-n">3.0</span> 正式发布
+description: 实时与离线一体的新一代数据底座。
+ogTitle: 澜图云 <span class="hl-n">3.0</span>：实时与离线一体
+ogDescription: 统一资源池、字段级血缘与更细的权限控制。
+ogImage: /assets/news/lantu-cloud-<span class="hl-n">3</span>.png
+ogType: article
+---</code></pre></div>
+<p>主题会输出 Open Graph、Twitter Card 和 canonical。只有配置了 <code>site.url</code> 才会输出绝对地址相关标签；<code>site.url</code> 应为不带结尾斜杠的域名。</p>
+<h2 id="8-本地预览与部署">8. 本地预览与部署</h2>
+<div class="code-block"><pre class="language-bash"><code>xfm dev</code></pre></div>
+<p>开发服务器会监听 <code>content/</code>、<code>themes/</code>、<code>plugins/</code> 以及已安装的 <code>xfmpress-theme-*</code> 包。修改主题模板、样式或脚本后会自动重建并刷新浏览器。</p>
+<p>正式构建：</p>
+<div class="code-block"><pre class="language-bash"><code>xfm build</code></pre></div>
+<p>产物默认在 <code>dist/</code>。可以使用 xfmpress 自带的部署能力，也可以接入 GitHub Actions、Cloudflare Pages 等现有流程：</p>
+<div class="code-block"><pre class="language-bash"><code>xfm deploy</code></pre></div>
+<p>完整说明见：</p>
+<ul class="md-list"><li><a href="/2026/11/21/xfmpress-install/">XFMpress 安装教程</a></li><li><a href="/2026/11/21/xfmpress-config/">配置文件完全指南</a></li><li><a href="/2026/11/21/xfmpress-templates/">模板与主题开发</a></li><li><a href="/2026/11/29/xfmpress-deploy-command/">xfm deploy：一条命令完成构建与部署</a></li><li><a href="/2026/11/21/xfmpress-deploy/">XFMpress 部署教程</a></li></ul>
+<h2 id="9-自定义与常见问题">9. 自定义与常见问题</h2>
+<h3 id="想改颜色和字体">想改颜色和字体</h3>
+<p>先阅读主题的 <code>assets/style.css</code>。它使用 CSS 变量集中管理颜色、圆角、阴影和容器宽度，适合在副本中统一调整。不要把修改直接写进 <code>node_modules</code>：下次安装或升级主题就会被覆盖。</p>
+<p>需要深度自定义时，可以把主题复制到站点自己的目录：</p>
+<div class="code-block"><pre class="language-bash"><code><span class="hl-k">cp</span> -R node_modules/xfmpress-theme-company themes/company</code></pre></div>
+<p>然后启用本地副本：</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">export</span> <span class="hl-k">default</span> {
+  theme: <span class="hl-s">'themes/company'</span>,
+};</code></pre></div>
+<h3 id="提示找不到主题-company">提示找不到主题 company</h3>
+<p>按顺序检查：</p>
+<ol><li><code>xfmpress</code> 版本是否至少为 0.4.25。</li><li>是否执行了 <code>npm i -D xfmpress-theme-company</code>。</li><li>是否在站点自己的目录执行安装，而不是装到了上一级目录。</li><li>安装后是否重启了 <code>xfm dev</code>。</li></ol>
+<p>也可以先手动确认包是否存在：</p>
+<div class="code-block"><pre class="language-bash"><code>npm <span class="hl-k">ls</span> xfmpress-theme-company</code></pre></div>
+<h3 id="首页出现了-page-2">首页出现了 <code>/page/2/</code></h3>
+<p>检查是否设置了：</p>
+<div class="code-block"><pre class="language-js"><code>pagination: { enabled: <span class="hl-k">false</span> }</code></pre></div>
+<p>company 的首页是落地页，分页没有意义。</p>
+<h3 id="产品中心或案例中心没有生成">产品中心或案例中心没有生成</h3>
+<p>确认三件事：</p>
+<ul class="md-list"><li>配置了 <code>collections.products</code> 或 <code>collections.cases</code>。</li><li><code>dir</code> 与 <code>content/</code> 下的目录名一致。</li><li>目录里确实有 Markdown 页面。</li></ul>
+<h3 id="新闻写了分类后构建失败">新闻写了分类后构建失败</h3>
+<p>company 需要 <code>taxonomy.html</code> 来渲染分类、标签和系列页。使用完整主题包通常不会缺少该文件；如果你复制过主题，请确认 <code>layouts/taxonomy.html</code> 仍然存在。</p>
+<h3 id="表单提交没有反应">表单提交没有反应</h3>
+<p>检查 <code>site.contact.action</code> 和 <code>site.contact.email</code> 至少配置了一个。两者都为空时，主题会显示提示并阻止提交。</p>
+<h3 id="分享图显示为相对路径">分享图显示为相对路径</h3>
+<p>社交平台通常要求绝对 URL。请配置真实的 <code>site.url</code>，并确保 <code>site.ogImage</code> 或页面 <code>ogImage</code> 指向可公开访问的静态资源。</p>
+<h2 id="10-适合哪些站点">10. 适合哪些站点</h2>
+<p>company 适合：</p>
+<ul class="md-list"><li>企业官网与品牌展示站</li><li>SaaS、API、云服务等产品落地页</li><li>行业解决方案与客户案例站</li><li>需要预约演示、收集销售线索的产品站</li></ul>
+<p>如果你需要的是长文章博客、文档侧栏或网址导航，<code>default</code>、<code>docs</code>、<code>butterfly</code> 和 <code>nav</code> 会更合适。主题选择可以参考 <a href="/2026/12/06/xfmpress-theme-nav/">nav 主题指南</a>，完整配置机制见 <a href="/2026/11/21/xfmpress-config/">配置文件完全指南</a>。</p></div>
+      </div>
+
+      
+      <section class="xfm-share" data-share-networks="weibo,wechat,qq,qzone,twitter,telegram,copy" aria-label="分享"><span class="xfm-share-label">分享到</span><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fxfmpress-theme-company%2F&amp;title=company%20%E4%B8%BB%E9%A2%98%E5%AE%89%E8%A3%85%E4%B8%8E%E9%85%8D%E7%BD%AE%EF%BC%9A%E7%94%A8%20xfmpress%20%E5%81%9A%E4%BC%81%E4%B8%9A%E5%AE%98%E7%BD%91" style="--c:#e6162d" target="_blank" rel="noopener" title="分享到微博"><span>微博</span></a>
+<a href="#" style="--c:#07c160" data-share-copy data-share-url="https://xfm0797.github.io/2026/12/17/xfmpress-theme-company/" data-share-msg="链接已复制，可在微信中粘贴分享" title="微信"><span>微信</span></a>
+<a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fxfmpress-theme-company%2F&amp;title=company%20%E4%B8%BB%E9%A2%98%E5%AE%89%E8%A3%85%E4%B8%8E%E9%85%8D%E7%BD%AE%EF%BC%9A%E7%94%A8%20xfmpress%20%E5%81%9A%E4%BC%81%E4%B8%9A%E5%AE%98%E7%BD%91&amp;summary=" style="--c:#12b7f5" target="_blank" rel="noopener" title="分享到QQ 好友"><span>QQ 好友</span></a>
+<a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fxfmpress-theme-company%2F&amp;title=company%20%E4%B8%BB%E9%A2%98%E5%AE%89%E8%A3%85%E4%B8%8E%E9%85%8D%E7%BD%AE%EF%BC%9A%E7%94%A8%20xfmpress%20%E5%81%9A%E4%BC%81%E4%B8%9A%E5%AE%98%E7%BD%91" style="--c:#f5b60d" target="_blank" rel="noopener" title="分享到QQ 空间"><span>QQ 空间</span></a>
+<a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fxfmpress-theme-company%2F&amp;text=company%20%E4%B8%BB%E9%A2%98%E5%AE%89%E8%A3%85%E4%B8%8E%E9%85%8D%E7%BD%AE%EF%BC%9A%E7%94%A8%20xfmpress%20%E5%81%9A%E4%BC%81%E4%B8%9A%E5%AE%98%E7%BD%91" style="--c:#1da1f2" target="_blank" rel="noopener" title="分享到X"><span>X</span></a>
+<a href="https://t.me/share/url?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fxfmpress-theme-company%2F&amp;text=company%20%E4%B8%BB%E9%A2%98%E5%AE%89%E8%A3%85%E4%B8%8E%E9%85%8D%E7%BD%AE%EF%BC%9A%E7%94%A8%20xfmpress%20%E5%81%9A%E4%BC%81%E4%B8%9A%E5%AE%98%E7%BD%91" style="--c:#26a5e4" target="_blank" rel="noopener" title="分享到Telegram"><span>Telegram</span></a>
+<a href="#" style="--c:#5f6368" data-share-copy data-share-url="https://xfm0797.github.io/2026/12/17/xfmpress-theme-company/" data-share-msg="链接已复制" title="复制链接"><span>复制链接</span></a></section>
+      <nav class="post-pn">
+        <a class="pn-card prev" href="/2026/12/17/src-desktop-app-bootstrap/"><span class="pn-label">上一篇</span><span class="pn-title">源码注释 D12｜internal/app/bootstrap.go：启动时自动把 Node.js 和 xfmpress 装好</span></a>
+        
+        <a class="pn-card next" href="/2026/12/17/xfmpress-theme-enterprise/"><span class="pn-label">下一篇</span><span class="pn-title">enterprise 主题安装与配置：搭建 B2B 产品目录站</span></a>
+        
+      </nav>
+
+      
+
+      
+      
+      <section class="post-comments" id="comments">
+        <h2 class="section-title">评论</h2>
+        <div class="post-comments-body" id="waline" data-xfm-comments></div>
+      </section>
+      
+    </div>
+
+    
+    <aside class="post-toc-wrap">
+      
+<nav class="toc" id="toc" aria-label="目录">
+  <div class="toc-title">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    文章目录
+  </div>
+  <ul>
+    <li class="toc-h2"><a href="#1-安装">1. 安装</a></li>
+    <li class="toc-h3"><a href="#版本要求">版本要求</a></li>
+    <li class="toc-h2"><a href="#2-从零建站的最小结构">2. 从零建站的最小结构</a></li>
+    <li class="toc-h2"><a href="#3-一份可直接改的配置">3. 一份可直接改的配置</a></li>
+    <li class="toc-h3"><a href="#导航为什么建议只指向真实页面">导航为什么建议只指向真实页面</a></li>
+    <li class="toc-h2"><a href="#4-首页数据怎么填">4. 首页数据怎么填</a></li>
+    <li class="toc-h3"><a href="#hero">Hero</a></li>
+    <li class="toc-h3"><a href="#产品矩阵">产品矩阵</a></li>
+    <li class="toc-h3"><a href="#核心能力与数据指标">核心能力与数据指标</a></li>
+    <li class="toc-h3"><a href="#客户-解决方案与案例">客户、解决方案与案例</a></li>
+    <li class="toc-h3"><a href="#区块标题与描述">区块标题与描述</a></li>
+    <li class="toc-h2"><a href="#5-产品中心-案例中心与新闻集合">5. 产品中心、案例中心与新闻集合</a></li>
+    <li class="toc-h2"><a href="#6-预约演示表单">6. 预约演示表单</a></li>
+    <li class="toc-h3"><a href="#方式一-第三方表单服务">方式一：第三方表单服务</a></li>
+    <li class="toc-h3"><a href="#方式二-邮件客户端回退">方式二：邮件客户端回退</a></li>
+    <li class="toc-h3"><a href="#两种都不配置">两种都不配置</a></li>
+    <li class="toc-h2"><a href="#7-favicon-分享图与-seo">7. Favicon、分享图与 SEO</a></li>
+    <li class="toc-h2"><a href="#8-本地预览与部署">8. 本地预览与部署</a></li>
+    <li class="toc-h2"><a href="#9-自定义与常见问题">9. 自定义与常见问题</a></li>
+    <li class="toc-h3"><a href="#想改颜色和字体">想改颜色和字体</a></li>
+    <li class="toc-h3"><a href="#提示找不到主题-company">提示找不到主题 company</a></li>
+    <li class="toc-h3"><a href="#首页出现了-page-2">首页出现了 /page/2/</a></li>
+    <li class="toc-h3"><a href="#产品中心或案例中心没有生成">产品中心或案例中心没有生成</a></li>
+    <li class="toc-h3"><a href="#新闻写了分类后构建失败">新闻写了分类后构建失败</a></li>
+    <li class="toc-h3"><a href="#表单提交没有反应">表单提交没有反应</a></li>
+    <li class="toc-h3"><a href="#分享图显示为相对路径">分享图显示为相对路径</a></li>
+    <li class="toc-h2"><a href="#10-适合哪些站点">10. 适合哪些站点</a></li>
+    
+  </ul>
+</nav>
+
+
+    </aside>
+    
+  </div>
+<script type="module">import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';init({"el":"#waline","serverURL":"https://waline.xfm.qzz.io","path":"/2026/12/17/xfmpress-theme-company/","lang":"zh-CN","dark":"html[data-theme=\"dark\"]","requiredMeta":["nick","mail"],"login":"enable","commentSorting":"newest"});</script>
+
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-icons">
+      <a href="/feed.xml" aria-label="RSS" title="RSS 订阅">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 11a9 9 0 0 1 9 9h3A12 12 0 0 0 4 8v3zm0-7a16 16 0 0 1 16 16h3A19 19 0 0 0 4 1v3zm2 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+      </a>
+      <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      </a>
+    </div>
+    <p class="copyright">© XFMpress · xfm</p>
+    <p class="powered">由 <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener">xfmpress</a> <span class="powered-version">0.4.27</span> 强力驱动</p>
+  </div>
+</footer>
+
+
+  <button class="back-top" id="back-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="img-mask" id="img-mask" aria-hidden="true"><img src="" alt=""></div>
+
+  <script src="/assets/main.js" defer></script>
+  <script src="/assets/search.js" defer data-index="/search.json"></script>
+  <script>
+    (function(){
+      var k='xfm-theme', r=document.documentElement;
+      var s=localStorage.getItem(k);
+      if(s) r.dataset.theme=s;
+      else if(window.matchMedia('(prefers-color-scheme: dark)').matches) r.dataset.theme='dark';
+    })();
+  </script>
+</body>
+</html>
+<script>
+(function(){
+  function toast(msg){
+    var t=document.querySelector('.xfm-share-toast');
+    if(!t){t=document.createElement('div');t.className='xfm-share-toast';document.body.appendChild(t);}
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);
+  }
+  function legacyCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-share-copy]');
+    if(!el)return;
+    e.preventDefault();
+    var url=el.getAttribute('data-share-url')||location.href;
+    var done=function(){toast(el.getAttribute('data-share-msg')||'已复制');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){legacyCopy(url);done();});
+    }else{legacyCopy(url);done();}
+  });
+})();
+</script>

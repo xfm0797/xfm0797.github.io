@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  
+  
+  <title>源码注释 16｜lib/cli/scaffolds.js：new 命令的内容模板与 front-matter 兜底 · XFMpress</title>
+  <meta name="description" content="scaffolds.js 定义 post / page / draft 三种布局与内置模板，并给出两个文本级工具：normalizeFrontMatter 重新序列化标题避免 YAML 特殊字符炸文件，ensureFrontMatter 在自定义脚手架漏字段时补齐、写反时强制改写。">
+  <meta name="theme-color" content="#425aef">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/favicon-512.png">
+  <meta property="og:site_name" content="XFMpress">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="源码注释 16｜lib/cli/scaffolds.js：new 命令的内容模板与 front-matter 兜底 · XFMpress">
+  <meta property="og:description" content="scaffolds.js 定义 post / page / draft 三种布局与内置模板，并给出两个文本级工具：normalizeFrontMatter 重新序列化标题避免 YAML 特殊字符炸文件，ensureFrontMatter 在自定义脚手架漏字段时补齐、写反时强制改写。">
+  <meta property="og:url" content="https://xfm0797.github.io/2026/12/17/src-lib-cli-scaffolds/">
+  <meta property="og:image" content="https://xfm0797.github.io/assets/cover-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="XFMpress" href="/feed.xml">
+  
+  <link rel="alternate" hreflang="zh-CN" href="https://xfm0797.github.io/2026/12/17/src-lib-cli-scaffolds/">
+  <link rel="alternate" hreflang="en" href="https://xfm0797.github.io/en/2026/12/17/src-lib-cli-scaffolds/">
+  
+  <link rel="stylesheet" href="/assets/style.css">
+  
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+<style>
+.xfm-share{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--border,#e6e6e6)}
+.xfm-share-label{font-size:.88rem;color:var(--muted,#888)}
+.xfm-share a{display:inline-block;padding:.22rem .85rem;border:1px solid var(--border,#d9d9d9);border-radius:999px;font-size:.85rem;line-height:1.5;color:inherit;text-decoration:none;transition:color .15s,border-color .15s}
+.xfm-share a:hover{color:var(--c);border-color:var(--c)}
+.xfm-share-toast{position:fixed;left:50%;bottom:2.5rem;transform:translateX(-50%);background:#333;color:#fff;padding:.4rem 1rem;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999}
+.xfm-share-toast.show{opacity:.92}
+@media (prefers-color-scheme:dark){.xfm-share{border-top-color:var(--border,#333)}.xfm-share a{border-color:var(--border,#3a3a3a)}}
+</style>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <header class="site-nav" id="site-nav">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="/">
+      <span class="nav-avatar" aria-hidden="true">xfm</span>
+      <span class="nav-title">XFMpress</span>
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="/">首页</a>
+      <a href="/categories/">分类</a>
+      <a href="/archives/">归档</a>
+      <a href="/about/">关于</a>
+      <a href="/friends/">友链</a>
+      
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="nav-menu-btn" type="button" aria-label="菜单" aria-controls="nav-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="nav-icon-btn" type="button" data-search-open aria-label="搜索" title="搜索（Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <a class="nav-icon-btn nav-lang-btn" href="/en/2026/12/17/src-lib-cli-scaffolds/" title="Switch to English"><span class="nav-lang-text">EN</span></a>
+      <button class="nav-icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-drawer" id="nav-drawer">
+    <a href="/">首页</a>
+    <a href="/categories/">分类</a>
+    <a href="/archives/">归档</a>
+    <a href="/about/">关于</a>
+    <a href="/friends/">友链</a>
+    
+  </nav>
+</header>
+
+
+  <main class="site-main">
+    
+<article class="post-page">
+  
+  <header class="post-hero" style="background-image:url('/assets/cover-default.png')">
+    <div class="post-hero-mask">
+      <div class="post-hero-crumbs">
+        <a href="/categories/代码注释/">代码注释</a>
+        <span>发布于 2026-12-17</span>
+      </div>
+      <h1 class="post-hero-title">源码注释 16｜lib/cli/scaffolds.js：new 命令的内容模板与 front-matter 兜底</h1>
+      <div class="post-hero-meta">
+        
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          5 分钟阅读
+        </span>
+        <a class="meta-chip" href="/tags/xfmpress/"># xfmpress</a><a class="meta-chip" href="/tags/源码/"># 源码</a><a class="meta-chip" href="/tags/代码注释/"># 代码注释</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    <div class="post-content-wrap">
+      <div class="post-content-card">
+        <div class="prose"><p><code>xfm new</code> 和 <code>xfm create</code> 都会用到这个文件。它与 Hexo 的 <code>scaffolds/</code> 同构：站点根目录下的 <code>scaffolds/&lt;layout&gt;.md</code> 决定 <code>xfm new &lt;layout&gt; &lt;title&gt;</code> 生成什么初始内容，支持三个占位符：</p>
+<div class="code-block"><pre class="language-text"><code>{{ title }}   标题
+{{ date }}    当前时间（本地时区）
+{{ layout }}  目标布局文件名，如 post.html</code></pre></div>
+<p>站点里没有对应文件时用内置模板。<code>xfm create</code> 会把内置模板写进新站点的 <code>scaffolds/</code> 目录，方便直接改。</p>
+<h2 id="关键代码">关键代码</h2>
+<h3 id="1-三种布局">1. 三种布局</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">const</span> NEW_LAYOUTS = {
+  <span class="hl-c">//      落地目录  布局文件      是否草稿  类型</span>
+  post:  { dir: <span class="hl-s">'posts'</span>, layout: <span class="hl-s">'post.html'</span>, draft: <span class="hl-k">false</span> },
+  page:  { dir: <span class="hl-s">''</span>,      layout: <span class="hl-s">'page.html'</span>, draft: <span class="hl-k">false</span>, type: <span class="hl-s">'page'</span> },
+  draft: { dir: <span class="hl-s">'posts'</span>, layout: <span class="hl-s">'post.html'</span>, draft: <span class="hl-k">true</span> },
+};</code></pre></div>
+<ul class="md-list"><li><code>post</code>：<code>content/posts/&lt;slug&gt;.md</code>，进文章列表、RSS、搜索；</li><li><code>page</code>：<code>content/&lt;slug&gt;.md</code>，<code>type: page</code> 让它留在列表之外（关于、联系这类固定页）；</li><li><code>draft</code>：同 post，但 front-matter 带 <code>draft: true</code>，生产构建不输出。</li></ul>
+<p><code>type: page</code> 这个设计值是整个布局表里唯一的「额外字段」，由 <code>ensureFrontMatter</code> 在生成时写入 front-matter。</p>
+<h3 id="2-templatefor-读站点模板-统一换行">2. templateFor：读站点模板，统一换行</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">function</span> templateFor(siteRoot, layout) {
+  <span class="hl-k">const</span> file = scaffoldPath(siteRoot, layout);
+  <span class="hl-k">let</span> text = <span class="hl-k">null</span>;
+  <span class="hl-k">try</span> { text = fs.readFileSync(file, <span class="hl-s">'utf8'</span>); } <span class="hl-k">catch</span> (e) { <span class="hl-c">/* 没有自定义脚手架：用内置 */</span> }
+  <span class="hl-k">if</span> (text &amp;&amp; text.trim()) {
+    <span class="hl-c">// 统一成 LF：Windows 上存成 CRLF 的脚手架会让补字段那步拼出混合换行</span>
+    <span class="hl-k">const</span> clean = text.replace(/^\ufeff/, <span class="hl-s">''</span>).replace(/\r\n?/g, <span class="hl-s">'\n'</span>);
+    <span class="hl-k">return</span> { text: clean, <span class="hl-k">from</span>: path.relative(siteRoot, file).replace(/\\/g, <span class="hl-s">'/'</span>) };
+  }
+  <span class="hl-k">return</span> { text: DEFAULT_SCAFFOLDS[layout] || DEFAULT_SCAFFOLDS.post, <span class="hl-k">from</span>: <span class="hl-k">null</span> };
+}</code></pre></div>
+<p>返回值里的 <code>from</code> 用来在 <code>xfm new</code> 输出里告诉用户「模板：scaffolds/post.md」还是用了内置模板。BOM 与 CRLF 的处理都是为了让后面按行拼接的逻辑拿到干净输入。</p>
+<h3 id="3-rendertemplate-只替换三个占位符">3. renderTemplate：只替换三个占位符</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">function</span> renderTemplate(text, vars) {
+  <span class="hl-k">return</span> text.replace(/\{\{\s*(title|date|layout)\s*\}\}/g, (m, key) =&gt;
+    vars[key] == <span class="hl-k">null</span> ? <span class="hl-s">''</span> : String(vars[key])
+  );
+}</code></pre></div>
+<p>只认白名单里的三个名字，<code>\s*</code> 允许 <code>{{title}}</code> 与 <code>{{ title }}</code> 两种写法。其它 <code>{{ }}</code> 原样保留 —— 脚手架是纯文本替换，不是模板引擎。</p>
+<h3 id="4-normalizefrontmatter-别让标题里的冒号炸掉-yaml">4. normalizeFrontMatter：别让标题里的冒号炸掉 YAML</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">function</span> normalizeFrontMatter(text) {
+  <span class="hl-k">if</span> (!text.startsWith(<span class="hl-s">'---'</span>)) <span class="hl-k">return</span> text;
+  <span class="hl-k">const</span> end = text.indexOf(<span class="hl-s">'\n---'</span>, <span class="hl-n">3</span>);
+  <span class="hl-k">if</span> (end === -<span class="hl-n">1</span>) <span class="hl-k">return</span> text;
+
+  <span class="hl-k">const</span> head = text.slice(<span class="hl-n">4</span>, end).split(<span class="hl-s">'\n'</span>).map((line) =&gt; {
+    <span class="hl-k">const</span> m = /^(title|description)\s*:\s*(.*)$/.exec(line);
+    <span class="hl-k">if</span> (!m) <span class="hl-k">return</span> line;
+    <span class="hl-k">let</span> v = m[<span class="hl-n">2</span>].trim();
+    <span class="hl-k">if</span> (!v) <span class="hl-k">return</span> line;                              <span class="hl-c">// 留空：标题回退到文件名</span>
+    <span class="hl-k">if</span> (/^<span class="hl-s">&quot;.*&quot;</span>$|^<span class="hl-s">'.*'</span>$/.test(v)) v = v.slice(<span class="hl-n">1</span>, -<span class="hl-n">1</span>);  <span class="hl-c">// 去掉已有引号，避免双重引号</span>
+    <span class="hl-k">return</span> <span class="hl-s">`${m[1]}: ${JSON.stringify(v)}`</span>;          <span class="hl-c">// 统一用 JSON 字符串序列化</span>
+  }).join(<span class="hl-s">'\n'</span>);
+  <span class="hl-k">return</span> <span class="hl-s">'---\n'</span> + head + text.slice(end);
+}</code></pre></div>
+<p>注释说的问题是具体的：标题里可能有 <code>:</code>、<code>#</code>、<code>-</code> 开头等 YAML 特殊字符，而模板里的 <code>{{ title }}</code> 是裸插入的。比如标题 <code>Rust: 所有权</code>，裸插进 <code>title: Rust: 所有权</code> 就会让 YAML 解析成奇怪的嵌套。重新用 <code>JSON.stringify</code> 包一层引号，同时处理了「用户自己已经写成 <code>title: &quot;{{ title }}&quot;</code>」的情况 —— 先剥引号再序列化，不会变成 <code>&quot;&quot;Rust: 所有权&quot;&quot;</code>。</p>
+<h3 id="5-ensurefrontmatter-补字段-而且该覆盖时必须覆盖">5. ensureFrontMatter：补字段，而且该覆盖时必须覆盖</h3>
+<p>这是文件里最长的函数（约 35 行），因为它要处理三种情况：</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">function</span> ensureFrontMatter(text, fields, forceKeys = []) {
+  <span class="hl-k">const</span> force = <span class="hl-k">new</span> Set(forceKeys);
+  <span class="hl-k">const</span> defined = ([, v]) =&gt; v !== <span class="hl-k">undefined</span> &amp;&amp; v !== <span class="hl-k">null</span> &amp;&amp; v !== <span class="hl-k">false</span> &amp;&amp; v !== <span class="hl-s">''</span>;
+  <span class="hl-k">const</span> entries = Object.entries(fields).filter(defined);
+
+  <span class="hl-c">// 情况 A：完全没有 front-matter —— 把字段补在最前面</span>
+  <span class="hl-k">if</span> (!text.startsWith(<span class="hl-s">'---'</span>)) {
+    <span class="hl-k">return</span> <span class="hl-s">`---\n${entries.map(([k, v]) =&gt; `</span>${k}: ${v}<span class="hl-s">`).join('\n')}\n---\n\n${text}`</span>;
+  }
+  <span class="hl-k">const</span> end = text.indexOf(<span class="hl-s">'\n---'</span>, <span class="hl-n">3</span>);
+  <span class="hl-k">if</span> (end === -<span class="hl-n">1</span>) <span class="hl-k">return</span> text;
+
+  <span class="hl-k">const</span> out = [];
+  <span class="hl-k">const</span> seen = <span class="hl-k">new</span> Set();
+  <span class="hl-k">for</span> (<span class="hl-k">const</span> line <span class="hl-k">of</span> text.slice(<span class="hl-n">3</span>, end).split(<span class="hl-s">'\n'</span>)) {
+    <span class="hl-k">const</span> m = /^([A-Za-z0-9_-]+)\s*:/.exec(line);
+    <span class="hl-k">const</span> key = m &amp;&amp; m[<span class="hl-n">1</span>];
+    <span class="hl-k">if</span> (!key || !Object.prototype.hasOwnProperty.call(fields, key)) { out.push(line); <span class="hl-k">continue</span>; }
+    seen.add(key);
+    <span class="hl-k">const</span> v = fields[key];
+    <span class="hl-c">// 情况 B：期望值是空/未定义时不动原行（脚手架自己写的值就是它想要的值）</span>
+    <span class="hl-c">// 情况 C：forceKeys 里的键按期望值强行改写</span>
+    out.push(force.has(key) &amp;&amp; defined([key, v]) ? <span class="hl-s">`${key}: ${v}`</span> : line);
+  }
+
+  <span class="hl-c">// 缺失的键统一插在尾部空行之前</span>
+  <span class="hl-k">const</span> missing = entries.filter(([k]) =&gt; !seen.has(k)).map(([k, v]) =&gt; <span class="hl-s">`${k}: ${v}`</span>);
+  <span class="hl-k">if</span> (missing.length) {
+    <span class="hl-k">let</span> at = out.length;
+    <span class="hl-k">while</span> (at &gt; <span class="hl-n">0</span> &amp;&amp; !out[at - <span class="hl-n">1</span>].trim()) at--;
+    out.splice(at, <span class="hl-n">0</span>, ...missing);
+  }
+  <span class="hl-k">return</span> <span class="hl-s">'---'</span> + out.join(<span class="hl-s">'\n'</span>) + text.slice(end);
+}</code></pre></div>
+<p>为什么要 <code>forceKeys</code>？<code>bin/xfm.js</code> 里是这么调的：</p>
+<div class="code-block"><pre class="language-js"><code>text = ensureFrontMatter(text, {
+  title: JSON.stringify(String(title)),
+  date, layout: spec.layout, type: spec.type,
+  draft: draft ? <span class="hl-s">'true'</span> : scaffoldDraft ? <span class="hl-s">'false'</span> : <span class="hl-k">undefined</span>,
+}, [<span class="hl-s">'layout'</span>, <span class="hl-s">'type'</span>, <span class="hl-s">'draft'</span>]);   <span class="hl-c">// 第三个参数：这些键不允许脚手架里的旧值赢</span></code></pre></div>
+<p>围绕的是两类真实故障：</p>
+<ul class="md-list"><li><strong>「页面变成文章」</strong>：自定义脚手架忘了写 <code>type: page</code>，生成的「关于」页进了文章列表；</li><li><strong>「草稿被发布」</strong>：脚手架里写着 <code>draft: false</code>，哪怕用户用的是 <code>xfm new draft</code>，或者反过来 <code>post</code> 模板里残留 <code>draft: true</code> 导致发布不出去。所以 <code>layout / type / draft</code> 三个键由命令行布局决定，脚手架写反了也不能赢。</li></ul>
+<p>函数内部用 <code>force.has(key) &amp;&amp; defined([key, v])</code> 判断：只有指定强制、且期望值确实有值时才覆盖 —— <code>draft: false</code> 的布局（post）不会去覆盖脚手架里的 true，而是由调用方传 <code>undefined</code> 表示「不改」或 <code>'false'</code> 表示「必须写 false」。这个区别在调用处看得很清楚：<code>draft ? 'true' : scaffoldDraft ? 'false' : undefined</code>。</p>
+<h2 id="导出">导出</h2>
+<div class="code-block"><pre class="language-js"><code>module.exports = { NEW_LAYOUTS, DEFAULT_SCAFFOLDS, scaffoldPath, templateFor, renderTemplate, ensureFrontMatter, normalizeFrontMatter };</code></pre></div>
+<p><code>scaffold.js</code> 用 <code>DEFAULT_SCAFFOLDS</code> 把内置模板写进新站点；<code>bin/xfm.js</code> 用其余全部。所有函数都是纯字符串操作、无 IO 副作用（除 <code>templateFor</code> 读一个文件），很容易单测。</p>
+<h2 id="相关阅读">相关阅读</h2>
+<ul class="md-list"><li><a href="/2026/12/17/src-lib-cli-scaffold/">源码注释 17｜lib/cli/scaffold.js</a></li><li><a href="/2026/12/17/src-lib-engine-frontmatter/">源码注释 07｜lib/engine/frontmatter.js</a></li></ul></div>
+      </div>
+
+      
+      <section class="xfm-share" data-share-networks="weibo,wechat,qq,qzone,twitter,telegram,copy" aria-label="分享"><span class="xfm-share-label">分享到</span><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-lib-cli-scaffolds%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%2016%EF%BD%9Clib%2Fcli%2Fscaffolds.js%EF%BC%9Anew%20%E5%91%BD%E4%BB%A4%E7%9A%84%E5%86%85%E5%AE%B9%E6%A8%A1%E6%9D%BF%E4%B8%8E%20front-matter%20%E5%85%9C%E5%BA%95" style="--c:#e6162d" target="_blank" rel="noopener" title="分享到微博"><span>微博</span></a>
+<a href="#" style="--c:#07c160" data-share-copy data-share-url="https://xfm0797.github.io/2026/12/17/src-lib-cli-scaffolds/" data-share-msg="链接已复制，可在微信中粘贴分享" title="微信"><span>微信</span></a>
+<a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-lib-cli-scaffolds%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%2016%EF%BD%9Clib%2Fcli%2Fscaffolds.js%EF%BC%9Anew%20%E5%91%BD%E4%BB%A4%E7%9A%84%E5%86%85%E5%AE%B9%E6%A8%A1%E6%9D%BF%E4%B8%8E%20front-matter%20%E5%85%9C%E5%BA%95&amp;summary=" style="--c:#12b7f5" target="_blank" rel="noopener" title="分享到QQ 好友"><span>QQ 好友</span></a>
+<a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-lib-cli-scaffolds%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%2016%EF%BD%9Clib%2Fcli%2Fscaffolds.js%EF%BC%9Anew%20%E5%91%BD%E4%BB%A4%E7%9A%84%E5%86%85%E5%AE%B9%E6%A8%A1%E6%9D%BF%E4%B8%8E%20front-matter%20%E5%85%9C%E5%BA%95" style="--c:#f5b60d" target="_blank" rel="noopener" title="分享到QQ 空间"><span>QQ 空间</span></a>
+<a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-lib-cli-scaffolds%2F&amp;text=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%2016%EF%BD%9Clib%2Fcli%2Fscaffolds.js%EF%BC%9Anew%20%E5%91%BD%E4%BB%A4%E7%9A%84%E5%86%85%E5%AE%B9%E6%A8%A1%E6%9D%BF%E4%B8%8E%20front-matter%20%E5%85%9C%E5%BA%95" style="--c:#1da1f2" target="_blank" rel="noopener" title="分享到X"><span>X</span></a>
+<a href="https://t.me/share/url?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-lib-cli-scaffolds%2F&amp;text=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%2016%EF%BD%9Clib%2Fcli%2Fscaffolds.js%EF%BC%9Anew%20%E5%91%BD%E4%BB%A4%E7%9A%84%E5%86%85%E5%AE%B9%E6%A8%A1%E6%9D%BF%E4%B8%8E%20front-matter%20%E5%85%9C%E5%BA%95" style="--c:#26a5e4" target="_blank" rel="noopener" title="分享到Telegram"><span>Telegram</span></a>
+<a href="#" style="--c:#5f6368" data-share-copy data-share-url="https://xfm0797.github.io/2026/12/17/src-lib-cli-scaffolds/" data-share-msg="链接已复制" title="复制链接"><span>复制链接</span></a></section>
+      <nav class="post-pn">
+        <a class="pn-card prev" href="/2026/12/17/src-lib-engine-config/"><span class="pn-label">上一篇</span><span class="pn-title">源码注释 03｜lib/engine/config.js：配置从哪来，默认值怎么合并</span></a>
+        
+        <a class="pn-card next" href="/2026/12/17/src-lib-cli-scaffold/"><span class="pn-label">下一篇</span><span class="pn-title">源码注释 17｜lib/cli/scaffold.js：xfm create 生成一个能直接跑的站点</span></a>
+        
+      </nav>
+
+      
+
+      
+      
+      <section class="post-comments" id="comments">
+        <h2 class="section-title">评论</h2>
+        <div class="post-comments-body" id="waline" data-xfm-comments></div>
+      </section>
+      
+    </div>
+
+    
+    <aside class="post-toc-wrap">
+      
+<nav class="toc" id="toc" aria-label="目录">
+  <div class="toc-title">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    文章目录
+  </div>
+  <ul>
+    <li class="toc-h2"><a href="#关键代码">关键代码</a></li>
+    <li class="toc-h3"><a href="#1-三种布局">1. 三种布局</a></li>
+    <li class="toc-h3"><a href="#2-templatefor-读站点模板-统一换行">2. templateFor：读站点模板，统一换行</a></li>
+    <li class="toc-h3"><a href="#3-rendertemplate-只替换三个占位符">3. renderTemplate：只替换三个占位符</a></li>
+    <li class="toc-h3"><a href="#4-normalizefrontmatter-别让标题里的冒号炸掉-yaml">4. normalizeFrontMatter：别让标题里的冒号炸掉 YAML</a></li>
+    <li class="toc-h3"><a href="#5-ensurefrontmatter-补字段-而且该覆盖时必须覆盖">5. ensureFrontMatter：补字段，而且该覆盖时必须覆盖</a></li>
+    <li class="toc-h2"><a href="#导出">导出</a></li>
+    <li class="toc-h2"><a href="#相关阅读">相关阅读</a></li>
+    
+  </ul>
+</nav>
+
+
+    </aside>
+    
+  </div>
+<script type="module">import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';init({"el":"#waline","serverURL":"https://waline.xfm.qzz.io","path":"/2026/12/17/src-lib-cli-scaffolds/","lang":"zh-CN","dark":"html[data-theme=\"dark\"]","requiredMeta":["nick","mail"],"login":"enable","commentSorting":"newest"});</script>
+
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-icons">
+      <a href="/feed.xml" aria-label="RSS" title="RSS 订阅">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 11a9 9 0 0 1 9 9h3A12 12 0 0 0 4 8v3zm0-7a16 16 0 0 1 16 16h3A19 19 0 0 0 4 1v3zm2 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+      </a>
+      <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      </a>
+    </div>
+    <p class="copyright">© XFMpress · xfm</p>
+    <p class="powered">由 <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener">xfmpress</a> <span class="powered-version">0.4.27</span> 强力驱动</p>
+  </div>
+</footer>
+
+
+  <button class="back-top" id="back-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="img-mask" id="img-mask" aria-hidden="true"><img src="" alt=""></div>
+
+  <script src="/assets/main.js" defer></script>
+  <script src="/assets/search.js" defer data-index="/search.json"></script>
+  <script>
+    (function(){
+      var k='xfm-theme', r=document.documentElement;
+      var s=localStorage.getItem(k);
+      if(s) r.dataset.theme=s;
+      else if(window.matchMedia('(prefers-color-scheme: dark)').matches) r.dataset.theme='dark';
+    })();
+  </script>
+</body>
+</html>
+<script>
+(function(){
+  function toast(msg){
+    var t=document.querySelector('.xfm-share-toast');
+    if(!t){t=document.createElement('div');t.className='xfm-share-toast';document.body.appendChild(t);}
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);
+  }
+  function legacyCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-share-copy]');
+    if(!el)return;
+    e.preventDefault();
+    var url=el.getAttribute('data-share-url')||location.href;
+    var done=function(){toast(el.getAttribute('data-share-msg')||'已复制');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){legacyCopy(url);done();});
+    }else{legacyCopy(url);done();}
+  });
+})();
+</script>

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  
+  
+  <title>Source notes D08 | internal/app/sites.go: discovering sites in the workspace · XFMpress</title>
+  <meta name="description" content="Reading sites.go — how HasConfig recognises four config files plus the xfm field in package.json, why Discover scans only one level and skips dot directories and node_modules, how Inspect pulls title and theme with two regexes, and how post counts and last-build time are computed.">
+  <meta name="theme-color" content="#425aef">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/favicon-512.png">
+  <meta property="og:site_name" content="XFMpress">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Source notes D08 | internal/app/sites.go: discovering sites in the workspace · XFMpress">
+  <meta property="og:description" content="Reading sites.go — how HasConfig recognises four config files plus the xfm field in package.json, why Discover scans only one level and skips dot directories and node_modules, how Inspect pulls title and theme with two regexes, and how post counts and last-build time are computed.">
+  <meta property="og:url" content="https://xfm0797.github.io/en/2026/12/17/src-desktop-app-sites/">
+  <meta property="og:image" content="https://xfm0797.github.io/assets/cover-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="XFMpress" href="/feed.xml">
+  
+  <link rel="alternate" hreflang="en" href="https://xfm0797.github.io/en/2026/12/17/src-desktop-app-sites/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xfm0797.github.io/2026/12/17/src-desktop-app-sites/">
+  
+  <link rel="stylesheet" href="/assets/style.css">
+  
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+<style>
+.xfm-share{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--border,#e6e6e6)}
+.xfm-share-label{font-size:.88rem;color:var(--muted,#888)}
+.xfm-share a{display:inline-block;padding:.22rem .85rem;border:1px solid var(--border,#d9d9d9);border-radius:999px;font-size:.85rem;line-height:1.5;color:inherit;text-decoration:none;transition:color .15s,border-color .15s}
+.xfm-share a:hover{color:var(--c);border-color:var(--c)}
+.xfm-share-toast{position:fixed;left:50%;bottom:2.5rem;transform:translateX(-50%);background:#333;color:#fff;padding:.4rem 1rem;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999}
+.xfm-share-toast.show{opacity:.92}
+@media (prefers-color-scheme:dark){.xfm-share{border-top-color:var(--border,#333)}.xfm-share a{border-color:var(--border,#3a3a3a)}}
+</style>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <header class="site-nav" id="site-nav">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="/">
+      <span class="nav-avatar" aria-hidden="true">xfm</span>
+      <span class="nav-title">XFMpress</span>
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="/en/">Home</a>
+      <a href="/en/categories/">Categories</a>
+      <a href="/en/archives/">Archives</a>
+      <a href="/en/about/">About</a>
+      <a href="/en/friends/">Friends</a>
+      
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="nav-menu-btn" type="button" aria-label="菜单" aria-controls="nav-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="nav-icon-btn" type="button" data-search-open aria-label="搜索" title="搜索（Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <a class="nav-icon-btn nav-lang-btn" href="/2026/12/17/src-desktop-app-sites/" title="切换到中文"><span class="nav-lang-text">中文</span></a>
+      <button class="nav-icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-drawer" id="nav-drawer">
+    <a href="/en/">Home</a>
+    <a href="/en/categories/">Categories</a>
+    <a href="/en/archives/">Archives</a>
+    <a href="/en/about/">About</a>
+    <a href="/en/friends/">Friends</a>
+    
+  </nav>
+</header>
+
+
+  <main class="site-main">
+    
+<article class="post-page">
+  
+  <header class="post-hero" style="background-image:url('/assets/cover-default.png')">
+    <div class="post-hero-mask">
+      <div class="post-hero-crumbs">
+        <a href="/categories/code-notes/">code-notes</a>
+        <span>Published on 2026-12-17</span>
+      </div>
+      <h1 class="post-hero-title">Source notes D08 | internal/app/sites.go: discovering sites in the workspace</h1>
+      <div class="post-hero-meta">
+        
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          10 min read
+        </span>
+        <a class="meta-chip" href="/tags/xfm desktop/"># xfm desktop</a><a class="meta-chip" href="/tags/source/"># source</a><a class="meta-chip" href="/tags/code-notes/"># code-notes</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    <div class="post-content-wrap">
+      <div class="post-content-card">
+        <div class="prose"><p><code>sites.go</code> does one job: <strong>recognise a directory as an xfmpress site and build the summary shown on the home page card</strong>. It never reads the full config object or calls the CLI — it runs on every home refresh, so it has to stay light.</p>
+<h2 id="what-it-depends-on">What it depends on</h2>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">type</span> Site <span class="hl-k">struct</span> {
+	Path      string <span class="hl-s">`json:&quot;path&quot;`</span>
+	Name      string <span class="hl-s">`json:&quot;name&quot;`</span>      <span class="hl-c">// directory name</span>
+	Title     string <span class="hl-s">`json:&quot;title&quot;`</span>     <span class="hl-c">// title from config, defaults to the directory name</span>
+	Theme     string <span class="hl-s">`json:&quot;theme&quot;`</span>     <span class="hl-c">// theme from config, defaults to &quot;default&quot;</span>
+	Config    string <span class="hl-s">`json:&quot;config&quot;`</span>    <span class="hl-c">// matched config file, e.g. xfm.config.mjs</span>
+	Posts     int    <span class="hl-s">`json:&quot;posts&quot;`</span>     <span class="hl-c">// number of .md files under content/</span>
+	HasDist   bool   <span class="hl-s">`json:&quot;hasDist&quot;`</span>   <span class="hl-c">// whether dist/index.html exists</span>
+	LastBuild string <span class="hl-s">`json:&quot;lastBuild&quot;`</span> <span class="hl-c">// mtime of dist/index.html (RFC3339)</span>
+}
+
+<span class="hl-k">var</span> configFiles = []string{<span class="hl-s">&quot;xfm.config.mjs&quot;</span>, <span class="hl-s">&quot;xfm.config.js&quot;</span>, <span class="hl-s">&quot;xfm.config.cjs&quot;</span>, <span class="hl-s">&quot;xfm.config.json&quot;</span>}</code></pre></div>
+<h2 id="design-decisions">Design decisions</h2>
+<ol><li><strong>Recognition matches the engine.</strong> Four files — <code>xfm.config.mjs / .js / .cjs / .json</code> — plus an <code>xfm</code> field in <code>package.json</code> (which covers the templates produced by <code>xfm create</code>). The order of the slice is the priority.</li><li><strong>Scan one level only.</strong> The workspace itself plus immediate subdirectories, no recursion. A site is normally a folder directly under the workspace; recursing would waste many <code>stat</code> calls inside <code>node_modules</code> and <code>dist</code> and could pick up nested sites in example projects.</li><li><strong>Skip obviously irrelevant directories.</strong> Names starting with <code>.</code> (<code>.git</code>, <code>.xfm</code>, <code>.vscode</code>), <code>node_modules</code> and <code>dist</code>.</li><li><strong>Do not parse JS.</strong> Title and theme come from regex matches instead of <code>import()</code>-ing the config: the home page does not need to execute user code, and skipping that keeps it fast.</li></ol>
+<h2 id="key-code">Key code</h2>
+<h3 id="1-hasconfig-files-first-then-package-json">1. HasConfig: files first, then package.json</h3>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">func</span> HasConfig(dir string) bool {
+	<span class="hl-k">for</span> _, name := <span class="hl-k">range</span> configFiles {
+		<span class="hl-k">if</span> _, err := os.Stat(filepath.Join(dir, name)); err == <span class="hl-k">nil</span> {
+			<span class="hl-k">return</span> <span class="hl-k">true</span>
+		}
+	}
+	<span class="hl-k">var</span> pkg <span class="hl-k">struct</span> {
+		XFM json.RawMessage <span class="hl-s">`json:&quot;xfm&quot;`</span>   <span class="hl-c">// RawMessage: we only care whether it exists and is non-empty</span>
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, <span class="hl-s">&quot;package.json&quot;</span>))
+	<span class="hl-k">if</span> err != <span class="hl-k">nil</span> || json.Unmarshal(raw, &amp;pkg) != <span class="hl-k">nil</span> {
+		<span class="hl-k">return</span> <span class="hl-k">false</span>
+	}
+	<span class="hl-k">return</span> len(pkg.XFM) &gt; <span class="hl-n">0</span>
+}</code></pre></div>
+<p><code>len(pkg.XFM) &gt; 0</code> instead of <code>string(pkg.XFM) != &quot;&quot;</code>: if <code>xfm</code> is <code>null</code>, <code>RawMessage</code> holds the four bytes <code>null</code> and would be treated as present, which is why <code>Inspect</code> later double-checks by unmarshalling into <code>map[string]any</code>.</p>
+<h3 id="2-discover-the-workspace-plus-one-level">2. Discover: the workspace plus one level</h3>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">func</span> Discover(root string) ([]Site, error) {
+	sites := []Site{}
+	<span class="hl-k">if</span> root == <span class="hl-s">&quot;&quot;</span> {
+		<span class="hl-k">return</span> sites, <span class="hl-k">nil</span>
+	}
+	<span class="hl-k">if</span> info, err := os.Stat(root); err != <span class="hl-k">nil</span> || !info.IsDir() {
+		<span class="hl-k">return</span> sites, <span class="hl-k">nil</span>   <span class="hl-c">// a missing workspace is not an error; return an empty list</span>
+	}
+	<span class="hl-k">if</span> site, ok := Inspect(root); ok {
+		sites = append(sites, site)   <span class="hl-c">// the workspace itself can also be a site</span>
+	}
+	entries, err := os.ReadDir(root)
+	<span class="hl-k">if</span> err != <span class="hl-k">nil</span> {
+		<span class="hl-k">return</span> sites, err
+	}
+	<span class="hl-k">for</span> _, entry := <span class="hl-k">range</span> entries {
+		<span class="hl-k">if</span> !entry.IsDir() {
+			<span class="hl-k">continue</span>
+		}
+		name := entry.Name()
+		<span class="hl-k">if</span> strings.HasPrefix(name, <span class="hl-s">&quot;.&quot;</span>) || name == <span class="hl-s">&quot;node_modules&quot;</span> || name == <span class="hl-s">&quot;dist&quot;</span> {
+			<span class="hl-k">continue</span>
+		}
+		<span class="hl-k">if</span> site, ok := Inspect(filepath.Join(root, name)); ok {
+			sites = append(sites, site)
+		}
+	}
+	<span class="hl-k">return</span> sites, <span class="hl-k">nil</span>
+}</code></pre></div>
+<p>A wrong workspace path yields an empty list rather than an error and the home page shows the &quot;no sites yet&quot; guidance; only a genuine <code>os.ReadDir</code> failure (permissions) propagates to the caller.</p>
+<h3 id="3-inspect-where-each-field-comes-from">3. Inspect: where each field comes from</h3>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">func</span> Inspect(dir string) (Site, bool) {
+	<span class="hl-k">if</span> !HasConfig(dir) {
+		<span class="hl-k">return</span> Site{}, <span class="hl-k">false</span>
+	}
+	site := Site{
+		Path:  filepath.ToSlash(dir),   <span class="hl-c">// forward slashes outward so Windows paths display directly in the frontend</span>
+		Name:  filepath.Base(dir),
+		Title: filepath.Base(dir),
+		Theme: <span class="hl-s">&quot;default&quot;</span>,
+	}
+	<span class="hl-k">for</span> _, name := <span class="hl-k">range</span> configFiles {
+		full := filepath.Join(dir, name)
+		<span class="hl-k">if</span> raw, err := os.ReadFile(full); err == <span class="hl-k">nil</span> {
+			site.Config = name
+			site.Title, site.Theme = parseConfig(string(raw), site.Title, site.Theme)
+			<span class="hl-k">break</span>
+		}
+	}
+	<span class="hl-k">if</span> site.Config == <span class="hl-s">&quot;&quot;</span> {   <span class="hl-c">// only package.json carries xfm config</span>
+		<span class="hl-k">if</span> raw, err := os.ReadFile(filepath.Join(dir, <span class="hl-s">&quot;package.json&quot;</span>)); err == <span class="hl-k">nil</span> {
+			site.Config = <span class="hl-s">&quot;package.json&quot;</span>
+			<span class="hl-k">var</span> pkg <span class="hl-k">struct</span> {
+				XFM <span class="hl-k">map</span>[string]any <span class="hl-s">`json:&quot;xfm&quot;`</span>
+			}
+			<span class="hl-k">if</span> json.Unmarshal(raw, &amp;pkg) == <span class="hl-k">nil</span> {
+				<span class="hl-k">if</span> title, ok := pkg.XFM[<span class="hl-s">&quot;title&quot;</span>].(string); ok &amp;&amp; title != <span class="hl-s">&quot;&quot;</span> {
+					site.Title = title
+				}
+				<span class="hl-k">if</span> theme, ok := pkg.XFM[<span class="hl-s">&quot;theme&quot;</span>].(string); ok &amp;&amp; theme != <span class="hl-s">&quot;&quot;</span> {
+					site.Theme = theme
+				}
+			}
+		}
+	}
+	site.Posts = countMarkdown(filepath.Join(dir, <span class="hl-s">&quot;content&quot;</span>))
+	<span class="hl-k">if</span> info, err := os.Stat(filepath.Join(dir, <span class="hl-s">&quot;dist&quot;</span>, <span class="hl-s">&quot;index.html&quot;</span>)); err == <span class="hl-k">nil</span> {
+		site.HasDist = <span class="hl-k">true</span>
+		site.LastBuild = info.ModTime().Format(time.RFC3339)
+	}
+	<span class="hl-k">return</span> site, <span class="hl-k">true</span>
+}</code></pre></div>
+<p>Note that &quot;has been built&quot; checks for <code>dist/index.html</code> rather than the <code>dist/</code> directory — an empty folder or a half-finished build containing only assets is not reported as built.</p>
+<h3 id="4-parseconfig-two-regexes-are-enough">4. parseConfig: two regexes are enough</h3>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">var</span> (
+	titleRE = regexp.MustCompile(<span class="hl-s">`(?m)\btitle\s*:\s*['&quot;]([^'&quot;]+)['&quot;]`</span>)
+	themeRE = regexp.MustCompile(<span class="hl-s">`(?m)\btheme\s*:\s*['&quot;]([^'&quot;]+)['&quot;]`</span>)
+)</code></pre></div>
+<p>The <code>(?m)</code> flag lets <code>^</code> and <code>$</code> work per line (unused here but harmless); the <code>\b</code> word boundary avoids matching keys with the same suffix such as <code>siteTitle:</code>. The limits are obvious: an expression like <code>title: site.name &amp;&amp; site.name</code>, or nested quotes, will not match and the summary falls back to the directory name and <code>default</code>. That is acceptable for a list summary; real field editing uses the expression detection in <code>manage.go</code>.</p>
+<h3 id="5-countmarkdown">5. countMarkdown</h3>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">func</span> countMarkdown(root string) int {
+	count := <span class="hl-n">0</span>
+	filepath.WalkDir(root, <span class="hl-k">func</span>(path string, d os.DirEntry, err error) error {
+		<span class="hl-k">if</span> err != <span class="hl-k">nil</span> {
+			<span class="hl-k">return</span> <span class="hl-k">nil</span>   <span class="hl-c">// one unreadable directory does not stop counting the rest</span>
+		}
+		<span class="hl-k">if</span> !d.IsDir() &amp;&amp; strings.EqualFold(filepath.Ext(path), <span class="hl-s">&quot;.md&quot;</span>) {
+			count++
+		}
+		<span class="hl-k">return</span> <span class="hl-k">nil</span>
+	})
+	<span class="hl-k">return</span> count
+}</code></pre></div>
+<p>When <code>content/</code> does not exist, WalkDir invokes the callback once with an error, which returns <code>nil</code> and is skipped, leaving a count of 0. Unlike <code>listContent</code> in <code>manage.go</code>, this looks only at the fixed <code>content/</code> directory and ignores <code>config.contentDir</code> — the home number is an overview and does not justify reading the config file again.</p>
+<h2 id="details-that-are-easy-to-miss">Details that are easy to miss</h2>
+<ul class="md-list"><li><strong><code>Name</code> and <code>Title</code> are stored separately.</strong> The directory name is stable (used for creation and path joining) while the title changes with config; the card headline uses <code>Title</code> and the two are equal when no title is found.</li><li><strong>No sorting.</strong> <code>os.ReadDir</code> returns entries sorted by filename, so the site list order is deterministic (by directory name), not by modification time.</li><li><strong><code>HasDist</code> does not check freshness.</strong> Editing content without rebuilding still shows &quot;built&quot;; detecting staleness would require comparing file mtimes against <code>dist</code>, which is not done today.</li><li><strong>Drive letters and case on Windows.</strong> <code>filepath.ToSlash</code> turns <code>E:\my-work\x</code> into <code>E:/my-work/x</code> without changing case; when the frontend compares paths as strings, the same path must always appear in the same form (always from <code>Site.Path</code>, or always as a <code>content/</code>-relative path).</li></ul>
+<h2 id="further-reading">Further reading</h2>
+<ul class="md-list"><li><a href="/en/2026/12/17/src-desktop-app-server/">Source notes D07 | internal/app/server.go</a></li><li><a href="/en/2026/12/17/src-desktop-app-manage/">Source notes D09 | internal/app/manage.go</a></li><li><a href="/en/2026/12/17/src-lib-engine-config/">Source notes 03 | lib/engine/config.js</a></li></ul></div>
+      </div>
+
+      
+      <section class="xfm-share" data-share-networks="weibo,wechat,qq,qzone,twitter,telegram,copy" aria-label="分享"><span class="xfm-share-label">Share to</span><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-desktop-app-sites%2F&amp;title=Source%20notes%20D08%20%7C%20internal%2Fapp%2Fsites.go%3A%20discovering%20sites%20in%20the%20workspace" style="--c:#e6162d" target="_blank" rel="noopener" title="Share to Weibo"><span>Weibo</span></a>
+<a href="#" style="--c:#07c160" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/17/src-desktop-app-sites/" data-share-msg="Link copied — paste it in WeChat to share" title="微信"><span>WeChat</span></a>
+<a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-desktop-app-sites%2F&amp;title=Source%20notes%20D08%20%7C%20internal%2Fapp%2Fsites.go%3A%20discovering%20sites%20in%20the%20workspace&amp;summary=" style="--c:#12b7f5" target="_blank" rel="noopener" title="Share to QQ"><span>QQ</span></a>
+<a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-desktop-app-sites%2F&amp;title=Source%20notes%20D08%20%7C%20internal%2Fapp%2Fsites.go%3A%20discovering%20sites%20in%20the%20workspace" style="--c:#f5b60d" target="_blank" rel="noopener" title="Share to Qzone"><span>Qzone</span></a>
+<a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-desktop-app-sites%2F&amp;text=Source%20notes%20D08%20%7C%20internal%2Fapp%2Fsites.go%3A%20discovering%20sites%20in%20the%20workspace" style="--c:#1da1f2" target="_blank" rel="noopener" title="Share to X"><span>X</span></a>
+<a href="https://t.me/share/url?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-desktop-app-sites%2F&amp;text=Source%20notes%20D08%20%7C%20internal%2Fapp%2Fsites.go%3A%20discovering%20sites%20in%20the%20workspace" style="--c:#26a5e4" target="_blank" rel="noopener" title="Share to Telegram"><span>Telegram</span></a>
+<a href="#" style="--c:#5f6368" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/17/src-desktop-app-sites/" data-share-msg="Link copied" title="复制链接"><span>Copy link</span></a></section>
+      <nav class="post-pn">
+        <a class="pn-card prev" href="/en/2026/12/17/src-desktop-app/"><span class="pn-label">Previous</span><span class="pn-title">Source notes D02 | app.go: the 25 methods exposed to the frontend, and why they only forward</span></a>
+        
+        <a class="pn-card next" href="/en/2026/12/17/src-desktop-app-server/"><span class="pn-label">Next</span><span class="pn-title">Source notes D07 | internal/app/server.go: the control room of the desktop app</span></a>
+        
+      </nav>
+
+      
+
+      
+      
+      <section class="post-comments" id="comments">
+        <h2 class="section-title">Comments</h2>
+        <div class="post-comments-body" id="waline" data-xfm-comments></div>
+      </section>
+      
+    </div>
+
+    
+    <aside class="post-toc-wrap">
+      
+<nav class="toc" id="toc" aria-label="Table of contents">
+  <div class="toc-title">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    On This Page
+  </div>
+  <ul>
+    <li class="toc-h2"><a href="#what-it-depends-on">What it depends on</a></li>
+    <li class="toc-h2"><a href="#design-decisions">Design decisions</a></li>
+    <li class="toc-h2"><a href="#key-code">Key code</a></li>
+    <li class="toc-h3"><a href="#1-hasconfig-files-first-then-package-json">1. HasConfig: files first, then package.json</a></li>
+    <li class="toc-h3"><a href="#2-discover-the-workspace-plus-one-level">2. Discover: the workspace plus one level</a></li>
+    <li class="toc-h3"><a href="#3-inspect-where-each-field-comes-from">3. Inspect: where each field comes from</a></li>
+    <li class="toc-h3"><a href="#4-parseconfig-two-regexes-are-enough">4. parseConfig: two regexes are enough</a></li>
+    <li class="toc-h3"><a href="#5-countmarkdown">5. countMarkdown</a></li>
+    <li class="toc-h2"><a href="#details-that-are-easy-to-miss">Details that are easy to miss</a></li>
+    <li class="toc-h2"><a href="#further-reading">Further reading</a></li>
+    
+  </ul>
+</nav>
+
+
+    </aside>
+    
+  </div>
+<script type="module">import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';init({"el":"#waline","serverURL":"https://waline.xfm.qzz.io","path":"/en/2026/12/17/src-desktop-app-sites/","lang":"en","dark":"html[data-theme=\"dark\"]","requiredMeta":["nick","mail"],"login":"enable","commentSorting":"newest"});</script>
+
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-icons">
+      <a href="/feed.xml" aria-label="RSS" title="RSS 订阅">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 11a9 9 0 0 1 9 9h3A12 12 0 0 0 4 8v3zm0-7a16 16 0 0 1 16 16h3A19 19 0 0 0 4 1v3zm2 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+      </a>
+      <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      </a>
+    </div>
+    <p class="copyright">© XFMpress · xfm</p>
+    <p class="powered">Powered by <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener">xfmpress</a> <span class="powered-version">0.4.27</span></p>
+  </div>
+</footer>
+
+
+  <button class="back-top" id="back-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="img-mask" id="img-mask" aria-hidden="true"><img src="" alt=""></div>
+
+  <script src="/assets/main.js" defer></script>
+  <script src="/assets/search.js" defer data-index="/search.json"></script>
+  <script>
+    (function(){
+      var k='xfm-theme', r=document.documentElement;
+      var s=localStorage.getItem(k);
+      if(s) r.dataset.theme=s;
+      else if(window.matchMedia('(prefers-color-scheme: dark)').matches) r.dataset.theme='dark';
+    })();
+  </script>
+</body>
+</html>
+<script>
+(function(){
+  function toast(msg){
+    var t=document.querySelector('.xfm-share-toast');
+    if(!t){t=document.createElement('div');t.className='xfm-share-toast';document.body.appendChild(t);}
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);
+  }
+  function legacyCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-share-copy]');
+    if(!el)return;
+    e.preventDefault();
+    var url=el.getAttribute('data-share-url')||location.href;
+    var done=function(){toast(el.getAttribute('data-share-msg')||'已复制');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){legacyCopy(url);done();});
+    }else{legacyCopy(url);done();}
+  });
+})();
+</script>

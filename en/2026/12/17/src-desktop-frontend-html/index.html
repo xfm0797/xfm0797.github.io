@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  
+  
+  <title>Source notes D15 | frontend/index.html: five dialogs hold the whole desktop interface · XFMpress</title>
+  <meta name="description" content="Reading index.html — the frameless title bar and custom window buttons, the environment banner's three states, the four tabs in site management including the content delete button, the one-click deploy dialog with its two deploy forms, the editor dialog, and how element ids form a third contract alongside Go and JS.">
+  <meta name="theme-color" content="#425aef">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/favicon-512.png">
+  <meta property="og:site_name" content="XFMpress">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Source notes D15 | frontend/index.html: five dialogs hold the whole desktop interface · XFMpress">
+  <meta property="og:description" content="Reading index.html — the frameless title bar and custom window buttons, the environment banner's three states, the four tabs in site management including the content delete button, the one-click deploy dialog with its two deploy forms, the editor dialog, and how element ids form a third contract alongside Go and JS.">
+  <meta property="og:url" content="https://xfm0797.github.io/en/2026/12/17/src-desktop-frontend-html/">
+  <meta property="og:image" content="https://xfm0797.github.io/assets/cover-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="XFMpress" href="/feed.xml">
+  
+  <link rel="alternate" hreflang="en" href="https://xfm0797.github.io/en/2026/12/17/src-desktop-frontend-html/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xfm0797.github.io/2026/12/17/src-desktop-frontend-html/">
+  
+  <link rel="stylesheet" href="/assets/style.css">
+  
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+<style>
+.xfm-share{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--border,#e6e6e6)}
+.xfm-share-label{font-size:.88rem;color:var(--muted,#888)}
+.xfm-share a{display:inline-block;padding:.22rem .85rem;border:1px solid var(--border,#d9d9d9);border-radius:999px;font-size:.85rem;line-height:1.5;color:inherit;text-decoration:none;transition:color .15s,border-color .15s}
+.xfm-share a:hover{color:var(--c);border-color:var(--c)}
+.xfm-share-toast{position:fixed;left:50%;bottom:2.5rem;transform:translateX(-50%);background:#333;color:#fff;padding:.4rem 1rem;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999}
+.xfm-share-toast.show{opacity:.92}
+@media (prefers-color-scheme:dark){.xfm-share{border-top-color:var(--border,#333)}.xfm-share a{border-color:var(--border,#3a3a3a)}}
+</style>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <header class="site-nav" id="site-nav">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="/">
+      <span class="nav-avatar" aria-hidden="true">xfm</span>
+      <span class="nav-title">XFMpress</span>
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="/en/">Home</a>
+      <a href="/en/categories/">Categories</a>
+      <a href="/en/archives/">Archives</a>
+      <a href="/en/about/">About</a>
+      <a href="/en/friends/">Friends</a>
+      
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="nav-menu-btn" type="button" aria-label="菜单" aria-controls="nav-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="nav-icon-btn" type="button" data-search-open aria-label="搜索" title="搜索（Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <a class="nav-icon-btn nav-lang-btn" href="/2026/12/17/src-desktop-frontend-html/" title="切换到中文"><span class="nav-lang-text">中文</span></a>
+      <button class="nav-icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-drawer" id="nav-drawer">
+    <a href="/en/">Home</a>
+    <a href="/en/categories/">Categories</a>
+    <a href="/en/archives/">Archives</a>
+    <a href="/en/about/">About</a>
+    <a href="/en/friends/">Friends</a>
+    
+  </nav>
+</header>
+
+
+  <main class="site-main">
+    
+<article class="post-page">
+  
+  <header class="post-hero" style="background-image:url('/assets/cover-default.png')">
+    <div class="post-hero-mask">
+      <div class="post-hero-crumbs">
+        <a href="/categories/code-notes/">code-notes</a>
+        <span>Published on 2026-12-17</span>
+      </div>
+      <h1 class="post-hero-title">Source notes D15 | frontend/index.html: five dialogs hold the whole desktop interface</h1>
+      <div class="post-hero-meta">
+        
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          14 min read
+        </span>
+        <a class="meta-chip" href="/tags/xfm desktop/"># xfm desktop</a><a class="meta-chip" href="/tags/source/"># source</a><a class="meta-chip" href="/tags/code-notes/"># code-notes</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    <div class="post-content-wrap">
+      <div class="post-content-card">
+        <div class="prose"><p><code>frontend/index.html</code> is the desktop app's only page: 224 lines, zero frameworks, zero build. It splits the interface into six parts: <strong>a custom title bar + home (hero / environment banner / stats / site cards) + a bottom command-output drawer + five <code>&lt;dialog&gt;</code> elements (settings, prompt, site management, one-click deploy, editor)</strong>.</p>
+<h2 id="what-it-depends-on">What it depends on</h2>
+<div class="code-block"><pre class="language-html"><code><span class="hl-p">&lt;</span><span class="hl-k">link</span> <span class="hl-a">rel</span>=<span class="hl-s">&quot;stylesheet&quot;</span> <span class="hl-a">href</span>=<span class="hl-s">&quot;/style.css&quot;</span><span class="hl-p">&gt;</span>
+...
+<span class="hl-p">&lt;</span><span class="hl-k">script</span> <span class="hl-a">src</span>=<span class="hl-s">&quot;/app.js&quot;</span><span class="hl-p">&gt;</span><span class="hl-p">&lt;/</span><span class="hl-k">script</span><span class="hl-p">&gt;</span></code></pre></div>
+<p>Just two external resources, both absolute paths. Wails's <code>AssetServer</code> and <code>ui.Handler()</code> both mount the frontend at the root; using <code>/style.css</code> rather than a relative path avoids misresolution under <code>/foo/</code>-like paths.</p>
+<h2 id="design-decisions">Design decisions</h2>
+<ol><li><strong>Native <code>&lt;dialog&gt;</code> instead of a hand-written overlay.</strong> Focus trapping, Esc to close, <code>::backdrop</code>, top-layer <code>showModal()</code> — the browser does it all. All five dialogs use <code>&lt;form method=&quot;dialog&quot;&gt;</code>, where each button's <code>value</code> becomes <code>dialog.returnValue</code>; JS listens for <code>close</code> and decides from <code>returnValue === 'ok'</code> / <code>'save'</code> whether to act.</li><li><strong>One page with visibility switches.</strong> The four tabs in site management are not routes but four <code>&lt;section class=&quot;tab-panel&quot; data-panel=&quot;...&quot;&gt;</code> elements, and <code>switchTab</code> in JS toggles <code>hidden</code>.</li><li><strong>Templates are rendered by JS.</strong> Site cards, file lists, installed package lists and stats are empty containers (<code>#siteGrid</code>, <code>#fileList</code>, <code>#themeList</code>, <code>#stats</code>) filled with HTML strings via <code>innerHTML</code>. The HTML file supplies <strong>the skeleton and fixed forms</strong>.</li><li><strong>Ids are the only contract.</strong> <code>app.js</code> grabs elements with <code>$('xxx')</code> everywhere, with no <code>data-*</code> abstraction; changing an id changes the interface and both sides must move together.</li></ol>
+<h2 id="key-code">Key code</h2>
+<h3 id="1-custom-title-bar-and-window-buttons">1. Custom title bar and window buttons</h3>
+<div class="code-block"><pre class="language-html"><code><span class="hl-p">&lt;</span><span class="hl-k">header</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;topbar&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;topbar&quot;</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-k">div</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;brand&quot;</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">div</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;brand-mark&quot;</span><span class="hl-p">&gt;</span>xfm<span class="hl-p">&lt;/</span><span class="hl-k">div</span><span class="hl-p">&gt;</span>
+    ...
+  <span class="hl-p">&lt;/</span><span class="hl-k">div</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-k">div</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;topbar-right&quot;</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">span</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;version-chip&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;versionChip&quot;</span><span class="hl-p">&gt;</span>检测中…<span class="hl-p">&lt;/</span><span class="hl-k">span</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">button</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;icon-btn&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;settingsBtn&quot;</span> <span class="hl-a">title</span>=<span class="hl-s">&quot;设置&quot;</span><span class="hl-p">&gt;</span>⚙<span class="hl-p">&lt;/</span><span class="hl-k">button</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">button</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;icon-btn&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;refreshBtn&quot;</span> <span class="hl-a">title</span>=<span class="hl-s">&quot;刷新&quot;</span><span class="hl-p">&gt;</span>↻<span class="hl-p">&lt;/</span><span class="hl-k">button</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">button</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;icon-btn website-btn&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;websiteBtn&quot;</span> <span class="hl-a">title</span>=<span class="hl-s">&quot;官方网站 · xfm.loc.cc&quot;</span> ...<span class="hl-p">&gt;</span>...<span class="hl-p">&lt;/</span><span class="hl-k">button</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">div</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;window-controls&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;windowControls&quot;</span> hidden<span class="hl-p">&gt;</span>
+      <span class="hl-p">&lt;</span><span class="hl-k">button</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;win-btn&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;winMin&quot;</span> <span class="hl-a">title</span>=<span class="hl-s">&quot;最小化&quot;</span><span class="hl-p">&gt;</span>─<span class="hl-p">&lt;/</span><span class="hl-k">button</span><span class="hl-p">&gt;</span>
+      <span class="hl-p">&lt;</span><span class="hl-k">button</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;win-btn&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;winMax&quot;</span> <span class="hl-a">title</span>=<span class="hl-s">&quot;最大化 / 还原&quot;</span><span class="hl-p">&gt;</span>□<span class="hl-p">&lt;/</span><span class="hl-k">button</span><span class="hl-p">&gt;</span>
+      <span class="hl-p">&lt;</span><span class="hl-k">button</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;win-btn close&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;winClose&quot;</span> <span class="hl-a">title</span>=<span class="hl-s">&quot;关闭&quot;</span><span class="hl-p">&gt;</span>×<span class="hl-p">&lt;/</span><span class="hl-k">button</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;/</span><span class="hl-k">div</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;/</span><span class="hl-k">div</span><span class="hl-p">&gt;</span>
+<span class="hl-p">&lt;/</span><span class="hl-k">header</span><span class="hl-p">&gt;</span></code></pre></div>
+<p><code>#windowControls</code> starts <code>hidden</code>; <code>setupWindowControls()</code> in <code>app.js</code> adds the <code>body.frameless</code> class and unhides it once a Wails runtime (<code>window.runtime</code> or the binding object) is detected. Opened in a browser through the HTTP debug mode there are no window controls and the three buttons stay hidden — the same file serves both modes.</p>
+<h3 id="2-home-hero-one-click-deploy-next-to-new-site">2. Home hero: &quot;One-click deploy&quot; next to &quot;New site&quot;</h3>
+<div class="code-block"><pre class="language-html"><code><span class="hl-p">&lt;</span><span class="hl-k">section</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;hero&quot;</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-k">div</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">h1</span><span class="hl-p">&gt;</span>我的站点<span class="hl-p">&lt;/</span><span class="hl-k">h1</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">p</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;workspaceLabel&quot;</span><span class="hl-p">&gt;</span>工作区：—<span class="hl-p">&lt;/</span><span class="hl-k">p</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;/</span><span class="hl-k">div</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-k">div</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;hero-actions&quot;</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">button</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;primary-btn&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;createBtn&quot;</span><span class="hl-p">&gt;</span>＋ 新建站点<span class="hl-p">&lt;/</span><span class="hl-k">button</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">button</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;ghost-btn deploy-btn&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;quickDeployBtn&quot;</span>
+      <span class="hl-a">title</span>=<span class="hl-s">&quot;按站点管理里保存的部署配置，一键构建并发布站点&quot;</span><span class="hl-p">&gt;</span>一键部署<span class="hl-p">&lt;/</span><span class="hl-k">button</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;/</span><span class="hl-k">div</span><span class="hl-p">&gt;</span>
+<span class="hl-p">&lt;/</span><span class="hl-k">section</span><span class="hl-p">&gt;</span></code></pre></div>
+<p><code>hero-actions</code> is the wrapper added in v1.1.0 to hold two buttons; <code>.deploy-btn</code> in <code>style.css</code> uses an outline plus a soft shadow to read as a secondary primary action — it does not fight &quot;New site&quot; but is still clearly clickable.</p>
+<h3 id="3-environment-banner-three-states-one-container">3. Environment banner: three states, one container</h3>
+<div class="code-block"><pre class="language-html"><code><span class="hl-p">&lt;</span><span class="hl-k">section</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;env-banner&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;envBanner&quot;</span> hidden<span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-k">span</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;env-dot&quot;</span><span class="hl-p">&gt;</span><span class="hl-p">&lt;/</span><span class="hl-k">span</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-k">div</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;env-text&quot;</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">strong</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;envTitle&quot;</span><span class="hl-p">&gt;</span>运行环境<span class="hl-p">&lt;/</span><span class="hl-k">strong</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">span</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;envDetail&quot;</span><span class="hl-p">&gt;</span><span class="hl-p">&lt;/</span><span class="hl-k">span</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;/</span><span class="hl-k">div</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-k">button</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;ghost-btn small&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;envAction&quot;</span> hidden<span class="hl-p">&gt;</span>重新检测<span class="hl-p">&lt;/</span><span class="hl-k">button</span><span class="hl-p">&gt;</span>
+<span class="hl-p">&lt;/</span><span class="hl-k">section</span><span class="hl-p">&gt;</span></code></pre></div>
+<p>This single element covers all three states — busy / warning / error — with <code>renderEnv()</code> switching <code>className</code> and the <code>#envTitle</code> / <code>#envDetail</code> text; <code>#envAction</code> reads &quot;知道了&quot; for a warning and &quot;重新检测&quot; for an error, rewritten by JS while HTML only holds the placeholder.</p>
+<h3 id="4-site-management-four-tabs">4. Site management: four tabs</h3>
+<div class="code-block"><pre class="language-html"><code><span class="hl-p">&lt;</span><span class="hl-k">div</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;tabs&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;manageTabs&quot;</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-k">button</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;tab active&quot;</span> <span class="hl-a">data-tab</span>=<span class="hl-s">&quot;packages&quot;</span><span class="hl-p">&gt;</span>主题 / 插件<span class="hl-p">&lt;/</span><span class="hl-k">button</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-k">button</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;tab&quot;</span> <span class="hl-a">data-tab</span>=<span class="hl-s">&quot;settings&quot;</span><span class="hl-p">&gt;</span>站点设置<span class="hl-p">&lt;/</span><span class="hl-k">button</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-k">button</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;tab&quot;</span> <span class="hl-a">data-tab</span>=<span class="hl-s">&quot;content&quot;</span><span class="hl-p">&gt;</span>内容编辑<span class="hl-p">&lt;/</span><span class="hl-k">button</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-k">button</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;tab&quot;</span> <span class="hl-a">data-tab</span>=<span class="hl-s">&quot;deploy&quot;</span><span class="hl-p">&gt;</span>部署设置<span class="hl-p">&lt;/</span><span class="hl-k">button</span><span class="hl-p">&gt;</span>
+<span class="hl-p">&lt;/</span><span class="hl-k">div</span><span class="hl-p">&gt;</span>
+
+<span class="hl-p">&lt;</span><span class="hl-k">section</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;tab-panel&quot;</span> <span class="hl-a">data-panel</span>=<span class="hl-s">&quot;content&quot;</span> hidden<span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-k">div</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;panel-actions&quot;</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">button</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;primary-btn&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;newFromManage&quot;</span><span class="hl-p">&gt;</span>＋ 新建文章 / 页面<span class="hl-p">&lt;/</span><span class="hl-k">button</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">button</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;ghost-btn&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;reloadFiles&quot;</span><span class="hl-p">&gt;</span>刷新列表<span class="hl-p">&lt;/</span><span class="hl-k">button</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;/</span><span class="hl-k">div</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-k">div</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;file-list&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;fileList&quot;</span><span class="hl-p">&gt;</span><span class="hl-p">&lt;/</span><span class="hl-k">div</span><span class="hl-p">&gt;</span>
+<span class="hl-p">&lt;/</span><span class="hl-k">section</span><span class="hl-p">&gt;</span>
+
+<span class="hl-p">&lt;</span><span class="hl-k">section</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;tab-panel&quot;</span> <span class="hl-a">data-panel</span>=<span class="hl-s">&quot;deploy&quot;</span> hidden<span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-k">div</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;deploy-form&quot;</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">label</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;setting-row&quot;</span><span class="hl-p">&gt;</span>部署方式
+      <span class="hl-p">&lt;</span><span class="hl-k">select</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;deployType&quot;</span><span class="hl-p">&gt;</span>
+        <span class="hl-p">&lt;</span><span class="hl-k">option</span> <span class="hl-a">value</span>=<span class="hl-s">&quot;&quot;</span><span class="hl-p">&gt;</span>未配置（关闭部署）<span class="hl-p">&lt;/</span><span class="hl-k">option</span><span class="hl-p">&gt;</span>
+        <span class="hl-p">&lt;</span><span class="hl-k">option</span> <span class="hl-a">value</span>=<span class="hl-s">&quot;git&quot;</span><span class="hl-p">&gt;</span>git · 推送到远程分支（GitHub Pages 等）<span class="hl-p">&lt;/</span><span class="hl-k">option</span><span class="hl-p">&gt;</span>
+        <span class="hl-p">&lt;</span><span class="hl-k">option</span> <span class="hl-a">value</span>=<span class="hl-s">&quot;local&quot;</span><span class="hl-p">&gt;</span>local · 同步到本地目录<span class="hl-p">&lt;/</span><span class="hl-k">option</span><span class="hl-p">&gt;</span>
+      <span class="hl-p">&lt;/</span><span class="hl-k">select</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;/</span><span class="hl-k">label</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">div</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;deployGitFields&quot;</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;deploy-fields&quot;</span><span class="hl-p">&gt;</span> ... repo / branch / message ... <span class="hl-p">&lt;/</span><span class="hl-k">div</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">div</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;deployLocalFields&quot;</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;deploy-fields&quot;</span> hidden<span class="hl-p">&gt;</span> ... dest / keep ... <span class="hl-p">&lt;/</span><span class="hl-k">div</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;/</span><span class="hl-k">div</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-k">p</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;hint&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;deployHint&quot;</span><span class="hl-p">&gt;</span><span class="hl-p">&lt;/</span><span class="hl-k">p</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-k">div</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;panel-actions&quot;</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">button</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;primary-btn&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;saveDeploy&quot;</span><span class="hl-p">&gt;</span>保存部署设置<span class="hl-p">&lt;/</span><span class="hl-k">button</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">button</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;ghost-btn&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;deployNowBtn&quot;</span><span class="hl-p">&gt;</span>保存并立即部署<span class="hl-p">&lt;/</span><span class="hl-k">button</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;/</span><span class="hl-k">div</span><span class="hl-p">&gt;</span>
+<span class="hl-p">&lt;/</span><span class="hl-k">section</span><span class="hl-p">&gt;</span></code></pre></div>
+<p>The deploy tab puts both git and local input groups in the page and switches them with <code>hidden</code> on <code>#deployGitFields</code> / <code>#deployLocalFields</code>; the change is driven by <code>toggleDeployFields()</code> on the <code>deployType</code> <code>change</code> event. No dynamic DOM creation, so populating the form is just assignment by id.</p>
+<p>The file list in the content tab is generated by JS; <strong>each row has two buttons on the right</strong>: <code>data-action=&quot;file-edit&quot;</code> (&quot;edit&quot;) and, new in v1.1.0, <code>data-action=&quot;file-delete&quot;</code> (&quot;delete&quot;), the latter carrying <code>data-title</code> so the confirmation dialog can name the post.</p>
+<h3 id="5-one-click-deploy-dialog">5. One-click deploy dialog</h3>
+<div class="code-block"><pre class="language-html"><code><span class="hl-p">&lt;</span><span class="hl-k">dialog</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;deployDialog&quot;</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-k">form</span> <span class="hl-a">method</span>=<span class="hl-s">&quot;dialog&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;deployForm&quot;</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">h2</span><span class="hl-p">&gt;</span>一键部署<span class="hl-p">&lt;/</span><span class="hl-k">h2</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">label</span><span class="hl-p">&gt;</span>选择站点<span class="hl-p">&lt;</span><span class="hl-k">select</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;deploySite&quot;</span><span class="hl-p">&gt;</span><span class="hl-p">&lt;/</span><span class="hl-k">select</span><span class="hl-p">&gt;</span><span class="hl-p">&lt;/</span><span class="hl-k">label</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">p</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;dialog-note&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;deployTargetNote&quot;</span><span class="hl-p">&gt;</span>—<span class="hl-p">&lt;/</span><span class="hl-k">p</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">label</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;check dialog-check&quot;</span><span class="hl-p">&gt;</span><span class="hl-p">&lt;</span><span class="hl-k">input</span> <span class="hl-a">type</span>=<span class="hl-s">&quot;checkbox&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;deployDryRun&quot;</span><span class="hl-p">&gt;</span> 试运行（--dry-run）：只打印计划，不推送、不改动<span class="hl-p">&lt;/</span><span class="hl-k">label</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">label</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;check dialog-check&quot;</span><span class="hl-p">&gt;</span><span class="hl-p">&lt;</span><span class="hl-k">input</span> <span class="hl-a">type</span>=<span class="hl-s">&quot;checkbox&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;deployForce&quot;</span><span class="hl-p">&gt;</span> 强制推送（--force）：部署分支为 main / master / trunk 时必须勾选<span class="hl-p">&lt;/</span><span class="hl-k">label</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">div</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;dialog-actions&quot;</span><span class="hl-p">&gt;</span>
+      <span class="hl-p">&lt;</span><span class="hl-k">button</span> <span class="hl-a">value</span>=<span class="hl-s">&quot;cancel&quot;</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;ghost-btn&quot;</span><span class="hl-p">&gt;</span>取消<span class="hl-p">&lt;/</span><span class="hl-k">button</span><span class="hl-p">&gt;</span>
+      <span class="hl-p">&lt;</span><span class="hl-k">button</span> <span class="hl-a">value</span>=<span class="hl-s">&quot;ok&quot;</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;primary-btn&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;deployConfirm&quot;</span><span class="hl-p">&gt;</span>开始部署<span class="hl-p">&lt;/</span><span class="hl-k">button</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;/</span><span class="hl-k">div</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;/</span><span class="hl-k">form</span><span class="hl-p">&gt;</span>
+<span class="hl-p">&lt;/</span><span class="hl-k">dialog</span><span class="hl-p">&gt;</span></code></pre></div>
+<p>The options in <code>&lt;select id=&quot;deploySite&quot;&gt;</code> are filled by <code>openDeployDialog()</code> from <code>state.sites</code>; <code>#deployTargetNote</code> shows the site's saved deploy target and <code>#deployConfirm</code> is disabled when none is configured — one-click deploy does not bypass site management, it reads its config.</p>
+<h3 id="6-prompt-and-editor-dialogs">6. Prompt and editor dialogs</h3>
+<div class="code-block"><pre class="language-html"><code><span class="hl-p">&lt;</span><span class="hl-k">dialog</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;promptDialog&quot;</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-k">form</span> <span class="hl-a">method</span>=<span class="hl-s">&quot;dialog&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;promptForm&quot;</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">h2</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;promptTitle&quot;</span><span class="hl-p">&gt;</span>新建<span class="hl-p">&lt;/</span><span class="hl-k">h2</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">label</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;promptLabel&quot;</span><span class="hl-p">&gt;</span>名称<span class="hl-p">&lt;</span><span class="hl-k">input</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;promptInput&quot;</span> <span class="hl-a">autocomplete</span>=<span class="hl-s">&quot;off&quot;</span><span class="hl-p">&gt;</span><span class="hl-p">&lt;/</span><span class="hl-k">label</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">label</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;promptSelectWrap&quot;</span> hidden<span class="hl-p">&gt;</span>类型
+      <span class="hl-p">&lt;</span><span class="hl-k">select</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;promptSelect&quot;</span><span class="hl-p">&gt;</span>
+        <span class="hl-p">&lt;</span><span class="hl-k">option</span> <span class="hl-a">value</span>=<span class="hl-s">&quot;post&quot;</span><span class="hl-p">&gt;</span>文章（post）<span class="hl-p">&lt;/</span><span class="hl-k">option</span><span class="hl-p">&gt;</span>
+        <span class="hl-p">&lt;</span><span class="hl-k">option</span> <span class="hl-a">value</span>=<span class="hl-s">&quot;page&quot;</span><span class="hl-p">&gt;</span>页面（page）<span class="hl-p">&lt;/</span><span class="hl-k">option</span><span class="hl-p">&gt;</span>
+        <span class="hl-p">&lt;</span><span class="hl-k">option</span> <span class="hl-a">value</span>=<span class="hl-s">&quot;draft&quot;</span><span class="hl-p">&gt;</span>草稿（draft）<span class="hl-p">&lt;/</span><span class="hl-k">option</span><span class="hl-p">&gt;</span>
+      <span class="hl-p">&lt;/</span><span class="hl-k">select</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;/</span><span class="hl-k">label</span><span class="hl-p">&gt;</span>
+    ...
+  <span class="hl-p">&lt;/</span><span class="hl-k">form</span><span class="hl-p">&gt;</span>
+<span class="hl-p">&lt;/</span><span class="hl-k">dialog</span><span class="hl-p">&gt;</span>
+
+<span class="hl-p">&lt;</span><span class="hl-k">dialog</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;editorDialog&quot;</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;editor-dialog&quot;</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-k">div</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;editor-head&quot;</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">div</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;editor-name&quot;</span><span class="hl-p">&gt;</span><span class="hl-p">&lt;</span><span class="hl-k">strong</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;editorName&quot;</span><span class="hl-p">&gt;</span><span class="hl-p">&lt;/</span><span class="hl-k">strong</span><span class="hl-p">&gt;</span><span class="hl-p">&lt;</span><span class="hl-k">span</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;editorStatus&quot;</span><span class="hl-p">&gt;</span><span class="hl-p">&lt;/</span><span class="hl-k">span</span><span class="hl-p">&gt;</span><span class="hl-p">&lt;/</span><span class="hl-k">div</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;</span><span class="hl-k">div</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;editor-actions&quot;</span><span class="hl-p">&gt;</span>
+      <span class="hl-p">&lt;</span><span class="hl-k">button</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;ghost-btn&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;editorClose&quot;</span><span class="hl-p">&gt;</span>关闭<span class="hl-p">&lt;/</span><span class="hl-k">button</span><span class="hl-p">&gt;</span>
+      <span class="hl-p">&lt;</span><span class="hl-k">button</span> <span class="hl-a">class</span>=<span class="hl-s">&quot;primary-btn&quot;</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;editorSave&quot;</span><span class="hl-p">&gt;</span>保存 (Ctrl+S)<span class="hl-p">&lt;/</span><span class="hl-k">button</span><span class="hl-p">&gt;</span>
+    <span class="hl-p">&lt;/</span><span class="hl-k">div</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;/</span><span class="hl-k">div</span><span class="hl-p">&gt;</span>
+  <span class="hl-p">&lt;</span><span class="hl-k">textarea</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;editorArea&quot;</span> <span class="hl-a">spellcheck</span>=<span class="hl-s">&quot;false&quot;</span> <span class="hl-a">wrap</span>=<span class="hl-s">&quot;off&quot;</span><span class="hl-p">&gt;</span><span class="hl-p">&lt;/</span><span class="hl-k">textarea</span><span class="hl-p">&gt;</span>
+<span class="hl-p">&lt;/</span><span class="hl-k">dialog</span><span class="hl-p">&gt;</span></code></pre></div>
+<p><code>promptDialog</code> is reused for both &quot;new site&quot; and &quot;new post / page&quot;: the first hides <code>#promptSelectWrap</code> and asks only for a name, the second shows the type dropdown. The <code>promptLabel</code> markup is slightly unusual — in <code>&lt;label&gt;名称&lt;input&gt;&lt;/label&gt;</code> the first child is a text node, and JS sets its <code>textContent</code> via <code>$('promptLabel').firstChild.textContent = label</code>; that is why the label text must sit directly inside the label rather than inside a <code>&lt;span&gt;</code>.</p>
+<h2 id="details-that-are-easy-to-miss">Details that are easy to miss</h2>
+<ul class="md-list"><li><strong><code>autocomplete=&quot;off&quot;</code> on nearly every input.</strong> A desktop WebView remembers past entries and pops a dropdown, which gets in the way for paths and titles.</li><li><strong><code>editorArea</code> uses <code>wrap=&quot;off&quot;</code>.</strong> Long Markdown lines do not wrap, giving a horizontally scrolling editor with the monospace font from CSS; <code>spellcheck=&quot;false&quot;</code> avoids red squiggles all over Chinese paragraphs.</li><li><strong>The cancel button inside <code>&lt;form method=&quot;dialog&quot;&gt;</code> must say <code>value=&quot;cancel&quot;</code>.</strong> Without it <code>returnValue</code> is an empty string; <code>this.returnValue !== 'ok'</code> still protects the prompt and deploy dialogs, but <code>settingsDialog</code> checks <code>!== 'save'</code>, so omitting the value would make cancel trigger a save.</li><li><strong><code>#logDrawer</code> is not inside a dialog</strong> but a fixed <code>&lt;div class=&quot;drawer&quot;&gt;</code> at the bottom: command output must stay visible while a dialog is open, and <code>z-index: 20</code> lifts it above.</li><li><strong>No CSP meta.</strong> Relative assets suffice in Wails production mode; <code>style.css</code> uses <code>color-mix()</code> and <code>backdrop-filter</code>, which rely on the system WebView version (WebView2 and WKWebView both support them).</li></ul>
+<h2 id="further-reading">Further reading</h2>
+<ul class="md-list"><li><a href="/en/2026/12/17/src-desktop-frontend-css/">Source notes D16 | frontend/style.css</a></li><li><a href="/en/2026/12/17/src-desktop-frontend-js/">Source notes D17 | frontend/app.js</a></li><li><a href="/en/2026/12/17/xfmpress-desktop/">XFM Desktop guide</a></li></ul></div>
+      </div>
+
+      
+      <section class="xfm-share" data-share-networks="weibo,wechat,qq,qzone,twitter,telegram,copy" aria-label="分享"><span class="xfm-share-label">Share to</span><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-desktop-frontend-html%2F&amp;title=Source%20notes%20D15%20%7C%20frontend%2Findex.html%3A%20five%20dialogs%20hold%20the%20whole%20desktop%20interface" style="--c:#e6162d" target="_blank" rel="noopener" title="Share to Weibo"><span>Weibo</span></a>
+<a href="#" style="--c:#07c160" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/17/src-desktop-frontend-html/" data-share-msg="Link copied — paste it in WeChat to share" title="微信"><span>WeChat</span></a>
+<a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-desktop-frontend-html%2F&amp;title=Source%20notes%20D15%20%7C%20frontend%2Findex.html%3A%20five%20dialogs%20hold%20the%20whole%20desktop%20interface&amp;summary=" style="--c:#12b7f5" target="_blank" rel="noopener" title="Share to QQ"><span>QQ</span></a>
+<a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-desktop-frontend-html%2F&amp;title=Source%20notes%20D15%20%7C%20frontend%2Findex.html%3A%20five%20dialogs%20hold%20the%20whole%20desktop%20interface" style="--c:#f5b60d" target="_blank" rel="noopener" title="Share to Qzone"><span>Qzone</span></a>
+<a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-desktop-frontend-html%2F&amp;text=Source%20notes%20D15%20%7C%20frontend%2Findex.html%3A%20five%20dialogs%20hold%20the%20whole%20desktop%20interface" style="--c:#1da1f2" target="_blank" rel="noopener" title="Share to X"><span>X</span></a>
+<a href="https://t.me/share/url?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-desktop-frontend-html%2F&amp;text=Source%20notes%20D15%20%7C%20frontend%2Findex.html%3A%20five%20dialogs%20hold%20the%20whole%20desktop%20interface" style="--c:#26a5e4" target="_blank" rel="noopener" title="Share to Telegram"><span>Telegram</span></a>
+<a href="#" style="--c:#5f6368" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/17/src-desktop-frontend-html/" data-share-msg="Link copied" title="复制链接"><span>Copy link</span></a></section>
+      <nav class="post-pn">
+        <a class="pn-card prev" href="/en/2026/12/17/src-desktop-frontend-js/"><span class="pn-label">Previous</span><span class="pn-title">Source notes D17 | frontend/app.js: one frontend, two transports, all the interactions of five dialogs</span></a>
+        
+        <a class="pn-card next" href="/en/2026/12/17/src-desktop-frontend-css/"><span class="pn-label">Next</span><span class="pn-title">Source notes D16 | frontend/style.css: one set of variables, light and dark skins, and the frameless drag declaration</span></a>
+        
+      </nav>
+
+      
+
+      
+      
+      <section class="post-comments" id="comments">
+        <h2 class="section-title">Comments</h2>
+        <div class="post-comments-body" id="waline" data-xfm-comments></div>
+      </section>
+      
+    </div>
+
+    
+    <aside class="post-toc-wrap">
+      
+<nav class="toc" id="toc" aria-label="Table of contents">
+  <div class="toc-title">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    On This Page
+  </div>
+  <ul>
+    <li class="toc-h2"><a href="#what-it-depends-on">What it depends on</a></li>
+    <li class="toc-h2"><a href="#design-decisions">Design decisions</a></li>
+    <li class="toc-h2"><a href="#key-code">Key code</a></li>
+    <li class="toc-h3"><a href="#1-custom-title-bar-and-window-buttons">1. Custom title bar and window buttons</a></li>
+    <li class="toc-h3"><a href="#2-home-hero-one-click-deploy-next-to-new-site">2. Home hero: &quot;One-click deploy&quot; next to &quot;New site&quot;</a></li>
+    <li class="toc-h3"><a href="#3-environment-banner-three-states-one-container">3. Environment banner: three states, one container</a></li>
+    <li class="toc-h3"><a href="#4-site-management-four-tabs">4. Site management: four tabs</a></li>
+    <li class="toc-h3"><a href="#5-one-click-deploy-dialog">5. One-click deploy dialog</a></li>
+    <li class="toc-h3"><a href="#6-prompt-and-editor-dialogs">6. Prompt and editor dialogs</a></li>
+    <li class="toc-h2"><a href="#details-that-are-easy-to-miss">Details that are easy to miss</a></li>
+    <li class="toc-h2"><a href="#further-reading">Further reading</a></li>
+    
+  </ul>
+</nav>
+
+
+    </aside>
+    
+  </div>
+<script type="module">import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';init({"el":"#waline","serverURL":"https://waline.xfm.qzz.io","path":"/en/2026/12/17/src-desktop-frontend-html/","lang":"en","dark":"html[data-theme=\"dark\"]","requiredMeta":["nick","mail"],"login":"enable","commentSorting":"newest"});</script>
+
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-icons">
+      <a href="/feed.xml" aria-label="RSS" title="RSS 订阅">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 11a9 9 0 0 1 9 9h3A12 12 0 0 0 4 8v3zm0-7a16 16 0 0 1 16 16h3A19 19 0 0 0 4 1v3zm2 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+      </a>
+      <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      </a>
+    </div>
+    <p class="copyright">© XFMpress · xfm</p>
+    <p class="powered">Powered by <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener">xfmpress</a> <span class="powered-version">0.4.27</span></p>
+  </div>
+</footer>
+
+
+  <button class="back-top" id="back-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="img-mask" id="img-mask" aria-hidden="true"><img src="" alt=""></div>
+
+  <script src="/assets/main.js" defer></script>
+  <script src="/assets/search.js" defer data-index="/search.json"></script>
+  <script>
+    (function(){
+      var k='xfm-theme', r=document.documentElement;
+      var s=localStorage.getItem(k);
+      if(s) r.dataset.theme=s;
+      else if(window.matchMedia('(prefers-color-scheme: dark)').matches) r.dataset.theme='dark';
+    })();
+  </script>
+</body>
+</html>
+<script>
+(function(){
+  function toast(msg){
+    var t=document.querySelector('.xfm-share-toast');
+    if(!t){t=document.createElement('div');t.className='xfm-share-toast';document.body.appendChild(t);}
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);
+  }
+  function legacyCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-share-copy]');
+    if(!el)return;
+    e.preventDefault();
+    var url=el.getAttribute('data-share-url')||location.href;
+    var done=function(){toast(el.getAttribute('data-share-msg')||'已复制');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){legacyCopy(url);done();});
+    }else{legacyCopy(url);done();}
+  });
+})();
+</script>

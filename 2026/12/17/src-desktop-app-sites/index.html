@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  
+  
+  <title>源码注释 D08｜internal/app/sites.go：在工作区里发现站点 · XFMpress</title>
+  <meta name="description" content="拆解 sites.go：HasConfig 如何识别四种配置文件加 package.json 的 xfm 字段、Discover 为什么只扫一级子目录并跳过点目录与 node_modules、Inspect 如何用两条正则取出标题和主题、以及「内容数」与「最近构建时间」的统计方式。">
+  <meta name="theme-color" content="#425aef">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/favicon-512.png">
+  <meta property="og:site_name" content="XFMpress">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="源码注释 D08｜internal/app/sites.go：在工作区里发现站点 · XFMpress">
+  <meta property="og:description" content="拆解 sites.go：HasConfig 如何识别四种配置文件加 package.json 的 xfm 字段、Discover 为什么只扫一级子目录并跳过点目录与 node_modules、Inspect 如何用两条正则取出标题和主题、以及「内容数」与「最近构建时间」的统计方式。">
+  <meta property="og:url" content="https://xfm0797.github.io/2026/12/17/src-desktop-app-sites/">
+  <meta property="og:image" content="https://xfm0797.github.io/assets/cover-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="XFMpress" href="/feed.xml">
+  
+  <link rel="alternate" hreflang="zh-CN" href="https://xfm0797.github.io/2026/12/17/src-desktop-app-sites/">
+  <link rel="alternate" hreflang="en" href="https://xfm0797.github.io/en/2026/12/17/src-desktop-app-sites/">
+  
+  <link rel="stylesheet" href="/assets/style.css">
+  
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+<style>
+.xfm-share{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--border,#e6e6e6)}
+.xfm-share-label{font-size:.88rem;color:var(--muted,#888)}
+.xfm-share a{display:inline-block;padding:.22rem .85rem;border:1px solid var(--border,#d9d9d9);border-radius:999px;font-size:.85rem;line-height:1.5;color:inherit;text-decoration:none;transition:color .15s,border-color .15s}
+.xfm-share a:hover{color:var(--c);border-color:var(--c)}
+.xfm-share-toast{position:fixed;left:50%;bottom:2.5rem;transform:translateX(-50%);background:#333;color:#fff;padding:.4rem 1rem;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999}
+.xfm-share-toast.show{opacity:.92}
+@media (prefers-color-scheme:dark){.xfm-share{border-top-color:var(--border,#333)}.xfm-share a{border-color:var(--border,#3a3a3a)}}
+</style>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <header class="site-nav" id="site-nav">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="/">
+      <span class="nav-avatar" aria-hidden="true">xfm</span>
+      <span class="nav-title">XFMpress</span>
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="/">首页</a>
+      <a href="/categories/">分类</a>
+      <a href="/archives/">归档</a>
+      <a href="/about/">关于</a>
+      <a href="/friends/">友链</a>
+      
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="nav-menu-btn" type="button" aria-label="菜单" aria-controls="nav-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="nav-icon-btn" type="button" data-search-open aria-label="搜索" title="搜索（Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <a class="nav-icon-btn nav-lang-btn" href="/en/2026/12/17/src-desktop-app-sites/" title="Switch to English"><span class="nav-lang-text">EN</span></a>
+      <button class="nav-icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-drawer" id="nav-drawer">
+    <a href="/">首页</a>
+    <a href="/categories/">分类</a>
+    <a href="/archives/">归档</a>
+    <a href="/about/">关于</a>
+    <a href="/friends/">友链</a>
+    
+  </nav>
+</header>
+
+
+  <main class="site-main">
+    
+<article class="post-page">
+  
+  <header class="post-hero" style="background-image:url('/assets/cover-default.png')">
+    <div class="post-hero-mask">
+      <div class="post-hero-crumbs">
+        <a href="/categories/代码注释/">代码注释</a>
+        <span>发布于 2026-12-17</span>
+      </div>
+      <h1 class="post-hero-title">源码注释 D08｜internal/app/sites.go：在工作区里发现站点</h1>
+      <div class="post-hero-meta">
+        
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          5 分钟阅读
+        </span>
+        <a class="meta-chip" href="/tags/xfm desktop/"># xfm desktop</a><a class="meta-chip" href="/tags/源码/"># 源码</a><a class="meta-chip" href="/tags/代码注释/"># 代码注释</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    <div class="post-content-wrap">
+      <div class="post-content-card">
+        <div class="prose"><p><code>sites.go</code> 只干一件事：<strong>把一个目录认成 xfmpress 站点，并生成首页卡片要展示的摘要</strong>。它不读完整的配置对象，也不调 CLI——首页每次刷新都会调用它，所以必须足够轻。</p>
+<h2 id="它依赖谁">它依赖谁</h2>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">type</span> Site <span class="hl-k">struct</span> {
+	Path      string <span class="hl-s">`json:&quot;path&quot;`</span>
+	Name      string <span class="hl-s">`json:&quot;name&quot;`</span>      <span class="hl-c">// 目录名</span>
+	Title     string <span class="hl-s">`json:&quot;title&quot;`</span>     <span class="hl-c">// 配置里的 title，缺省为目录名</span>
+	Theme     string <span class="hl-s">`json:&quot;theme&quot;`</span>     <span class="hl-c">// 配置里的 theme，缺省 &quot;default&quot;</span>
+	Config    string <span class="hl-s">`json:&quot;config&quot;`</span>    <span class="hl-c">// 命中的配置文件名，如 xfm.config.mjs</span>
+	Posts     int    <span class="hl-s">`json:&quot;posts&quot;`</span>     <span class="hl-c">// content/ 下 .md 数量</span>
+	HasDist   bool   <span class="hl-s">`json:&quot;hasDist&quot;`</span>   <span class="hl-c">// dist/index.html 是否存在</span>
+	LastBuild string <span class="hl-s">`json:&quot;lastBuild&quot;`</span> <span class="hl-c">// dist/index.html 的修改时间（RFC3339）</span>
+}
+
+<span class="hl-k">var</span> configFiles = []string{<span class="hl-s">&quot;xfm.config.mjs&quot;</span>, <span class="hl-s">&quot;xfm.config.js&quot;</span>, <span class="hl-s">&quot;xfm.config.cjs&quot;</span>, <span class="hl-s">&quot;xfm.config.json&quot;</span>}</code></pre></div>
+<h2 id="编写思路">编写思路</h2>
+<ol><li><strong>识别规则和引擎保持一致</strong>：<code>xfm.config.mjs / .js / .cjs / .json</code> 四个文件，外加 <code>package.json</code> 里的 <code>xfm</code> 字段（对应 <code>xfm create</code> 的几种模板）。这个列表的顺序就是优先级。</li><li><strong>只扫一层</strong>：工作区本身 + 一级子目录，不递归。站点通常就是工作区下的一个文件夹；递归会在 <code>node_modules</code>、<code>dist</code> 这类目录里浪费大量 <code>stat</code>，还可能误识别出示例工程里嵌套的站点。</li><li><strong>跳过明显不相关的目录</strong>：<code>.</code> 开头（<code>.git</code>、<code>.xfm</code>、<code>.vscode</code>）、<code>node_modules</code>、<code>dist</code>。</li><li><strong>不解析 JS</strong>：标题和主题用正则取值，不 <code>import()</code> 配置文件——首页展示不需要执行用户代码，也避免慢。</li></ol>
+<h2 id="关键代码">关键代码</h2>
+<h3 id="1-hasconfig-先看文件-再看-package-json">1. HasConfig：先看文件，再看 package.json</h3>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">func</span> HasConfig(dir string) bool {
+	<span class="hl-k">for</span> _, name := <span class="hl-k">range</span> configFiles {
+		<span class="hl-k">if</span> _, err := os.Stat(filepath.Join(dir, name)); err == <span class="hl-k">nil</span> {
+			<span class="hl-k">return</span> <span class="hl-k">true</span>
+		}
+	}
+	<span class="hl-k">var</span> pkg <span class="hl-k">struct</span> {
+		XFM json.RawMessage <span class="hl-s">`json:&quot;xfm&quot;`</span>   <span class="hl-c">// 用 RawMessage：只关心有没有、是不是非空</span>
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, <span class="hl-s">&quot;package.json&quot;</span>))
+	<span class="hl-k">if</span> err != <span class="hl-k">nil</span> || json.Unmarshal(raw, &amp;pkg) != <span class="hl-k">nil</span> {
+		<span class="hl-k">return</span> <span class="hl-k">false</span>
+	}
+	<span class="hl-k">return</span> len(pkg.XFM) &gt; <span class="hl-n">0</span>
+}</code></pre></div>
+<p><code>len(pkg.XFM) &gt; 0</code> 而不是 <code>string(pkg.XFM) != &quot;&quot;</code>：如果 <code>xfm</code> 是 <code>null</code>，<code>RawMessage</code> 是 4 个字节的 <code>null</code>，会被误判为有配置，所以后面还配了 <code>Inspect</code> 里 <code>json.Unmarshal</code> 到 <code>map[string]any</code> 的二次确认。</p>
+<h3 id="2-discover-工作区-一级子目录">2. Discover：工作区 + 一级子目录</h3>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">func</span> Discover(root string) ([]Site, error) {
+	sites := []Site{}
+	<span class="hl-k">if</span> root == <span class="hl-s">&quot;&quot;</span> {
+		<span class="hl-k">return</span> sites, <span class="hl-k">nil</span>
+	}
+	<span class="hl-k">if</span> info, err := os.Stat(root); err != <span class="hl-k">nil</span> || !info.IsDir() {
+		<span class="hl-k">return</span> sites, <span class="hl-k">nil</span>   <span class="hl-c">// 工作区不存在不算错误，返回空列表</span>
+	}
+	<span class="hl-k">if</span> site, ok := Inspect(root); ok {
+		sites = append(sites, site)   <span class="hl-c">// 工作区本身就是站点也支持</span>
+	}
+	entries, err := os.ReadDir(root)
+	<span class="hl-k">if</span> err != <span class="hl-k">nil</span> {
+		<span class="hl-k">return</span> sites, err
+	}
+	<span class="hl-k">for</span> _, entry := <span class="hl-k">range</span> entries {
+		<span class="hl-k">if</span> !entry.IsDir() {
+			<span class="hl-k">continue</span>
+		}
+		name := entry.Name()
+		<span class="hl-k">if</span> strings.HasPrefix(name, <span class="hl-s">&quot;.&quot;</span>) || name == <span class="hl-s">&quot;node_modules&quot;</span> || name == <span class="hl-s">&quot;dist&quot;</span> {
+			<span class="hl-k">continue</span>
+		}
+		<span class="hl-k">if</span> site, ok := Inspect(filepath.Join(root, name)); ok {
+			sites = append(sites, site)
+		}
+	}
+	<span class="hl-k">return</span> sites, <span class="hl-k">nil</span>
+}</code></pre></div>
+<p>工作区路径填错时返回空列表而不是报错，首页显示「还没有站点」的引导文案；只有在 <code>os.ReadDir</code> 真出错（权限不足）时才把错误抛给调用方。</p>
+<h3 id="3-inspect-摘要的每一格从哪来">3. Inspect：摘要的每一格从哪来</h3>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">func</span> Inspect(dir string) (Site, bool) {
+	<span class="hl-k">if</span> !HasConfig(dir) {
+		<span class="hl-k">return</span> Site{}, <span class="hl-k">false</span>
+	}
+	site := Site{
+		Path:  filepath.ToSlash(dir),   <span class="hl-c">// 对外统一用斜杠，Windows 路径也能在前端直接展示</span>
+		Name:  filepath.Base(dir),
+		Title: filepath.Base(dir),
+		Theme: <span class="hl-s">&quot;default&quot;</span>,
+	}
+	<span class="hl-k">for</span> _, name := <span class="hl-k">range</span> configFiles {
+		full := filepath.Join(dir, name)
+		<span class="hl-k">if</span> raw, err := os.ReadFile(full); err == <span class="hl-k">nil</span> {
+			site.Config = name
+			site.Title, site.Theme = parseConfig(string(raw), site.Title, site.Theme)
+			<span class="hl-k">break</span>
+		}
+	}
+	<span class="hl-k">if</span> site.Config == <span class="hl-s">&quot;&quot;</span> {   <span class="hl-c">// 只有 package.json 里有 xfm 字段的情况</span>
+		<span class="hl-k">if</span> raw, err := os.ReadFile(filepath.Join(dir, <span class="hl-s">&quot;package.json&quot;</span>)); err == <span class="hl-k">nil</span> {
+			site.Config = <span class="hl-s">&quot;package.json&quot;</span>
+			<span class="hl-k">var</span> pkg <span class="hl-k">struct</span> {
+				XFM <span class="hl-k">map</span>[string]any <span class="hl-s">`json:&quot;xfm&quot;`</span>
+			}
+			<span class="hl-k">if</span> json.Unmarshal(raw, &amp;pkg) == <span class="hl-k">nil</span> {
+				<span class="hl-k">if</span> title, ok := pkg.XFM[<span class="hl-s">&quot;title&quot;</span>].(string); ok &amp;&amp; title != <span class="hl-s">&quot;&quot;</span> {
+					site.Title = title
+				}
+				<span class="hl-k">if</span> theme, ok := pkg.XFM[<span class="hl-s">&quot;theme&quot;</span>].(string); ok &amp;&amp; theme != <span class="hl-s">&quot;&quot;</span> {
+					site.Theme = theme
+				}
+			}
+		}
+	}
+	site.Posts = countMarkdown(filepath.Join(dir, <span class="hl-s">&quot;content&quot;</span>))
+	<span class="hl-k">if</span> info, err := os.Stat(filepath.Join(dir, <span class="hl-s">&quot;dist&quot;</span>, <span class="hl-s">&quot;index.html&quot;</span>)); err == <span class="hl-k">nil</span> {
+		site.HasDist = <span class="hl-k">true</span>
+		site.LastBuild = info.ModTime().Format(time.RFC3339)
+	}
+	<span class="hl-k">return</span> site, <span class="hl-k">true</span>
+}</code></pre></div>
+<p>注意「是否构建过」看的是 <code>dist/index.html</code> 是否存在，而不是 <code>dist/</code> 目录——空目录或只有资源文件的半成品构建不会被当成「已构建」。</p>
+<h3 id="4-parseconfig-两条正则就够">4. parseConfig：两条正则就够</h3>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">var</span> (
+	titleRE = regexp.MustCompile(<span class="hl-s">`(?m)\btitle\s*:\s*['&quot;]([^'&quot;]+)['&quot;]`</span>)
+	themeRE = regexp.MustCompile(<span class="hl-s">`(?m)\btheme\s*:\s*['&quot;]([^'&quot;]+)['&quot;]`</span>)
+)</code></pre></div>
+<p><code>(?m)</code> 多行模式让 <code>^</code>、<code>$</code> 不必使用，但保留它也无妨；<code>\b</code> 词边界是为了避免匹配到 <code>siteTitle:</code> 这类后缀相同的键。局限同样明显：如果配置里写的是 <code>title: site.name &amp;&amp; site.name</code> 这种表达式，或者用双引号里嵌套单引号，就取不到值，退回目录名与 <code>default</code>。作为列表摘要这可以接受；真正编辑字段走的是 <code>manage.go</code> 的表达式识别。</p>
+<h3 id="5-countmarkdown">5. countMarkdown</h3>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">func</span> countMarkdown(root string) int {
+	count := <span class="hl-n">0</span>
+	filepath.WalkDir(root, <span class="hl-k">func</span>(path string, d os.DirEntry, err error) error {
+		<span class="hl-k">if</span> err != <span class="hl-k">nil</span> {
+			<span class="hl-k">return</span> <span class="hl-k">nil</span>   <span class="hl-c">// 单个目录不可读不影响其它目录的计数</span>
+		}
+		<span class="hl-k">if</span> !d.IsDir() &amp;&amp; strings.EqualFold(filepath.Ext(path), <span class="hl-s">&quot;.md&quot;</span>) {
+			count++
+		}
+		<span class="hl-k">return</span> <span class="hl-k">nil</span>
+	})
+	<span class="hl-k">return</span> count
+}</code></pre></div>
+<p><code>content/</code> 不存在时 WalkDir 的回调会被错误地调用一次，返回 <code>nil</code> 后被跳过，最终计数为 0。和后文 <code>manage.go</code> 的 <code>listContent</code> 不同，这里只看 <code>content/</code> 固定目录，不读 <code>config.contentDir</code>——首页数字只是概览，不必为此再读一遍配置文件。</p>
+<h2 id="几个容易忽略的细节">几个容易忽略的细节</h2>
+<ul class="md-list"><li><strong><code>Name</code> 与 <code>Title</code> 分开存</strong>：目录名永远是稳定的（用于创建、路径拼接），标题可以随配置改；卡片主标题用 <code>Title</code>，找不到时两者相同。</li><li><strong>没有排序</strong>：<code>os.ReadDir</code> 返回按文件名排序的条目，所以站点列表顺序是确定的（按目录名），不是按修改时间。</li><li><strong><code>HasDist</code> 不校验是否最新</strong>：改了内容没重新构建，标签依然显示「已构建」；判断「是否过期」需要比对文件 mtime 与 <code>dist</code> 时间，当前没做。</li><li><strong>Windows 盘符与大小写</strong>：<code>filepath.ToSlash</code> 把 <code>E:\my-work\x</code> 变成 <code>E:/my-work/x</code>，但不会改大小写；前端按字符串比较路径时，同一路径必须以同一种形式出现（都来自 <code>Site.Path</code> 或都为 <code>content/</code> 相对路径）。</li></ul>
+<h2 id="相关阅读">相关阅读</h2>
+<ul class="md-list"><li><a href="/2026/12/17/src-desktop-app-server/">源码注释 D07｜internal/app/server.go</a></li><li><a href="/2026/12/17/src-desktop-app-manage/">源码注释 D09｜internal/app/manage.go</a></li><li><a href="/2026/12/17/src-lib-engine-config/">源码注释 03｜lib/engine/config.js</a></li></ul></div>
+      </div>
+
+      
+      <section class="xfm-share" data-share-networks="weibo,wechat,qq,qzone,twitter,telegram,copy" aria-label="分享"><span class="xfm-share-label">分享到</span><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-app-sites%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D08%EF%BD%9Cinternal%2Fapp%2Fsites.go%EF%BC%9A%E5%9C%A8%E5%B7%A5%E4%BD%9C%E5%8C%BA%E9%87%8C%E5%8F%91%E7%8E%B0%E7%AB%99%E7%82%B9" style="--c:#e6162d" target="_blank" rel="noopener" title="分享到微博"><span>微博</span></a>
+<a href="#" style="--c:#07c160" data-share-copy data-share-url="https://xfm0797.github.io/2026/12/17/src-desktop-app-sites/" data-share-msg="链接已复制，可在微信中粘贴分享" title="微信"><span>微信</span></a>
+<a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-app-sites%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D08%EF%BD%9Cinternal%2Fapp%2Fsites.go%EF%BC%9A%E5%9C%A8%E5%B7%A5%E4%BD%9C%E5%8C%BA%E9%87%8C%E5%8F%91%E7%8E%B0%E7%AB%99%E7%82%B9&amp;summary=" style="--c:#12b7f5" target="_blank" rel="noopener" title="分享到QQ 好友"><span>QQ 好友</span></a>
+<a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-app-sites%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D08%EF%BD%9Cinternal%2Fapp%2Fsites.go%EF%BC%9A%E5%9C%A8%E5%B7%A5%E4%BD%9C%E5%8C%BA%E9%87%8C%E5%8F%91%E7%8E%B0%E7%AB%99%E7%82%B9" style="--c:#f5b60d" target="_blank" rel="noopener" title="分享到QQ 空间"><span>QQ 空间</span></a>
+<a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-app-sites%2F&amp;text=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D08%EF%BD%9Cinternal%2Fapp%2Fsites.go%EF%BC%9A%E5%9C%A8%E5%B7%A5%E4%BD%9C%E5%8C%BA%E9%87%8C%E5%8F%91%E7%8E%B0%E7%AB%99%E7%82%B9" style="--c:#1da1f2" target="_blank" rel="noopener" title="分享到X"><span>X</span></a>
+<a href="https://t.me/share/url?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-app-sites%2F&amp;text=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D08%EF%BD%9Cinternal%2Fapp%2Fsites.go%EF%BC%9A%E5%9C%A8%E5%B7%A5%E4%BD%9C%E5%8C%BA%E9%87%8C%E5%8F%91%E7%8E%B0%E7%AB%99%E7%82%B9" style="--c:#26a5e4" target="_blank" rel="noopener" title="分享到Telegram"><span>Telegram</span></a>
+<a href="#" style="--c:#5f6368" data-share-copy data-share-url="https://xfm0797.github.io/2026/12/17/src-desktop-app-sites/" data-share-msg="链接已复制" title="复制链接"><span>复制链接</span></a></section>
+      <nav class="post-pn">
+        <a class="pn-card prev" href="/2026/12/17/src-desktop-app/"><span class="pn-label">上一篇</span><span class="pn-title">源码注释 D02｜app.go：暴露给前端的 25 个方法，为什么只做转发</span></a>
+        
+        <a class="pn-card next" href="/2026/12/17/src-desktop-app-server/"><span class="pn-label">下一篇</span><span class="pn-title">源码注释 D07｜internal/app/server.go：整个桌面端的「总控室」</span></a>
+        
+      </nav>
+
+      
+
+      
+      
+      <section class="post-comments" id="comments">
+        <h2 class="section-title">评论</h2>
+        <div class="post-comments-body" id="waline" data-xfm-comments></div>
+      </section>
+      
+    </div>
+
+    
+    <aside class="post-toc-wrap">
+      
+<nav class="toc" id="toc" aria-label="目录">
+  <div class="toc-title">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    文章目录
+  </div>
+  <ul>
+    <li class="toc-h2"><a href="#它依赖谁">它依赖谁</a></li>
+    <li class="toc-h2"><a href="#编写思路">编写思路</a></li>
+    <li class="toc-h2"><a href="#关键代码">关键代码</a></li>
+    <li class="toc-h3"><a href="#1-hasconfig-先看文件-再看-package-json">1. HasConfig：先看文件，再看 package.json</a></li>
+    <li class="toc-h3"><a href="#2-discover-工作区-一级子目录">2. Discover：工作区 + 一级子目录</a></li>
+    <li class="toc-h3"><a href="#3-inspect-摘要的每一格从哪来">3. Inspect：摘要的每一格从哪来</a></li>
+    <li class="toc-h3"><a href="#4-parseconfig-两条正则就够">4. parseConfig：两条正则就够</a></li>
+    <li class="toc-h3"><a href="#5-countmarkdown">5. countMarkdown</a></li>
+    <li class="toc-h2"><a href="#几个容易忽略的细节">几个容易忽略的细节</a></li>
+    <li class="toc-h2"><a href="#相关阅读">相关阅读</a></li>
+    
+  </ul>
+</nav>
+
+
+    </aside>
+    
+  </div>
+<script type="module">import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';init({"el":"#waline","serverURL":"https://waline.xfm.qzz.io","path":"/2026/12/17/src-desktop-app-sites/","lang":"zh-CN","dark":"html[data-theme=\"dark\"]","requiredMeta":["nick","mail"],"login":"enable","commentSorting":"newest"});</script>
+
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-icons">
+      <a href="/feed.xml" aria-label="RSS" title="RSS 订阅">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 11a9 9 0 0 1 9 9h3A12 12 0 0 0 4 8v3zm0-7a16 16 0 0 1 16 16h3A19 19 0 0 0 4 1v3zm2 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+      </a>
+      <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      </a>
+    </div>
+    <p class="copyright">© XFMpress · xfm</p>
+    <p class="powered">由 <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener">xfmpress</a> <span class="powered-version">0.4.27</span> 强力驱动</p>
+  </div>
+</footer>
+
+
+  <button class="back-top" id="back-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="img-mask" id="img-mask" aria-hidden="true"><img src="" alt=""></div>
+
+  <script src="/assets/main.js" defer></script>
+  <script src="/assets/search.js" defer data-index="/search.json"></script>
+  <script>
+    (function(){
+      var k='xfm-theme', r=document.documentElement;
+      var s=localStorage.getItem(k);
+      if(s) r.dataset.theme=s;
+      else if(window.matchMedia('(prefers-color-scheme: dark)').matches) r.dataset.theme='dark';
+    })();
+  </script>
+</body>
+</html>
+<script>
+(function(){
+  function toast(msg){
+    var t=document.querySelector('.xfm-share-toast');
+    if(!t){t=document.createElement('div');t.className='xfm-share-toast';document.body.appendChild(t);}
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);
+  }
+  function legacyCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-share-copy]');
+    if(!el)return;
+    e.preventDefault();
+    var url=el.getAttribute('data-share-url')||location.href;
+    var done=function(){toast(el.getAttribute('data-share-msg')||'已复制');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){legacyCopy(url);done();});
+    }else{legacyCopy(url);done();}
+  });
+})();
+</script>

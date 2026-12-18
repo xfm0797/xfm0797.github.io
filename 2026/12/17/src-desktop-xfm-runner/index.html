@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  
+  
+  <title>源码注释 D04｜internal/xfm/runner.go：把一次 CLI 调用装进 Result · XFMpress</title>
+  <meta name="description" content="拆解 runner.go：stdout 与 stderr 合流进同一个 buffer、退出码如何从 *exec.ExitError 取出、各高层方法为什么有的传 dir 有的传空、StartDev 为什么把进程所有权交回调用方。">
+  <meta name="theme-color" content="#425aef">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/favicon-512.png">
+  <meta property="og:site_name" content="XFMpress">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="源码注释 D04｜internal/xfm/runner.go：把一次 CLI 调用装进 Result · XFMpress">
+  <meta property="og:description" content="拆解 runner.go：stdout 与 stderr 合流进同一个 buffer、退出码如何从 *exec.ExitError 取出、各高层方法为什么有的传 dir 有的传空、StartDev 为什么把进程所有权交回调用方。">
+  <meta property="og:url" content="https://xfm0797.github.io/2026/12/17/src-desktop-xfm-runner/">
+  <meta property="og:image" content="https://xfm0797.github.io/assets/cover-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="XFMpress" href="/feed.xml">
+  
+  <link rel="alternate" hreflang="zh-CN" href="https://xfm0797.github.io/2026/12/17/src-desktop-xfm-runner/">
+  <link rel="alternate" hreflang="en" href="https://xfm0797.github.io/en/2026/12/17/src-desktop-xfm-runner/">
+  
+  <link rel="stylesheet" href="/assets/style.css">
+  
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+<style>
+.xfm-share{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--border,#e6e6e6)}
+.xfm-share-label{font-size:.88rem;color:var(--muted,#888)}
+.xfm-share a{display:inline-block;padding:.22rem .85rem;border:1px solid var(--border,#d9d9d9);border-radius:999px;font-size:.85rem;line-height:1.5;color:inherit;text-decoration:none;transition:color .15s,border-color .15s}
+.xfm-share a:hover{color:var(--c);border-color:var(--c)}
+.xfm-share-toast{position:fixed;left:50%;bottom:2.5rem;transform:translateX(-50%);background:#333;color:#fff;padding:.4rem 1rem;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999}
+.xfm-share-toast.show{opacity:.92}
+@media (prefers-color-scheme:dark){.xfm-share{border-top-color:var(--border,#333)}.xfm-share a{border-color:var(--border,#3a3a3a)}}
+</style>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <header class="site-nav" id="site-nav">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="/">
+      <span class="nav-avatar" aria-hidden="true">xfm</span>
+      <span class="nav-title">XFMpress</span>
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="/">首页</a>
+      <a href="/categories/">分类</a>
+      <a href="/archives/">归档</a>
+      <a href="/about/">关于</a>
+      <a href="/friends/">友链</a>
+      
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="nav-menu-btn" type="button" aria-label="菜单" aria-controls="nav-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="nav-icon-btn" type="button" data-search-open aria-label="搜索" title="搜索（Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <a class="nav-icon-btn nav-lang-btn" href="/en/2026/12/17/src-desktop-xfm-runner/" title="Switch to English"><span class="nav-lang-text">EN</span></a>
+      <button class="nav-icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-drawer" id="nav-drawer">
+    <a href="/">首页</a>
+    <a href="/categories/">分类</a>
+    <a href="/archives/">归档</a>
+    <a href="/about/">关于</a>
+    <a href="/friends/">友链</a>
+    
+  </nav>
+</header>
+
+
+  <main class="site-main">
+    
+<article class="post-page">
+  
+  <header class="post-hero" style="background-image:url('/assets/cover-default.png')">
+    <div class="post-hero-mask">
+      <div class="post-hero-crumbs">
+        <a href="/categories/代码注释/">代码注释</a>
+        <span>发布于 2026-12-17</span>
+      </div>
+      <h1 class="post-hero-title">源码注释 D04｜internal/xfm/runner.go：把一次 CLI 调用装进 Result</h1>
+      <div class="post-hero-meta">
+        
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          5 分钟阅读
+        </span>
+        <a class="meta-chip" href="/tags/xfm desktop/"># xfm desktop</a><a class="meta-chip" href="/tags/源码/"># 源码</a><a class="meta-chip" href="/tags/代码注释/"># 代码注释</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    <div class="post-content-wrap">
+      <div class="post-content-card">
+        <div class="prose"><p><code>runner.go</code> 建立在 <code>Launcher</code> 之上，对外只暴露两个概念：<strong><code>Result</code>（一次调用的完整记录）和 <code>Runtime</code>（拿着 Launcher 发号施令）</strong>。所有页面上的「构建 / 清理 / 信息 / 新建 / 部署」最终都落到 <code>Runtime.Run</code>。</p>
+<h2 id="它依赖谁">它依赖谁</h2>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">type</span> Result <span class="hl-k">struct</span> {
+	Args     []string
+	Output   string        <span class="hl-c">// 合并后的标准输出 + 标准错误</span>
+	ExitCode int
+	Err      error
+	Duration time.Duration <span class="hl-c">// 计时只用于观察，UI 目前没展示</span>
+}
+
+<span class="hl-k">func</span> (r Result) OK() bool { <span class="hl-k">return</span> r.Err == <span class="hl-k">nil</span> &amp;&amp; r.ExitCode == <span class="hl-n">0</span> }</code></pre></div>
+<p><code>OK()</code> 同时看 <code>Err</code> 和 <code>ExitCode</code>：理论上正常退出时两者总是一致，但显式写两个条件可以避免未来某处只填了一个字段时误判成功。</p>
+<h2 id="编写思路">编写思路</h2>
+<ol><li><strong>一次调用一个 <code>Result</code></strong>：上层不需要 <code>exec.Cmd</code>，也不用自己拼 exit code 和输出。<code>resultToResponse</code>（在 <code>server.go</code>）只消费这个结构。</li><li><strong>输出合流</strong>：<code>cmd.Stdout = &amp;buf</code>、<code>cmd.Stderr = &amp;buf</code> 共用同一个 <code>bytes.Buffer</code>。xfmpress CLI 把进度、警告、错误都打印到 stderr 或 stdout（比如构建耗时在最后一行），合并后才能保持它们在终端里原本的顺序；拆成两个 buffer 再拼，日志会错位。</li><li><strong>不把命令行交出去</strong>：<code>Runtime</code> 的每个方法只会生成固定的子命令，没有「任意参数」入口（<code>Deploy</code> 的 flags 也在 <code>deploy.go</code> 里用结构体白名单拼出来）。</li><li><strong>长驻进程特殊处理</strong>：<code>StartDev</code> 不走 <code>Run</code>，只返回 <code>*exec.Cmd</code>，由调用方启动、持有并负责结束。</li></ol>
+<h2 id="关键代码">关键代码</h2>
+<h3 id="1-run-统一入口">1. Run：统一入口</h3>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">func</span> (rt *Runtime) Run(ctx context.Context, dir string, args ...string) Result {
+	started := time.Now()
+	cmd := rt.Launcher.Command(ctx, args...)
+	<span class="hl-k">if</span> dir != <span class="hl-s">&quot;&quot;</span> {
+		cmd.Dir = dir
+	}
+	HideWindow(cmd)   <span class="hl-c">// Windows 下不弹出黑框</span>
+
+	<span class="hl-k">var</span> buf bytes.Buffer
+	cmd.Stdout = &amp;buf
+	cmd.Stderr = &amp;buf
+	err := cmd.Run()
+
+	code := <span class="hl-n">0</span>
+	<span class="hl-k">if</span> err != <span class="hl-k">nil</span> {
+		<span class="hl-k">if</span> exitErr, ok := err.(*exec.ExitError); ok {
+			code = exitErr.ExitCode()   <span class="hl-c">// CLI 自己以非 0 退出，拿到真实退出码</span>
+		} <span class="hl-k">else</span> {
+			code = -<span class="hl-n">1</span>                   <span class="hl-c">// 进程压根没起来（node 找不到等）</span>
+		}
+	}
+	<span class="hl-k">return</span> Result{
+		Args:     args,
+		Output:   strings.TrimRight(buf.String(), <span class="hl-s">&quot;\r\n&quot;</span>),
+		ExitCode: code,
+		Err:      err,
+		Duration: time.Since(started),
+	}
+}</code></pre></div>
+<p><code>TrimRight(..., &quot;\r\n&quot;)</code> 去的是尾部换行，Windows 上输出是 <code>\r\n</code>，两边一起去掉，前端 <code>&lt;pre&gt;</code> 里才不会有难看的空白行。</p>
+<h3 id="2-参数顺序-为什么-flags-在前-目录在后">2. 参数顺序：为什么 flags 在前、目录在后</h3>
+<div class="code-block"><pre class="language-go"><code><span class="hl-k">func</span> (rt *Runtime) Build(ctx context.Context, dir string, flags ...string) Result {
+	args := append([]string{<span class="hl-s">&quot;build&quot;</span>}, flags...)
+	<span class="hl-k">if</span> dir != <span class="hl-s">&quot;&quot;</span> {
+		args = append(args, dir)
+	}
+	<span class="hl-k">return</span> rt.Run(ctx, <span class="hl-s">&quot;&quot;</span>, args...)
+}</code></pre></div>
+<p>生成的命令是 <code>xfm build --flags... &lt;dir&gt;</code>。<code>dir</code> 放在最后，是因为它走的是 CLI 的「位置参数」通道，而选项解析对布尔和字符串的判断依赖后面有没有值；把选项放前面，<code>parseArgs</code> 看到 <code>--incremental &lt;dir&gt;</code> 时可能把目录误当成 <code>--incremental</code> 的值。</p>
+<h3 id="3-两类工作目录">3. 两类工作目录</h3>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th><code>cmd.Dir</code></th><th>原因</th></tr></thead><tbody><tr><td><code>Build</code> / <code>Clean</code> / <code>Info</code> / <code>Deploy</code></td><td>空（继承桌面端进程的 cwd）</td><td>目标目录作为位置参数显式传入</td></tr><tr><td><code>Create</code></td><td><code>parent</code>（工作区）</td><td><code>xfm create &lt;name&gt;</code> 的目录由 cwd 决定，<code>name</code> 只是子目录名</td></tr><tr><td><code>New</code></td><td>站点根目录</td><td><code>xfm new</code> 要求当前目录就是站点</td></tr><tr><td><code>Version</code></td><td>空</td><td>不需要目录</td></tr></tbody></table></div>
+<p>这个差异很关键：桌面端自己的进程 cwd 可能是任意位置（从快捷方式启动时甚至是系统目录），所以尽量用参数传目录，只有 CLI 本身依赖 cwd 的两个命令才设置 <code>cmd.Dir</code>。</p>
+<h3 id="4-startdev-所有权移交">4. StartDev：所有权移交</h3>
+<div class="code-block"><pre class="language-go"><code><span class="hl-c">// StartDev 不等待进程结束，也不捕获输出：</span>
+<span class="hl-c">// 调用方（Server）要拿 cmd 去管生命周期，把 stdout 接到 devProc.buf 里</span>
+<span class="hl-k">func</span> (rt *Runtime) StartDev(ctx context.Context, dir string, port string) (*exec.Cmd, error) {
+	args := []string{<span class="hl-s">&quot;dev&quot;</span>}
+	<span class="hl-k">if</span> dir != <span class="hl-s">&quot;&quot;</span> {
+		args = append(args, dir)
+	}
+	<span class="hl-k">if</span> port != <span class="hl-s">&quot;&quot;</span> {
+		args = append(args, <span class="hl-s">&quot;--port=&quot;</span>+port)
+	}
+	cmd := rt.Launcher.Command(ctx, args...)
+	HideWindow(cmd)
+	<span class="hl-k">return</span> cmd, <span class="hl-k">nil</span>
+}</code></pre></div>
+<p><code>xfm dev</code> 是长驻进程，<code>Run</code> 会一直阻塞。这里把 <code>*exec.Cmd</code> 原样返回：<code>server.go</code> 的 <code>StartDev</code> 给它接上 <code>bytes.Buffer</code>、<code>Start()</code>，并在 goroutine 里 <code>Wait()</code> 以便进程意外退出时清理 <code>devs</code> 表。传入的 <code>ctx</code> 带 <code>cancel</code>，停止预览时先 cancel 再 <code>Process.Kill()</code>，双保险。</p>
+<h2 id="几个容易忽略的细节">几个容易忽略的细节</h2>
+<ul class="md-list"><li><strong><code>New</code> 的 <code>args</code> 拼接会多一个空参数吗</strong>：不会。<code>if layout != &quot;&quot;</code> 和 <code>if title != &quot;&quot;</code> 各自判断，只有真正传了才 append；<code>xfm new</code> 不带参数时显示用法。</li><li><strong><code>Result.Args</code> 存的是传给 <code>xfm</code> 的参数，不含解释器前缀</strong>：展示时更简洁；真正要复现命令时用 <code>Launcher.String()</code> 拼上。</li><li><strong>没有超时</strong>：超时控制由调用方给 <code>ctx</code>，<code>Runner</code> 自己不加 deadline。<code>Deploy</code> 给 6 分钟、<code>Build</code> 目前没有（走 <code>context.Background()</code>），大型站点构建久一点也不会被中途掐掉。</li><li><strong><code>HideWindow</code> 在 <code>Run</code> 和 <code>StartDev</code> 里都调用了</strong>，但 <code>Version</code> 等间接调用也会经过 <code>Run</code>，不会有遗漏的窗口闪烁。</li></ul>
+<h2 id="相关阅读">相关阅读</h2>
+<ul class="md-list"><li><a href="/2026/12/17/src-desktop-xfm-resolve/">源码注释 D03｜internal/xfm/resolve.go</a></li><li><a href="/2026/12/17/src-desktop-app-server/">源码注释 D07｜internal/app/server.go</a></li><li><a href="/2026/12/17/src-lib-cli-deploy/">源码注释 D18｜lib/cli/deploy.js</a></li></ul></div>
+      </div>
+
+      
+      <section class="xfm-share" data-share-networks="weibo,wechat,qq,qzone,twitter,telegram,copy" aria-label="分享"><span class="xfm-share-label">分享到</span><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-xfm-runner%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D04%EF%BD%9Cinternal%2Fxfm%2Frunner.go%EF%BC%9A%E6%8A%8A%E4%B8%80%E6%AC%A1%20CLI%20%E8%B0%83%E7%94%A8%E8%A3%85%E8%BF%9B%20Result" style="--c:#e6162d" target="_blank" rel="noopener" title="分享到微博"><span>微博</span></a>
+<a href="#" style="--c:#07c160" data-share-copy data-share-url="https://xfm0797.github.io/2026/12/17/src-desktop-xfm-runner/" data-share-msg="链接已复制，可在微信中粘贴分享" title="微信"><span>微信</span></a>
+<a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-xfm-runner%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D04%EF%BD%9Cinternal%2Fxfm%2Frunner.go%EF%BC%9A%E6%8A%8A%E4%B8%80%E6%AC%A1%20CLI%20%E8%B0%83%E7%94%A8%E8%A3%85%E8%BF%9B%20Result&amp;summary=" style="--c:#12b7f5" target="_blank" rel="noopener" title="分享到QQ 好友"><span>QQ 好友</span></a>
+<a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-xfm-runner%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D04%EF%BD%9Cinternal%2Fxfm%2Frunner.go%EF%BC%9A%E6%8A%8A%E4%B8%80%E6%AC%A1%20CLI%20%E8%B0%83%E7%94%A8%E8%A3%85%E8%BF%9B%20Result" style="--c:#f5b60d" target="_blank" rel="noopener" title="分享到QQ 空间"><span>QQ 空间</span></a>
+<a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-xfm-runner%2F&amp;text=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D04%EF%BD%9Cinternal%2Fxfm%2Frunner.go%EF%BC%9A%E6%8A%8A%E4%B8%80%E6%AC%A1%20CLI%20%E8%B0%83%E7%94%A8%E8%A3%85%E8%BF%9B%20Result" style="--c:#1da1f2" target="_blank" rel="noopener" title="分享到X"><span>X</span></a>
+<a href="https://t.me/share/url?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-desktop-xfm-runner%2F&amp;text=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%20D04%EF%BD%9Cinternal%2Fxfm%2Frunner.go%EF%BC%9A%E6%8A%8A%E4%B8%80%E6%AC%A1%20CLI%20%E8%B0%83%E7%94%A8%E8%A3%85%E8%BF%9B%20Result" style="--c:#26a5e4" target="_blank" rel="noopener" title="分享到Telegram"><span>Telegram</span></a>
+<a href="#" style="--c:#5f6368" data-share-copy data-share-url="https://xfm0797.github.io/2026/12/17/src-desktop-xfm-runner/" data-share-msg="链接已复制" title="复制链接"><span>复制链接</span></a></section>
+      <nav class="post-pn">
+        <a class="pn-card prev" href="/2026/12/17/src-desktop-xfm-toolchain/"><span class="pn-label">上一篇</span><span class="pn-title">源码注释 D05｜internal/xfm/toolchain.go：找 Node、找 npm、装 xfmpress、比版本</span></a>
+        
+        <a class="pn-card next" href="/2026/12/17/src-desktop-xfm-resolve/"><span class="pn-label">下一篇</span><span class="pn-title">源码注释 D03｜internal/xfm/resolve.go：去哪里找 xfmpress 命令行</span></a>
+        
+      </nav>
+
+      
+
+      
+      
+      <section class="post-comments" id="comments">
+        <h2 class="section-title">评论</h2>
+        <div class="post-comments-body" id="waline" data-xfm-comments></div>
+      </section>
+      
+    </div>
+
+    
+    <aside class="post-toc-wrap">
+      
+<nav class="toc" id="toc" aria-label="目录">
+  <div class="toc-title">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    文章目录
+  </div>
+  <ul>
+    <li class="toc-h2"><a href="#它依赖谁">它依赖谁</a></li>
+    <li class="toc-h2"><a href="#编写思路">编写思路</a></li>
+    <li class="toc-h2"><a href="#关键代码">关键代码</a></li>
+    <li class="toc-h3"><a href="#1-run-统一入口">1. Run：统一入口</a></li>
+    <li class="toc-h3"><a href="#2-参数顺序-为什么-flags-在前-目录在后">2. 参数顺序：为什么 flags 在前、目录在后</a></li>
+    <li class="toc-h3"><a href="#3-两类工作目录">3. 两类工作目录</a></li>
+    <li class="toc-h3"><a href="#4-startdev-所有权移交">4. StartDev：所有权移交</a></li>
+    <li class="toc-h2"><a href="#几个容易忽略的细节">几个容易忽略的细节</a></li>
+    <li class="toc-h2"><a href="#相关阅读">相关阅读</a></li>
+    
+  </ul>
+</nav>
+
+
+    </aside>
+    
+  </div>
+<script type="module">import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';init({"el":"#waline","serverURL":"https://waline.xfm.qzz.io","path":"/2026/12/17/src-desktop-xfm-runner/","lang":"zh-CN","dark":"html[data-theme=\"dark\"]","requiredMeta":["nick","mail"],"login":"enable","commentSorting":"newest"});</script>
+
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-icons">
+      <a href="/feed.xml" aria-label="RSS" title="RSS 订阅">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 11a9 9 0 0 1 9 9h3A12 12 0 0 0 4 8v3zm0-7a16 16 0 0 1 16 16h3A19 19 0 0 0 4 1v3zm2 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+      </a>
+      <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      </a>
+    </div>
+    <p class="copyright">© XFMpress · xfm</p>
+    <p class="powered">由 <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener">xfmpress</a> <span class="powered-version">0.4.27</span> 强力驱动</p>
+  </div>
+</footer>
+
+
+  <button class="back-top" id="back-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="img-mask" id="img-mask" aria-hidden="true"><img src="" alt=""></div>
+
+  <script src="/assets/main.js" defer></script>
+  <script src="/assets/search.js" defer data-index="/search.json"></script>
+  <script>
+    (function(){
+      var k='xfm-theme', r=document.documentElement;
+      var s=localStorage.getItem(k);
+      if(s) r.dataset.theme=s;
+      else if(window.matchMedia('(prefers-color-scheme: dark)').matches) r.dataset.theme='dark';
+    })();
+  </script>
+</body>
+</html>
+<script>
+(function(){
+  function toast(msg){
+    var t=document.querySelector('.xfm-share-toast');
+    if(!t){t=document.createElement('div');t.className='xfm-share-toast';document.body.appendChild(t);}
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);
+  }
+  function legacyCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-share-copy]');
+    if(!el)return;
+    e.preventDefault();
+    var url=el.getAttribute('data-share-url')||location.href;
+    var done=function(){toast(el.getAttribute('data-share-msg')||'已复制');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){legacyCopy(url);done();});
+    }else{legacyCopy(url);done();}
+  });
+})();
+</script>

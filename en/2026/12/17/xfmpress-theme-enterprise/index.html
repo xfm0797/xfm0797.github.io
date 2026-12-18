@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  
+  
+  <title>The enterprise theme: build a B2B product catalog with xfmpress · XFMpress</title>
+  <meta name="description" content="xfmpress-theme-enterprise is an npm theme for B2B product catalogs and corporate showcases. This guide covers installation, categories, product posts, search, inquiry sidebars, archives, SEO, deployment and troubleshooting.">
+  <meta name="theme-color" content="#425aef">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/favicon-512.png">
+  <meta property="og:site_name" content="XFMpress">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The enterprise theme: build a B2B product catalog with xfmpress · XFMpress">
+  <meta property="og:description" content="xfmpress-theme-enterprise is an npm theme for B2B product catalogs and corporate showcases. This guide covers installation, categories, product posts, search, inquiry sidebars, archives, SEO, deployment and troubleshooting.">
+  <meta property="og:url" content="https://xfm0797.github.io/en/2026/12/17/xfmpress-theme-enterprise/">
+  <meta property="og:image" content="/assets/theme-enterprise.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="XFMpress" href="/feed.xml">
+  
+  <link rel="alternate" hreflang="en" href="https://xfm0797.github.io/en/2026/12/17/xfmpress-theme-enterprise/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xfm0797.github.io/2026/12/17/xfmpress-theme-enterprise/">
+  
+  <link rel="stylesheet" href="/assets/style.css">
+  
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+<style>
+.xfm-share{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--border,#e6e6e6)}
+.xfm-share-label{font-size:.88rem;color:var(--muted,#888)}
+.xfm-share a{display:inline-block;padding:.22rem .85rem;border:1px solid var(--border,#d9d9d9);border-radius:999px;font-size:.85rem;line-height:1.5;color:inherit;text-decoration:none;transition:color .15s,border-color .15s}
+.xfm-share a:hover{color:var(--c);border-color:var(--c)}
+.xfm-share-toast{position:fixed;left:50%;bottom:2.5rem;transform:translateX(-50%);background:#333;color:#fff;padding:.4rem 1rem;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999}
+.xfm-share-toast.show{opacity:.92}
+@media (prefers-color-scheme:dark){.xfm-share{border-top-color:var(--border,#333)}.xfm-share a{border-color:var(--border,#3a3a3a)}}
+</style>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <header class="site-nav" id="site-nav">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="/">
+      <span class="nav-avatar" aria-hidden="true">xfm</span>
+      <span class="nav-title">XFMpress</span>
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="/en/">Home</a>
+      <a href="/en/categories/">Categories</a>
+      <a href="/en/archives/">Archives</a>
+      <a href="/en/about/">About</a>
+      <a href="/en/friends/">Friends</a>
+      
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="nav-menu-btn" type="button" aria-label="菜单" aria-controls="nav-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="nav-icon-btn" type="button" data-search-open aria-label="搜索" title="搜索（Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <a class="nav-icon-btn nav-lang-btn" href="/2026/12/17/xfmpress-theme-enterprise/" title="切换到中文"><span class="nav-lang-text">中文</span></a>
+      <button class="nav-icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-drawer" id="nav-drawer">
+    <a href="/en/">Home</a>
+    <a href="/en/categories/">Categories</a>
+    <a href="/en/archives/">Archives</a>
+    <a href="/en/about/">About</a>
+    <a href="/en/friends/">Friends</a>
+    
+  </nav>
+</header>
+
+
+  <main class="site-main">
+    
+<article class="post-page">
+  
+  <header class="post-hero" style="background-image:url('/assets/theme-enterprise.png')">
+    <div class="post-hero-mask">
+      <div class="post-hero-crumbs">
+        <a href="/categories/themes/">themes</a>
+        <span>Published on 2026-12-17</span>
+      </div>
+      <h1 class="post-hero-title">The enterprise theme: build a B2B product catalog with xfmpress</h1>
+      <div class="post-hero-meta">
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 15 4-4 4 4 5-5 5 5"/></svg>
+          Cover
+        </span>
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          28 min read
+        </span>
+        <a class="meta-chip" href="/tags/xfmpress/"># xfmpress</a><a class="meta-chip" href="/tags/themes/"># themes</a><a class="meta-chip" href="/tags/B2B/"># B2B</a><a class="meta-chip" href="/tags/product catalog/"># product catalog</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    <div class="post-content-wrap">
+      <div class="post-content-card">
+        <div class="prose"><p><code>xfmpress-theme-enterprise</code> is a theme for <strong>B2B product catalogs and corporate showcases</strong>. Its main flow is not “read posts” but “find a product → inspect specifications → make an inquiry”: the top information bar, brand header, dropdown navigation, hero search, product categories, hot products, latest arrivals, news, product inquiry sidebar, category directory and all-products page are built around that journey.</p>
+<p>It suits businesses with many SKUs, including test instruments, industrial equipment, laboratory supplies, enterprise services and software products. The repository's <a href="https://github.com/xfm0797/xfm/tree/main/examples/enterprise" target="_blank" rel="noopener"><code>examples/enterprise/</code></a> is a complete buildable test-instrument catalog.</p>
+<p><img src="/assets/theme-enterprise.png" alt="enterprise theme home page: top bar, brand navigation, hero search, metrics and product categories" loading="lazy" decoding="async"></p>
+<h2 id="1-enterprise-or-company">1. enterprise or company?</h2>
+<div class="table-wrap"><table><thead><tr><th>Theme</th><th>Primary goal</th><th>Home-page focus</th><th>Best for</th></tr></thead><tbody><tr><td><code>company</code></td><td>Brand presentation and lead-generation landing page</td><td>Brand message, solutions, cases, demo form</td><td>Corporate sites and SaaS product pages</td></tr><tr><td><code>enterprise</code></td><td>Product catalog and purchasing journey</td><td>Categories, search, hot products, latest products, inquiry</td><td>B2B catalogs, instrument and equipment sites</td></tr></tbody></table></div>
+<p>If your site has dozens, hundreds or more products and needs category browsing, keyword search and persistent contact details on product pages, <code>enterprise</code> is the better fit. See the <a href="/en/2026/12/17/xfmpress-theme-company/">company theme guide</a> for the full alternative.</p>
+<h2 id="2-installation">2. Installation</h2>
+<h3 id="requirements">Requirements</h3>
+<ul class="md-list"><li>Node.js 18 or newer</li><li>xfmpress 0.4.25 or newer</li><li>Current theme version: <code>xfmpress-theme-enterprise@0.4.25</code></li></ul>
+<p>enterprise is also an <strong>npm-only theme</strong> and is not bundled as a fallback inside the xfmpress core package. Install the theme and search plugin:</p>
+<div class="code-block"><pre class="language-bash"><code>npm i -D xfmpress@^<span class="hl-n">0.4</span>.<span class="hl-n">25</span> xfmpress-theme-enterprise@^<span class="hl-n">0.4</span>.<span class="hl-n">25</span> xfm-plugin-search</code></pre></div>
+<p>For an existing site:</p>
+<div class="code-block"><pre class="language-bash"><code>npm i -D xfmpress-theme-enterprise xfm-plugin-search</code></pre></div>
+<p>Enable it in <code>xfm.config.mjs</code>:</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">export</span> <span class="hl-k">default</span> {
+  site: {
+    title: <span class="hl-s">'Hengke Instruments'</span>,
+    description: <span class="hl-s">'Professional test instruments and laboratory equipment'</span>,
+  },
+  theme: <span class="hl-s">'enterprise'</span>,
+  pagination: { enabled: <span class="hl-k">false</span> },
+  indexes: {
+    categories: { title: <span class="hl-s">'Product categories'</span> },
+    archives: { title: <span class="hl-s">'All products'</span> },
+  },
+  defaults: { layout: <span class="hl-s">'post.html'</span> },
+};</code></pre></div>
+<p>Do not omit these settings:</p>
+<ul class="md-list"><li><code>pagination: { enabled: false }</code>: the home page is a landing page; this avoids <code>/page/N/</code> duplicates.</li><li><code>indexes.categories</code> and <code>indexes.archives</code>: the theme includes the layouts, but the engine generates these navigation targets only when the indexes are enabled.</li><li><code>defaults.layout</code>: products and news default to <code>post.html</code>; static pages should still declare <code>page.html</code>.</li></ul>
+<p>The search plugin is discovered automatically after installation. You can also declare it explicitly:</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">export</span> <span class="hl-k">default</span> {
+  plugins: [<span class="hl-s">'search'</span>],
+};</code></pre></div>
+<h2 id="3-structure-for-a-new-site">3. Structure for a new site</h2>
+<div class="code-block"><pre class="language-bash"><code>xfm create catalog-site --template=blog
+<span class="hl-k">cd</span> catalog-site
+npm i -D xfmpress@^<span class="hl-n">0.4</span>.<span class="hl-n">25</span> xfmpress-theme-enterprise@^<span class="hl-n">0.4</span>.<span class="hl-n">25</span> xfm-plugin-search</code></pre></div>
+<p>Recommended structure:</p>
+<div class="code-block"><pre class="language-text"><code>catalog-site/
+├── xfm.config.mjs
+├── content/
+│   ├── index.md
+│   ├── about.md
+│   ├── contact.md
+│   ├── search.md
+│   ├── products/
+│   │   ├── viscometer.md
+│   │   └── thickness-gauge.md
+│   └── news/
+│       └── 2026-new-catalog.md
+└── package.json</code></pre></div>
+<p>Home page:</p>
+<div class="code-block"><pre class="language-yaml"><code>---
+title: Hengke Instruments
+layout: index.html
+type: page
+---</code></pre></div>
+<p>Static page:</p>
+<div class="code-block"><pre class="language-yaml"><code>---
+title: About us
+description: More than <span class="hl-n">20</span> years of experience in test instruments and laboratory equipment.
+layout: page.html
+type: page
+---</code></pre></div>
+<p>Search page:</p>
+<div class="code-block"><pre class="language-yaml"><code>---
+title: Product search
+description: Find products by name, model or keyword.
+layout: search.html
+type: page
+---</code></pre></div>
+<h2 id="4-site-configuration">4. Site configuration</h2>
+<p>enterprise configuration is concentrated under <code>site.*</code>. The following is a solid baseline for most B2B catalogs.</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">export</span> <span class="hl-k">default</span> {
+  site: {
+    title: <span class="hl-s">'Hengke Instruments'</span>,
+    description: <span class="hl-s">'Test instruments and laboratory supplies for coatings, rubber, electronics and more.'</span>,
+    keywords: <span class="hl-s">'test instruments,laboratory equipment,viscometer,thickness gauge,colorimeter'</span>,
+    author: <span class="hl-s">'Hengke Instruments'</span>,
+    lang: <span class="hl-s">'zh-CN'</span>,
+    url: <span class="hl-s">'https://instruments.example.com'</span>,
+
+    brand: {
+      name: <span class="hl-s">'衡科仪器'</span>,
+      logoText: <span class="hl-s">'衡科仪器'</span>,
+      logoSub: <span class="hl-s">'HENGKE INSTRUMENTS'</span>,
+      slogan: <span class="hl-s">'检测仪器 · 实验设备专业供应商'</span>,
+    },
+
+    company: {
+      fullName: <span class="hl-s">'佛山市衡科检测仪器有限公司'</span>,
+      address: <span class="hl-s">'广东省佛山市顺德区大良环市北路 279 号'</span>,
+      postcode: <span class="hl-s">'528300'</span>,
+      phone: <span class="hl-s">'0757-22333012'</span>,
+      mobile: <span class="hl-s">'13727437137'</span>,
+      fax: <span class="hl-s">'0757-22333012 转 375'</span>,
+      email: <span class="hl-s">'sales@hengke.example.com'</span>,
+      site: <span class="hl-s">'https://instruments.example.com'</span>,
+      contacts: <span class="hl-s">'梁先生 / 覃先生 / 江小姐'</span>,
+    },
+
+    home: {
+      heroTitle: <span class="hl-s">'专业检测仪器一站式采购'</span>,
+      heroSub: <span class="hl-s">'涂料检测 · 橡塑检测 · 光学仪器 · 实验室通用分析仪器'</span>,
+      heroDesc: <span class="hl-s">'二十余年行业经验，提供检测仪器、实验设备与耗材整体配套服务。'</span>,
+      searchPlaceholder: <span class="hl-s">'输入产品名称，如「粘度计」「测厚仪」「色差仪」'</span>,
+      categoryTitle: <span class="hl-s">'产品分类'</span>,
+      categoryDesc: <span class="hl-s">'按应用领域快速查找所需检测仪器'</span>,
+      hotTitle: <span class="hl-s">'热销产品'</span>,
+      hotDesc: <span class="hl-s">'客户咨询与采购最多的仪器设备'</span>,
+      latestTitle: <span class="hl-s">'最新上架'</span>,
+      latestDesc: <span class="hl-s">'持续更新的产品与资讯'</span>,
+      newsTitle: <span class="hl-s">'新闻资讯'</span>,
+    },
+
+    hotKeywords: [<span class="hl-s">'粘度计'</span>, <span class="hl-s">'测厚仪'</span>, <span class="hl-s">'色差仪'</span>, <span class="hl-s">'试验箱'</span>, <span class="hl-s">'电子天平'</span>],
+    stats: [
+      { value: <span class="hl-s">'1200+'</span>, label: <span class="hl-s">'在售产品'</span> },
+      { value: <span class="hl-s">'9'</span>, label: <span class="hl-s">'产品分类'</span> },
+      { value: <span class="hl-s">'20+'</span>, label: <span class="hl-s">'年行业经验'</span> },
+      { value: <span class="hl-s">'1000+'</span>, label: <span class="hl-s">'服务客户'</span> },
+    ],
+
+    productCategories: [<span class="hl-s">'paint-detection'</span>, <span class="hl-s">'general-analysis'</span>, <span class="hl-s">'optical-experiments'</span>],
+    newsCategories: [<span class="hl-s">'company-news'</span>, <span class="hl-s">'trade-news'</span>],
+
+    categoryNames: {
+      <span class="hl-s">'paint-detection'</span>: <span class="hl-s">'涂料检测仪器'</span>,
+      <span class="hl-s">'general-analysis'</span>: <span class="hl-s">'通用分析仪器'</span>,
+      <span class="hl-s">'optical-experiments'</span>: <span class="hl-s">'光学仪器'</span>,
+      <span class="hl-s">'company-news'</span>: <span class="hl-s">'公司新闻'</span>,
+      <span class="hl-s">'trade-news'</span>: <span class="hl-s">'行业动态'</span>,
+    },
+    categoryDescs: {
+      <span class="hl-s">'paint-detection'</span>: <span class="hl-s">'粘度计、测厚仪、色差仪、光泽度仪、硬度计等'</span>,
+      <span class="hl-s">'general-analysis'</span>: <span class="hl-s">'天平、干燥箱、培养箱、搅拌器等实验通用设备'</span>,
+      <span class="hl-s">'optical-experiments'</span>: <span class="hl-s">'分光光度计、比色箱、反射率仪等光学分析仪器'</span>,
+      <span class="hl-s">'company-news'</span>: <span class="hl-s">'公司动态与公告'</span>,
+      <span class="hl-s">'trade-news'</span>: <span class="hl-s">'行业资讯与动态'</span>,
+    },
+    categoryIcons: {
+      <span class="hl-s">'paint-detection'</span>: <span class="hl-s">'paint-detection'</span>,
+      <span class="hl-s">'general-analysis'</span>: <span class="hl-s">'general-analysis'</span>,
+      <span class="hl-s">'optical-experiments'</span>: <span class="hl-s">'optical-experiments'</span>,
+      <span class="hl-s">'company-news'</span>: <span class="hl-s">'company-news'</span>,
+      <span class="hl-s">'trade-news'</span>: <span class="hl-s">'trade-news'</span>,
+    },
+
+    hotCount: <span class="hl-n">8</span>,
+    latestCount: <span class="hl-n">8</span>,
+    aboutUrl: <span class="hl-s">'/about/'</span>,
+    contactUrl: <span class="hl-s">'/contact/'</span>,
+    searchUrl: <span class="hl-s">'/search/'</span>,
+
+    features: { search: <span class="hl-k">true</span>, lightbox: <span class="hl-k">true</span>, backToTop: <span class="hl-k">true</span> },
+    footer: {
+      copyrightStart: <span class="hl-s">'2001'</span>,
+      copyright: <span class="hl-s">'版权所有'</span>,
+      icp: <span class="hl-s">''</span>,
+      note: <span class="hl-s">'本站所售仪器均可提供技术选型与售后支持'</span>,
+    },
+    prefooter: {
+      title: <span class="hl-s">'需要选型建议或产品报价？'</span>,
+      desc: <span class="hl-s">'技术销售团队可为您提供仪器选型、参数对比与售后支持。'</span>,
+    },
+    inquiry: {
+      title: <span class="hl-s">'仪器选型 · 技术咨询'</span>,
+      desc: <span class="hl-s">'把检测需求告诉我们，工程师为您推荐合适机型。'</span>,
+    },
+  },
+
+  theme: <span class="hl-s">'enterprise'</span>,
+  pagination: { enabled: <span class="hl-k">false</span> },
+  indexes: {
+    categories: { title: <span class="hl-s">'产品分类'</span>, description: <span class="hl-s">'按应用领域浏览全部产品'</span> },
+    archives: { title: <span class="hl-s">'全部产品'</span> },
+  },
+  defaults: { layout: <span class="hl-s">'post.html'</span> },
+};</code></pre></div>
+<h3 id="brand-and-company-information">Brand and company information</h3>
+<ul class="md-list"><li><code>brand.name</code>: brand name used in the footer and accessibility labels.</li><li><code>brand.logoText</code> / <code>brand.logoSub</code>: navigation wordmark and secondary label.</li><li><code>brand.slogan</code>: hero eyebrow.</li><li><code>company.*</code>: shared by the top bar, footer, product inquiry sidebar and regular-page sidebar.</li></ul>
+<p><code>company.postcode</code> exists in the configuration structure, but current templates mainly use it in contact content you write yourself. The top bar, footer and sidebar focus on phone, mobile, fax, email, address and contacts.</p>
+<h3 id="home-page-copy-and-counts">Home-page copy and counts</h3>
+<p><code>home.*</code> controls the hero, product categories, hot products, latest arrivals and news copy. <code>hotCount</code> and <code>latestCount</code> control product counts and both default to 8.</p>
+<p>If <code>stats</code> is omitted, the theme uses product count, category count and default figures. When configured, your array is used directly. Four items fit the 2×2 hero metrics panel.</p>
+<h2 id="5-categories-are-the-backbone">5. Categories are the backbone</h2>
+<p>enterprise categories are not merely post tags. They drive navigation, the home page, footer, category directory, product pages and search results.</p>
+<h3 id="what-the-arrays-control">What the arrays control</h3>
+<ul class="md-list"><li><code>productCategories</code>: categories and ordering used by the product dropdown, home-page category cards, footer product links and “More products” section.</li><li><code>newsCategories</code>: categories used by the news dropdown, home-page news panel and news section of the category directory.</li><li>Category names themselves come from front-matter <code>category</code>; the engine generates term pages and counts from them.</li></ul>
+<p>Use English slugs for categories and map Chinese display names through <code>categoryNames</code>:</p>
+<div class="code-block"><pre class="language-js"><code>productCategories: [<span class="hl-s">'paint-detection'</span>, <span class="hl-s">'general-analysis'</span>],
+newsCategories: [<span class="hl-s">'company-news'</span>, <span class="hl-s">'trade-news'</span>],
+categoryNames: {
+  <span class="hl-s">'paint-detection'</span>: <span class="hl-s">'涂料检测仪器'</span>,
+  <span class="hl-s">'general-analysis'</span>: <span class="hl-s">'通用分析仪器'</span>,
+  <span class="hl-s">'company-news'</span>: <span class="hl-s">'公司新闻'</span>,
+  <span class="hl-s">'trade-news'</span>: <span class="hl-s">'行业动态'</span>,
+},</code></pre></div>
+<p>The engine generates category URLs such as <code>/categories/paint-detection/</code>. Templates use <code>site.categories[].url</code>; do not hand-write Chinese paths.</p>
+<h3 id="category-icons">Category icons</h3>
+<p><code>categoryIcons</code> supports these keys:</p>
+<div class="code-block"><pre class="language-text"><code>paint-detection      general-analysis      optical-experiments
+climate-experiment   oil-detection         electronic-balance
+rubber-testing       consumable-supplies   product
+hot-product          company-news          trade-news
+news</code></pre></div>
+<p>Missing or unknown keys fall back to the <code>product</code> grid icon. Icons are injected by <code>ICON_PATHS</code> in <code>assets/main.js</code>; no icon package is required.</p>
+<h2 id="6-writing-products-and-news">6. Writing products and news</h2>
+<h3 id="product-entries">Product entries</h3>
+<p>Products are posts with a <code>date</code>, so they enter <code>site.posts</code>, category pages and archives:</p>
+<div class="code-block"><pre class="language-yaml"><code>---
+title: NDJ-<span class="hl-n">1</span> Rotary Viscometer
+date: <span class="hl-n">2026</span>-<span class="hl-n">12</span>-<span class="hl-n">12</span>
+category: paint-detection
+tags: [viscometer, coatings testing]
+description: A rotary viscometer for coatings, inks, adhesives and daily chemical systems.
+layout: post.html
+hot: <span class="hl-k">true</span>
+cover: /assets/products/ndj-<span class="hl-n">1</span>.png
+---</code></pre></div>
+<p>Example body:</p>
+<div class="code-block"><pre class="language-md"><code>## Overview
+
+The NDJ-1 uses a synchronous motor to rotate the spindle and converts torsion through a spring into apparent viscosity. It is suitable for routine quality control of coatings, inks, adhesives and daily chemical systems.
+
+## Specifications
+
+| Item | Value |
+| --- | --- |
+| Viscosity range | 10–1×10⁵ mPa·s |
+| Spindles | No. 1 / 2 / 3 / 4 |
+| Speeds | 6 / 12 / 30 / 60 rpm |
+| Measurement error | ±5% for Newtonian fluids |</code></pre></div>
+<p>Common front-matter fields:</p>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Purpose</th></tr></thead><tbody><tr><td><code>date</code></td><td>Adds the item to the post stream, sorting, categories and archives</td></tr><tr><td><code>category</code></td><td>Product category; should match a slug in <code>productCategories</code></td></tr><tr><td><code>tags</code></td><td>Detail-page tags and tag term pages</td></tr><tr><td><code>description</code></td><td>Product-card summary and page description</td></tr><tr><td><code>cover</code></td><td>Product image; falls back to the category icon</td></tr><tr><td><code>hot: true</code></td><td>Adds the hot badge and includes the item in the home-page hot section</td></tr><tr><td><code>subheading</code></td><td>Subtitle below the breadcrumb title on regular pages</td></tr><tr><td><code>showSidebar: true</code></td><td>Shows the contact sidebar on a regular page</td></tr></tbody></table></div>
+<p>If no product has <code>hot: true</code>, the hot section falls back to the latest N products.</p>
+<h3 id="news-entries">News entries</h3>
+<div class="code-block"><pre class="language-yaml"><code>---
+title: <span class="hl-n">2026</span> test-instrument selection guide released
+date: <span class="hl-n">2026</span>-<span class="hl-n">12</span>-<span class="hl-n">15</span>
+category: company-news
+tags: [company news, selection guide]
+description: The new guide covers nine product categories and applicable standards.
+layout: post.html
+---</code></pre></div>
+<p>A news category must appear in <code>newsCategories</code> to enter the home-page news panel and news dropdown.</p>
+<h3 id="keep-static-pages-out-of-the-product-stream">Keep static pages out of the product stream</h3>
+<p><code>about.md</code>, <code>contact.md</code> and <code>search.md</code> should all declare <code>type: page</code>. Otherwise they may enter <code>site.posts</code> and be treated as products or news.</p>
+<h2 id="7-search">7. Search</h2>
+<p>enterprise search has three parts:</p>
+<ol><li><code>xfm-plugin-search</code> generates <code>search.json</code> during the build.</li><li><code>content/search.md</code> uses <code>layout: search.html</code>.</li><li>The theme script loads the index and filters it in the browser.</li></ol>
+<p>After installing the plugin and rebuilding, these entry points share <code>/search/?q=keyword</code>:</p>
+<ul class="md-list"><li>Header search box</li><li>Hero search box</li><li>Hot keywords</li><li>Search page</li></ul>
+<p>Search supports multi-word AND matching and displays up to 60 results. If the index is missing or fails to load, the search page asks the user to install <code>xfm-plugin-search</code> and rebuild instead of failing silently.</p>
+<p>The theme also supports the original Hexo <code>{ posts: [...] }</code> index format, so migrated sites can keep using a custom index.</p>
+<h2 id="8-pages-and-routes">8. Pages and routes</h2>
+<div class="table-wrap"><table><thead><tr><th>Page</th><th>Source</th><th>Purpose</th></tr></thead><tbody><tr><td><code>/</code></td><td><code>content/index.md</code> + <code>index.html</code></td><td>Landing-page home</td></tr><tr><td><code>/archives/</code></td><td><code>indexes.archives</code> + <code>archives.html</code></td><td>All products</td></tr><tr><td><code>/categories/</code></td><td><code>indexes.categories</code> + <code>categories.html</code></td><td>Category directory</td></tr><tr><td><code>/categories/&lt;slug&gt;/</code></td><td>Category term + <code>taxonomy.html</code></td><td>Products in one category</td></tr><tr><td><code>/tags/&lt;tag&gt;/</code></td><td>Tag term + <code>taxonomy.html</code></td><td>Content with one tag</td></tr><tr><td><code>/search/</code></td><td><code>content/search.md</code> + <code>search.html</code></td><td>Product search</td></tr><tr><td><code>/about/</code></td><td><code>content/about.md</code> + <code>page.html</code></td><td>Company introduction</td></tr><tr><td><code>/contact/</code></td><td><code>content/contact.md</code> + <code>page.html</code></td><td>Contact details</td></tr></tbody></table></div>
+<p>The theme also includes <code>collection.html</code> for custom collections. Most corporate catalogs do not need extra collections because products and news are already organized through the post stream, categories and archives.</p>
+<h2 id="9-lightbox-and-interactions">9. Lightbox and interactions</h2>
+<p>The theme includes three switchable interactions:</p>
+<div class="code-block"><pre class="language-js"><code>site: {
+  features: {
+    search: <span class="hl-k">true</span>,
+    lightbox: <span class="hl-k">true</span>,
+    backToTop: <span class="hl-k">true</span>,
+  },
+}</code></pre></div>
+<ul class="md-list"><li><code>search</code>: search page and search script.</li><li><code>lightbox</code>: click content images to enlarge; supports previous/next, Esc and arrow keys.</li><li><code>backToTop</code>: shows a back-to-top button after scrolling.</li></ul>
+<p>The theme also provides a sticky header, mobile drawer navigation, dropdown submenus and responsive layouts. Use consistently proportioned landscape product images. Missing covers fall back to category icons without breaking card height.</p>
+<h2 id="10-favicons-open-graph-and-seo">10. Favicons, Open Graph and SEO</h2>
+<p>The theme includes a favicon family, a 1200×630 <code>og-default.png</code> and <code>cover-default.svg</code>. Override them with:</p>
+<div class="code-block"><pre class="language-js"><code>site: {
+  url: <span class="hl-s">'https://instruments.example.com'</span>,
+  favicon: <span class="hl-s">'/assets/favicon.svg'</span>,
+  ogImage: <span class="hl-s">'/assets/og.png'</span>,
+  author: <span class="hl-s">'Hengke Instruments'</span>,
+  keywords: <span class="hl-s">'test instruments,laboratory equipment,viscometer'</span>,
+}</code></pre></div>
+<p>Override the sharing image for one page:</p>
+<div class="code-block"><pre class="language-yaml"><code>---
+title: CS-<span class="hl-n">220</span> Precision Colorimeter
+ogImage: /assets/products/cs-<span class="hl-n">220</span>-og.png
+---</code></pre></div>
+<p>With <code>site.url</code> configured, the theme outputs canonical and <code>og:url</code> tags and converts root-relative <code>ogImage</code> paths to absolute URLs. Do not add a trailing slash to <code>site.url</code>.</p>
+<h2 id="11-local-customization">11. Local customization</h2>
+<h3 id="colors-and-styles">Colors and styles</h3>
+<p>Start with <code>assets/style.css</code>. CSS variables control the brand blue, orange accent, borders, shadows and container width, making site-wide overrides straightforward.</p>
+<p>Do not edit files inside <code>node_modules</code>; installation and upgrades will overwrite them. For long-term customization, copy the theme into your site:</p>
+<div class="code-block"><pre class="language-bash"><code><span class="hl-k">cp</span> -R node_modules/xfmpress-theme-enterprise themes/enterprise</code></pre></div>
+<p>Then enable the local copy:</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">export</span> <span class="hl-k">default</span> {
+  theme: <span class="hl-s">'themes/enterprise'</span>,
+};</code></pre></div>
+<h3 id="navigation-copy">Navigation copy</h3>
+<p>The current theme hard-codes Chinese navigation labels, buttons and several notices for Chinese B2B sites. For an English site or custom section names, edit the local copy:</p>
+<ul class="md-list"><li><code>partials/header.html</code>: top bar and main navigation</li><li><code>partials/footer.html</code>: footer CTA and column titles</li><li><code>layouts/index.html</code>: home-page section copy</li><li><code>layouts/search.html</code>: search-page notices</li><li><code>assets/main.js</code>: search status and error messages</li></ul>
+<h2 id="12-build-deployment-and-troubleshooting">12. Build, deployment and troubleshooting</h2>
+<div class="code-block"><pre class="language-bash"><code>xfm dev</code></pre></div>
+<p>The development server watches content and installed theme packages. Build for production:</p>
+<div class="code-block"><pre class="language-bash"><code>xfm build</code></pre></div>
+<p>Output goes to <code>dist/</code> by default. Continue using GitHub Actions, Cloudflare Pages or xfmpress deployment:</p>
+<div class="code-block"><pre class="language-bash"><code>xfm deploy</code></pre></div>
+<p>Related guides:</p>
+<ul class="md-list"><li><a href="/en/2026/11/21/xfmpress-install/">XFMpress installation guide</a></li><li><a href="/en/2026/11/21/xfmpress-config/">Complete configuration guide</a></li><li><a href="/en/2026/11/21/xfmpress-templates/">Templates and theme development</a></li><li><a href="/en/2026/11/21/xfmpress-deploy/">XFMpress deployment guide</a></li></ul>
+<h3 id="theme-enterprise-not-found">Theme enterprise not found</h3>
+<p>Confirm xfmpress is at least 0.4.25 and run this inside the site directory:</p>
+<div class="code-block"><pre class="language-bash"><code>npm i -D xfmpress-theme-enterprise</code></pre></div>
+<p>Restart <code>xfm dev</code> after installation.</p>
+<h3 id="page-2-appears-on-the-home-page"><code>/page/2/</code> appears on the home page</h3>
+<p>Check for <code>pagination: { enabled: false }</code>.</p>
+<h3 id="all-products-or-category-directory-returns-404">“All products” or “Category directory” returns 404</h3>
+<p>Enable both indexes:</p>
+<div class="code-block"><pre class="language-js"><code>indexes: {
+  categories: { title: <span class="hl-s">'Product categories'</span> },
+  archives: { title: <span class="hl-s">'All products'</span> },
+}</code></pre></div>
+<h3 id="products-do-not-appear-on-the-home-page">Products do not appear on the home page</h3>
+<p>Check that each product has a <code>date</code>, uses <code>layout: post.html</code> and has the correct category. The hot section prefers products marked <code>hot: true</code>; otherwise it falls back to the latest products.</p>
+<h3 id="search-has-no-results-or-fails-to-load">Search has no results or fails to load</h3>
+<p>Confirm <code>xfm-plugin-search</code> is installed, <code>content/search.md</code> exists and you ran <code>xfm build</code> again. Restart development mode after installing the plugin.</p>
+<h3 id="chinese-category-names-do-not-appear">Chinese category names do not appear</h3>
+<p>The category slug and display name must match. For example:</p>
+<div class="code-block"><pre class="language-yaml"><code>category: paint-detection</code></pre></div>
+<p>requires:</p>
+<div class="code-block"><pre class="language-js"><code>categoryNames: {
+  <span class="hl-s">'paint-detection'</span>: <span class="hl-s">'涂料检测仪器'</span>,
+}</code></pre></div>
+<h2 id="13-which-sites-is-it-for">13. Which sites is it for?</h2>
+<p>enterprise is especially suitable for:</p>
+<ul class="md-list"><li>Test instruments, laboratory equipment and industrial supplies</li><li>Components, hardware, materials and equipment suppliers</li><li>B2B sites with large SKU catalogs</li><li>Product showcases focused on search and inquiry conversion</li></ul>
+<p>If brand storytelling, solutions and lead forms matter more than the catalog, use the <a href="/en/2026/12/17/xfmpress-theme-company/">company theme</a>. For personal blogs or documentation, <code>default</code> and <code>docs</code> are lighter choices.</p></div>
+      </div>
+
+      
+      <section class="xfm-share" data-share-networks="weibo,wechat,qq,qzone,twitter,telegram,copy" aria-label="分享"><span class="xfm-share-label">Share to</span><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fxfmpress-theme-enterprise%2F&amp;title=The%20enterprise%20theme%3A%20build%20a%20B2B%20product%20catalog%20with%20xfmpress" style="--c:#e6162d" target="_blank" rel="noopener" title="Share to Weibo"><span>Weibo</span></a>
+<a href="#" style="--c:#07c160" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/17/xfmpress-theme-enterprise/" data-share-msg="Link copied — paste it in WeChat to share" title="微信"><span>WeChat</span></a>
+<a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fxfmpress-theme-enterprise%2F&amp;title=The%20enterprise%20theme%3A%20build%20a%20B2B%20product%20catalog%20with%20xfmpress&amp;summary=" style="--c:#12b7f5" target="_blank" rel="noopener" title="Share to QQ"><span>QQ</span></a>
+<a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fxfmpress-theme-enterprise%2F&amp;title=The%20enterprise%20theme%3A%20build%20a%20B2B%20product%20catalog%20with%20xfmpress" style="--c:#f5b60d" target="_blank" rel="noopener" title="Share to Qzone"><span>Qzone</span></a>
+<a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fxfmpress-theme-enterprise%2F&amp;text=The%20enterprise%20theme%3A%20build%20a%20B2B%20product%20catalog%20with%20xfmpress" style="--c:#1da1f2" target="_blank" rel="noopener" title="Share to X"><span>X</span></a>
+<a href="https://t.me/share/url?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fxfmpress-theme-enterprise%2F&amp;text=The%20enterprise%20theme%3A%20build%20a%20B2B%20product%20catalog%20with%20xfmpress" style="--c:#26a5e4" target="_blank" rel="noopener" title="Share to Telegram"><span>Telegram</span></a>
+<a href="#" style="--c:#5f6368" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/17/xfmpress-theme-enterprise/" data-share-msg="Link copied" title="复制链接"><span>Copy link</span></a></section>
+      <nav class="post-pn">
+        <a class="pn-card prev" href="/en/2026/12/17/xfmpress-theme-company/"><span class="pn-label">Previous</span><span class="pn-title">The company theme: build a corporate site with xfmpress</span></a>
+        
+        <a class="pn-card next" href="/en/2026/12/18/xfmpress-v0-4-26/"><span class="pn-label">Next</span><span class="pn-title">xfmpress v0.4.26: company and enterprise themes, tighter template and output safety</span></a>
+        
+      </nav>
+
+      
+
+      
+      
+      <section class="post-comments" id="comments">
+        <h2 class="section-title">Comments</h2>
+        <div class="post-comments-body" id="waline" data-xfm-comments></div>
+      </section>
+      
+    </div>
+
+    
+    <aside class="post-toc-wrap">
+      
+<nav class="toc" id="toc" aria-label="Table of contents">
+  <div class="toc-title">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    On This Page
+  </div>
+  <ul>
+    <li class="toc-h2"><a href="#1-enterprise-or-company">1. enterprise or company?</a></li>
+    <li class="toc-h2"><a href="#2-installation">2. Installation</a></li>
+    <li class="toc-h3"><a href="#requirements">Requirements</a></li>
+    <li class="toc-h2"><a href="#3-structure-for-a-new-site">3. Structure for a new site</a></li>
+    <li class="toc-h2"><a href="#4-site-configuration">4. Site configuration</a></li>
+    <li class="toc-h3"><a href="#brand-and-company-information">Brand and company information</a></li>
+    <li class="toc-h3"><a href="#home-page-copy-and-counts">Home-page copy and counts</a></li>
+    <li class="toc-h2"><a href="#5-categories-are-the-backbone">5. Categories are the backbone</a></li>
+    <li class="toc-h3"><a href="#what-the-arrays-control">What the arrays control</a></li>
+    <li class="toc-h3"><a href="#category-icons">Category icons</a></li>
+    <li class="toc-h2"><a href="#6-writing-products-and-news">6. Writing products and news</a></li>
+    <li class="toc-h3"><a href="#product-entries">Product entries</a></li>
+    <li class="toc-h3"><a href="#news-entries">News entries</a></li>
+    <li class="toc-h3"><a href="#keep-static-pages-out-of-the-product-stream">Keep static pages out of the product stream</a></li>
+    <li class="toc-h2"><a href="#7-search">7. Search</a></li>
+    <li class="toc-h2"><a href="#8-pages-and-routes">8. Pages and routes</a></li>
+    <li class="toc-h2"><a href="#9-lightbox-and-interactions">9. Lightbox and interactions</a></li>
+    <li class="toc-h2"><a href="#10-favicons-open-graph-and-seo">10. Favicons, Open Graph and SEO</a></li>
+    <li class="toc-h2"><a href="#11-local-customization">11. Local customization</a></li>
+    <li class="toc-h3"><a href="#colors-and-styles">Colors and styles</a></li>
+    <li class="toc-h3"><a href="#navigation-copy">Navigation copy</a></li>
+    <li class="toc-h2"><a href="#12-build-deployment-and-troubleshooting">12. Build, deployment and troubleshooting</a></li>
+    <li class="toc-h3"><a href="#theme-enterprise-not-found">Theme enterprise not found</a></li>
+    <li class="toc-h3"><a href="#page-2-appears-on-the-home-page">/page/2/ appears on the home page</a></li>
+    <li class="toc-h3"><a href="#all-products-or-category-directory-returns-404">“All products” or “Category directory” returns 404</a></li>
+    <li class="toc-h3"><a href="#products-do-not-appear-on-the-home-page">Products do not appear on the home page</a></li>
+    <li class="toc-h3"><a href="#search-has-no-results-or-fails-to-load">Search has no results or fails to load</a></li>
+    <li class="toc-h3"><a href="#chinese-category-names-do-not-appear">Chinese category names do not appear</a></li>
+    <li class="toc-h2"><a href="#13-which-sites-is-it-for">13. Which sites is it for?</a></li>
+    
+  </ul>
+</nav>
+
+
+    </aside>
+    
+  </div>
+<script type="module">import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';init({"el":"#waline","serverURL":"https://waline.xfm.qzz.io","path":"/en/2026/12/17/xfmpress-theme-enterprise/","lang":"en","dark":"html[data-theme=\"dark\"]","requiredMeta":["nick","mail"],"login":"enable","commentSorting":"newest"});</script>
+
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-icons">
+      <a href="/feed.xml" aria-label="RSS" title="RSS 订阅">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 11a9 9 0 0 1 9 9h3A12 12 0 0 0 4 8v3zm0-7a16 16 0 0 1 16 16h3A19 19 0 0 0 4 1v3zm2 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+      </a>
+      <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      </a>
+    </div>
+    <p class="copyright">© XFMpress · xfm</p>
+    <p class="powered">Powered by <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener">xfmpress</a> <span class="powered-version">0.4.27</span></p>
+  </div>
+</footer>
+
+
+  <button class="back-top" id="back-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="img-mask" id="img-mask" aria-hidden="true"><img src="" alt=""></div>
+
+  <script src="/assets/main.js" defer></script>
+  <script src="/assets/search.js" defer data-index="/search.json"></script>
+  <script>
+    (function(){
+      var k='xfm-theme', r=document.documentElement;
+      var s=localStorage.getItem(k);
+      if(s) r.dataset.theme=s;
+      else if(window.matchMedia('(prefers-color-scheme: dark)').matches) r.dataset.theme='dark';
+    })();
+  </script>
+</body>
+</html>
+<script>
+(function(){
+  function toast(msg){
+    var t=document.querySelector('.xfm-share-toast');
+    if(!t){t=document.createElement('div');t.className='xfm-share-toast';document.body.appendChild(t);}
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);
+  }
+  function legacyCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-share-copy]');
+    if(!el)return;
+    e.preventDefault();
+    var url=el.getAttribute('data-share-url')||location.href;
+    var done=function(){toast(el.getAttribute('data-share-msg')||'已复制');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){legacyCopy(url);done();});
+    }else{legacyCopy(url);done();}
+  });
+})();
+</script>

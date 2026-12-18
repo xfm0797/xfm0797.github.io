@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  
+  
+  <title>Source notes 17 | lib/cli/scaffold.js: xfm create builds a site that runs immediately · XFMpress</title>
+  <meta name="description" content="The create scaffold collects every new-site file in one Map and writes them at once — blog and docs templates, hasConfig to avoid overwrites, an existing .gitignore kept as-is, package.json merged rather than rewritten, and a checklist of next commands at the end.">
+  <meta name="theme-color" content="#425aef">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/favicon-512.png">
+  <meta property="og:site_name" content="XFMpress">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Source notes 17 | lib/cli/scaffold.js: xfm create builds a site that runs immediately · XFMpress">
+  <meta property="og:description" content="The create scaffold collects every new-site file in one Map and writes them at once — blog and docs templates, hasConfig to avoid overwrites, an existing .gitignore kept as-is, package.json merged rather than rewritten, and a checklist of next commands at the end.">
+  <meta property="og:url" content="https://xfm0797.github.io/en/2026/12/17/src-lib-cli-scaffold/">
+  <meta property="og:image" content="https://xfm0797.github.io/assets/cover-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="XFMpress" href="/feed.xml">
+  
+  <link rel="alternate" hreflang="en" href="https://xfm0797.github.io/en/2026/12/17/src-lib-cli-scaffold/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xfm0797.github.io/2026/12/17/src-lib-cli-scaffold/">
+  
+  <link rel="stylesheet" href="/assets/style.css">
+  
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+<style>
+.xfm-share{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--border,#e6e6e6)}
+.xfm-share-label{font-size:.88rem;color:var(--muted,#888)}
+.xfm-share a{display:inline-block;padding:.22rem .85rem;border:1px solid var(--border,#d9d9d9);border-radius:999px;font-size:.85rem;line-height:1.5;color:inherit;text-decoration:none;transition:color .15s,border-color .15s}
+.xfm-share a:hover{color:var(--c);border-color:var(--c)}
+.xfm-share-toast{position:fixed;left:50%;bottom:2.5rem;transform:translateX(-50%);background:#333;color:#fff;padding:.4rem 1rem;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999}
+.xfm-share-toast.show{opacity:.92}
+@media (prefers-color-scheme:dark){.xfm-share{border-top-color:var(--border,#333)}.xfm-share a{border-color:var(--border,#3a3a3a)}}
+</style>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <header class="site-nav" id="site-nav">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="/">
+      <span class="nav-avatar" aria-hidden="true">xfm</span>
+      <span class="nav-title">XFMpress</span>
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="/en/">Home</a>
+      <a href="/en/categories/">Categories</a>
+      <a href="/en/archives/">Archives</a>
+      <a href="/en/about/">About</a>
+      <a href="/en/friends/">Friends</a>
+      
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="nav-menu-btn" type="button" aria-label="菜单" aria-controls="nav-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="nav-icon-btn" type="button" data-search-open aria-label="搜索" title="搜索（Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <a class="nav-icon-btn nav-lang-btn" href="/2026/12/17/src-lib-cli-scaffold/" title="切换到中文"><span class="nav-lang-text">中文</span></a>
+      <button class="nav-icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-drawer" id="nav-drawer">
+    <a href="/en/">Home</a>
+    <a href="/en/categories/">Categories</a>
+    <a href="/en/archives/">Archives</a>
+    <a href="/en/about/">About</a>
+    <a href="/en/friends/">Friends</a>
+    
+  </nav>
+</header>
+
+
+  <main class="site-main">
+    
+<article class="post-page">
+  
+  <header class="post-hero" style="background-image:url('/assets/cover-default.png')">
+    <div class="post-hero-mask">
+      <div class="post-hero-crumbs">
+        <a href="/categories/code-notes/">code-notes</a>
+        <span>Published on 2026-12-17</span>
+      </div>
+      <h1 class="post-hero-title">Source notes 17 | lib/cli/scaffold.js: xfm create builds a site that runs immediately</h1>
+      <div class="post-hero-meta">
+        
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          8 min read
+        </span>
+        <a class="meta-chip" href="/tags/xfmpress/"># xfmpress</a><a class="meta-chip" href="/tags/source/"># source</a><a class="meta-chip" href="/tags/code-notes/"># code-notes</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    <div class="post-content-wrap">
+      <div class="post-content-card">
+        <div class="prose"><p>The goal of <code>xfm create my-blog</code> is modest: <strong>produce a directory where typing <code>xfm dev</code> already shows a page</strong>. The implementation lives entirely in one <code>scaffold()</code> function, 265 lines.</p>
+<h2 id="design-decisions">Design decisions</h2>
+<ol><li><strong>Collect files in memory first, then write once.</strong> A <code>Map&lt;relative path, content&gt;</code> gathers everything before a single pass of <code>mkdir</code> + <code>writeFile</code>. That lets generation adjust on the fly (for example skip <code>.gitignore</code> if present) and would make a future <code>--dry-run</code> preview easy.</li><li><strong>Only two templates</strong>: <code>blog</code> and <code>docs</code>, switched at a few places with ternaries (navigation, default layout, sample content).</li><li><strong>Never overwrite an existing site</strong>: decided by <code>hasConfig()</code>, and only <code>--force</code> allows continuing.</li><li><strong>Merge rather than rewrite <code>package.json</code></strong>: the directory may already have plugins installed with <code>npm i</code>.</li></ol>
+<h2 id="key-code">Key code</h2>
+<h3 id="1-arguments-and-the-overwrite-guard">1. Arguments and the overwrite guard</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">const</span> TEMPLATES = [<span class="hl-s">'blog'</span>, <span class="hl-s">'docs'</span>];
+
+<span class="hl-k">async</span> <span class="hl-k">function</span> scaffold(args) {
+  <span class="hl-k">const</span> target = path.resolve(args._[<span class="hl-n">1</span>] || args._[<span class="hl-n">0</span>] || <span class="hl-s">'.'</span>);
+  <span class="hl-k">const</span> template = args.template || <span class="hl-s">'blog'</span>;
+  <span class="hl-k">if</span> (!TEMPLATES.includes(template)) {
+    console.error(<span class="hl-s">`Unknown template: ${template} (available: ${TEMPLATES.join(' / ')})`</span>);
+    process.exit(<span class="hl-n">1</span>);
+  }
+  <span class="hl-c">// Recognising only xfm.config.mjs would miss sites configured with .js / .cjs / .json or the package.json &quot;xfm&quot; field,</span>
+  <span class="hl-c">// and continuing would wipe their existing content/ directory</span>
+  <span class="hl-k">if</span> (hasConfig(target) &amp;&amp; !args.force) {
+    console.error(<span class="hl-s">`Directory is already an xfm site: ${target}\n  Add --force to regenerate anyway (overwrites same-named files in content/)`</span>);
+    process.exit(<span class="hl-n">1</span>);
+  }</code></pre></div>
+<p><code>target</code> uses <code>args._[1] || args._[0] || '.'</code>: in <code>xfm create my-blog</code> the word <code>create</code> is the command name, so remaining positionals start at <code>args._[0]</code>; but the alias <code>xfm init my-blog</code> takes the same path, and this expression supports both.</p>
+<p><code>hasConfig</code> comes from <code>config.js</code> and uses the same file list as <code>loadConfig</code> (<code>xfm.config.mjs / .js / .cjs / .json / config.js</code> plus the <code>xfm</code> field in <code>package.json</code>) — &quot;is this a site&quot; and &quot;can config be read&quot; must use one set of rules, otherwise <code>create</code> would think a directory is empty when it is actually an older site configured with <code>.json</code>.</p>
+<h3 id="2-collecting-files-in-a-map">2. Collecting files in a Map</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">const</span> files = <span class="hl-k">new</span> Map();
+
+<span class="hl-c">// The two fxm.config.mjs files differ only in navigation, theme name and default layout</span>
+<span class="hl-k">const</span> layout = template === <span class="hl-s">'docs'</span> ? <span class="hl-s">'page.html'</span> : <span class="hl-s">'post.html'</span>;
+<span class="hl-k">const</span> nav = template === <span class="hl-s">'docs'</span>
+  ? <span class="hl-s">`[ { title: 'Home', url: '/' }, { title: 'About', url: '/about/' } ]`</span>
+  : <span class="hl-s">`[ { title: 'Home', url: '/' }, { title: 'Categories', url: '/categories/' }, { title: 'Archives', url: '/archives/' }, { title: 'About', url: '/about/' } ]`</span>;
+files.set(<span class="hl-s">'xfm.config.mjs'</span>, <span class="hl-s">`export default { ... }`</span>);
+files.set(<span class="hl-s">'content/index.md'</span>, <span class="hl-s">`---\ntitle: Home\nlayout: index.html\n---\n`</span>);
+files.set(<span class="hl-s">'content/about.md'</span>, <span class="hl-s">`...`</span>);
+<span class="hl-k">if</span> (template === <span class="hl-s">'blog'</span>) files.set(<span class="hl-s">'content/posts/hello-world.md'</span>, <span class="hl-s">`...`</span>);
+<span class="hl-k">else</span> { files.set(<span class="hl-s">'content/docs/getting-started.md'</span>, <span class="hl-s">`...`</span>); files.set(<span class="hl-s">'content/docs/configuration.md'</span>, <span class="hl-s">`...`</span>); }
+
+<span class="hl-c">// Two placeholder directories: empty directories are not tracked by git, so .gitkeep preserves the structure</span>
+files.set(<span class="hl-s">'plugins/.gitkeep'</span>, <span class="hl-s">''</span>);
+files.set(<span class="hl-s">'public/.gitkeep'</span>, <span class="hl-s">''</span>);
+<span class="hl-c">// Output and cache should not be committed: without this, the first build turns git status red</span>
+files.set(<span class="hl-s">'.gitignore'</span>, [<span class="hl-s">'node_modules/'</span>, <span class="hl-s">'dist/'</span>, <span class="hl-s">'.xfm/'</span>, <span class="hl-s">'.DS_Store'</span>, <span class="hl-s">'Thumbs.db'</span>, <span class="hl-s">''</span>].join(<span class="hl-s">'\n'</span>));
+<span class="hl-c">// Write the built-in scaffolds into the site so edits take effect immediately</span>
+<span class="hl-k">for</span> (<span class="hl-k">const</span> [layout, text] <span class="hl-k">of</span> Object.entries(DEFAULT_SCAFFOLDS)) {
+  files.set(<span class="hl-s">`scaffolds/${layout}.md`</span>, text);
+}</code></pre></div>
+<p>A few details:</p>
+<ul class="md-list"><li><strong><code>.gitkeep</code></strong>: <code>plugins/</code> and <code>public/</code> are empty and Git does not track empty directories; an empty file preserves the structure so the directory already exists when users put things in it;</li><li><strong><code>.gitignore</code></strong>: without it, <code>dist/</code> and <code>.xfm/</code> appear in <code>git status</code> after the first <code>xfm build</code>;</li><li><strong><code>scaffolds/</code></strong>: writes out <code>DEFAULT_SCAFFOLDS</code> from <a href="/en/2026/12/17/src-lib-cli-scaffolds/"><code>scaffolds.js</code></a>, so editing those files is editing the templates for <code>xfm new</code>;</li><li><strong><code>README.md</code></strong>: also gives the user the commands and plugin list.</li></ul>
+<h3 id="3-writing-the-only-exception-is-gitignore">3. Writing: the only exception is .gitignore</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">for</span> (<span class="hl-k">const</span> [rel, content] <span class="hl-k">of</span> files) {
+  <span class="hl-k">const</span> abs = path.join(target, rel);
+  <span class="hl-c">// Keep an existing .gitignore: the user may have added rules beyond dist/</span>
+  <span class="hl-k">if</span> (rel === <span class="hl-s">'.gitignore'</span> &amp;&amp; fs.existsSync(abs)) <span class="hl-k">continue</span>;
+  <span class="hl-k">await</span> fs.promises.mkdir(path.dirname(abs), { recursive: <span class="hl-k">true</span> });
+  <span class="hl-k">await</span> fs.promises.writeFile(abs, content);
+}</code></pre></div>
+<p>Note that <code>mkdir</code> is called once per file inside the loop — <code>{ recursive: true }</code> is idempotent for existing directories, so the cost is negligible and there is no need to compute the directory tree upfront.</p>
+<h3 id="4-package-json-merge-do-not-rewrite">4. package.json: merge, do not rewrite</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">async</span> <span class="hl-k">function</span> writePackageJson(target) {
+  <span class="hl-k">const</span> file = path.join(target, <span class="hl-s">'package.json'</span>);
+  <span class="hl-k">let</span> pkg = <span class="hl-k">null</span>;
+  <span class="hl-k">try</span> { pkg = JSON.parse(<span class="hl-k">await</span> fs.promises.readFile(file, <span class="hl-s">'utf8'</span>)); } <span class="hl-k">catch</span> (e) { <span class="hl-c">/* missing or invalid JSON: create new */</span> }
+
+  <span class="hl-k">const</span> out = pkg &amp;&amp; <span class="hl-k">typeof</span> pkg === <span class="hl-s">'object'</span> &amp;&amp; !Array.isArray(pkg) ? pkg : {};
+  <span class="hl-k">const</span> fallback = path.basename(target).replace(/[^a-zA-Z0-<span class="hl-n">9</span>._-]/g, <span class="hl-s">'-'</span>).toLowerCase() || <span class="hl-s">'xfm-site'</span>;
+  <span class="hl-k">if</span> (!out.name) out.name = fallback;          <span class="hl-c">// non-ASCII directory names fall back to a valid package name</span>
+  <span class="hl-k">if</span> (!out.version) out.version = <span class="hl-s">'1.0.0'</span>;
+  <span class="hl-k">if</span> (out.private === <span class="hl-k">undefined</span>) out.private = <span class="hl-k">true</span>;   <span class="hl-c">// a site is not a package to publish</span>
+  out.scripts = Object.assign({}, out.scripts);
+  <span class="hl-k">if</span> (!out.scripts.dev) out.scripts.dev = <span class="hl-s">'xfm dev'</span>;
+  <span class="hl-k">if</span> (!out.scripts.build) out.scripts.build = <span class="hl-s">'xfm build'</span>;
+
+  <span class="hl-k">await</span> fs.promises.writeFile(file, JSON.stringify(out, <span class="hl-k">null</span>, <span class="hl-n">2</span>) + <span class="hl-s">'\n'</span>);
+}</code></pre></div>
+<p>Every line is &quot;fill in only when missing&quot;: if the directory already has the user's <code>name</code> / <code>version</code> / <code>dependencies</code> / <code>scripts</code>, none may be lost — the comment's scenario is &quot;<code>npm i -D xfm-plugin-rss</code> first, then <code>create</code>&quot;, where rewriting would wipe the plugin dependency. <code>private: true</code> distinguishes a site from &quot;a package to publish to npm&quot;: without it, <code>npm publish</code> could go out by mistake.</p>
+<h3 id="5-finishing-say-what-exists-now-and-what-to-do-next">5. Finishing: say what exists now and what to do next</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-c">// If plugins were already installed in the directory (npm i before create), report them directly</span>
+<span class="hl-k">const</span> installed = discover(target).map((n) =&gt; n.replace(/^(@[^/]+\/)?xfm-plugin-/, <span class="hl-s">''</span>));
+<span class="hl-k">const</span> pluginLine = installed.length ? <span class="hl-s">`${installed.join(', ')} (from package.json)`</span> : <span class="hl-s">'the engine ships no plugins; install on demand and they take effect:'</span>;
+
+<span class="hl-k">const</span> cdLine = rel === <span class="hl-s">'.'</span> ? <span class="hl-s">''</span> : <span class="hl-s">`    cd ${rel}\n`</span>;   <span class="hl-c">// already in the target directory: no need to suggest cd</span>
+console.log(<span class="hl-s">`
+⚡ Site created: ${rel}
+
+  template    ${template}
+  plugins     ${pluginLine}...
+  next steps
+
+${cdLine}    xfm dev          # start the development server
+    xfm build        # production build
+`</span>);</code></pre></div>
+<p><code>discover(target)</code> reuses the plugin system's auto-discovery, listing &quot;plugins already installed in the directory&quot; instead of always saying &quot;install on demand&quot;.</p>
+<h2 id="further-reading">Further reading</h2>
+<ul class="md-list"><li><a href="/en/2026/12/17/src-lib-cli-scaffolds/">Source notes 16 | lib/cli/scaffolds.js</a></li><li><a href="/en/2026/11/21/xfmpress-quick-start/">Quick start: what the generated directory looks like</a></li></ul></div>
+      </div>
+
+      
+      <section class="xfm-share" data-share-networks="weibo,wechat,qq,qzone,twitter,telegram,copy" aria-label="分享"><span class="xfm-share-label">Share to</span><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-lib-cli-scaffold%2F&amp;title=Source%20notes%2017%20%7C%20lib%2Fcli%2Fscaffold.js%3A%20xfm%20create%20builds%20a%20site%20that%20runs%20immediately" style="--c:#e6162d" target="_blank" rel="noopener" title="Share to Weibo"><span>Weibo</span></a>
+<a href="#" style="--c:#07c160" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/17/src-lib-cli-scaffold/" data-share-msg="Link copied — paste it in WeChat to share" title="微信"><span>WeChat</span></a>
+<a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-lib-cli-scaffold%2F&amp;title=Source%20notes%2017%20%7C%20lib%2Fcli%2Fscaffold.js%3A%20xfm%20create%20builds%20a%20site%20that%20runs%20immediately&amp;summary=" style="--c:#12b7f5" target="_blank" rel="noopener" title="Share to QQ"><span>QQ</span></a>
+<a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-lib-cli-scaffold%2F&amp;title=Source%20notes%2017%20%7C%20lib%2Fcli%2Fscaffold.js%3A%20xfm%20create%20builds%20a%20site%20that%20runs%20immediately" style="--c:#f5b60d" target="_blank" rel="noopener" title="Share to Qzone"><span>Qzone</span></a>
+<a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-lib-cli-scaffold%2F&amp;text=Source%20notes%2017%20%7C%20lib%2Fcli%2Fscaffold.js%3A%20xfm%20create%20builds%20a%20site%20that%20runs%20immediately" style="--c:#1da1f2" target="_blank" rel="noopener" title="Share to X"><span>X</span></a>
+<a href="https://t.me/share/url?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-lib-cli-scaffold%2F&amp;text=Source%20notes%2017%20%7C%20lib%2Fcli%2Fscaffold.js%3A%20xfm%20create%20builds%20a%20site%20that%20runs%20immediately" style="--c:#26a5e4" target="_blank" rel="noopener" title="Share to Telegram"><span>Telegram</span></a>
+<a href="#" style="--c:#5f6368" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/17/src-lib-cli-scaffold/" data-share-msg="Link copied" title="复制链接"><span>Copy link</span></a></section>
+      <nav class="post-pn">
+        <a class="pn-card prev" href="/en/2026/12/17/src-lib-cli-scaffolds/"><span class="pn-label">Previous</span><span class="pn-title">Source notes 16 | lib/cli/scaffolds.js: content templates for new, and the front-matter safety net</span></a>
+        
+        <a class="pn-card next" href="/en/2026/12/17/src-lib-cli-deploy/"><span class="pn-label">Next</span><span class="pn-title">Source notes 18 | lib/cli/deploy.js: two deployment targets and why there is a concurrency lock</span></a>
+        
+      </nav>
+
+      
+
+      
+      
+      <section class="post-comments" id="comments">
+        <h2 class="section-title">Comments</h2>
+        <div class="post-comments-body" id="waline" data-xfm-comments></div>
+      </section>
+      
+    </div>
+
+    
+    <aside class="post-toc-wrap">
+      
+<nav class="toc" id="toc" aria-label="Table of contents">
+  <div class="toc-title">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    On This Page
+  </div>
+  <ul>
+    <li class="toc-h2"><a href="#design-decisions">Design decisions</a></li>
+    <li class="toc-h2"><a href="#key-code">Key code</a></li>
+    <li class="toc-h3"><a href="#1-arguments-and-the-overwrite-guard">1. Arguments and the overwrite guard</a></li>
+    <li class="toc-h3"><a href="#2-collecting-files-in-a-map">2. Collecting files in a Map</a></li>
+    <li class="toc-h3"><a href="#3-writing-the-only-exception-is-gitignore">3. Writing: the only exception is .gitignore</a></li>
+    <li class="toc-h3"><a href="#4-package-json-merge-do-not-rewrite">4. package.json: merge, do not rewrite</a></li>
+    <li class="toc-h3"><a href="#5-finishing-say-what-exists-now-and-what-to-do-next">5. Finishing: say what exists now and what to do next</a></li>
+    <li class="toc-h2"><a href="#further-reading">Further reading</a></li>
+    
+  </ul>
+</nav>
+
+
+    </aside>
+    
+  </div>
+<script type="module">import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';init({"el":"#waline","serverURL":"https://waline.xfm.qzz.io","path":"/en/2026/12/17/src-lib-cli-scaffold/","lang":"en","dark":"html[data-theme=\"dark\"]","requiredMeta":["nick","mail"],"login":"enable","commentSorting":"newest"});</script>
+
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-icons">
+      <a href="/feed.xml" aria-label="RSS" title="RSS 订阅">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 11a9 9 0 0 1 9 9h3A12 12 0 0 0 4 8v3zm0-7a16 16 0 0 1 16 16h3A19 19 0 0 0 4 1v3zm2 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+      </a>
+      <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      </a>
+    </div>
+    <p class="copyright">© XFMpress · xfm</p>
+    <p class="powered">Powered by <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener">xfmpress</a> <span class="powered-version">0.4.27</span></p>
+  </div>
+</footer>
+
+
+  <button class="back-top" id="back-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="img-mask" id="img-mask" aria-hidden="true"><img src="" alt=""></div>
+
+  <script src="/assets/main.js" defer></script>
+  <script src="/assets/search.js" defer data-index="/search.json"></script>
+  <script>
+    (function(){
+      var k='xfm-theme', r=document.documentElement;
+      var s=localStorage.getItem(k);
+      if(s) r.dataset.theme=s;
+      else if(window.matchMedia('(prefers-color-scheme: dark)').matches) r.dataset.theme='dark';
+    })();
+  </script>
+</body>
+</html>
+<script>
+(function(){
+  function toast(msg){
+    var t=document.querySelector('.xfm-share-toast');
+    if(!t){t=document.createElement('div');t.className='xfm-share-toast';document.body.appendChild(t);}
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);
+  }
+  function legacyCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-share-copy]');
+    if(!el)return;
+    e.preventDefault();
+    var url=el.getAttribute('data-share-url')||location.href;
+    var done=function(){toast(el.getAttribute('data-share-msg')||'已复制');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){legacyCopy(url);done();});
+    }else{legacyCopy(url);done();}
+  });
+})();
+</script>

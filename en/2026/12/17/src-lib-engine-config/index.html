@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  
+  
+  <title>Source notes 03 | lib/engine/config.js: where config comes from and how defaults are merged · XFMpress</title>
+  <meta name="description" content="Inside the config loader — the precedence of five config files, the ESM dynamic import cache trap and the incrementing sequence counter, deepMerge array semantics, what the __source/__root markers are for, and how hasConfig protects existing sites from being overwritten.">
+  <meta name="theme-color" content="#425aef">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/favicon-512.png">
+  <meta property="og:site_name" content="XFMpress">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Source notes 03 | lib/engine/config.js: where config comes from and how defaults are merged · XFMpress">
+  <meta property="og:description" content="Inside the config loader — the precedence of five config files, the ESM dynamic import cache trap and the incrementing sequence counter, deepMerge array semantics, what the __source/__root markers are for, and how hasConfig protects existing sites from being overwritten.">
+  <meta property="og:url" content="https://xfm0797.github.io/en/2026/12/17/src-lib-engine-config/">
+  <meta property="og:image" content="https://xfm0797.github.io/assets/cover-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="XFMpress" href="/feed.xml">
+  
+  <link rel="alternate" hreflang="en" href="https://xfm0797.github.io/en/2026/12/17/src-lib-engine-config/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xfm0797.github.io/2026/12/17/src-lib-engine-config/">
+  
+  <link rel="stylesheet" href="/assets/style.css">
+  
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+<style>
+.xfm-share{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--border,#e6e6e6)}
+.xfm-share-label{font-size:.88rem;color:var(--muted,#888)}
+.xfm-share a{display:inline-block;padding:.22rem .85rem;border:1px solid var(--border,#d9d9d9);border-radius:999px;font-size:.85rem;line-height:1.5;color:inherit;text-decoration:none;transition:color .15s,border-color .15s}
+.xfm-share a:hover{color:var(--c);border-color:var(--c)}
+.xfm-share-toast{position:fixed;left:50%;bottom:2.5rem;transform:translateX(-50%);background:#333;color:#fff;padding:.4rem 1rem;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999}
+.xfm-share-toast.show{opacity:.92}
+@media (prefers-color-scheme:dark){.xfm-share{border-top-color:var(--border,#333)}.xfm-share a{border-color:var(--border,#3a3a3a)}}
+</style>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <header class="site-nav" id="site-nav">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="/">
+      <span class="nav-avatar" aria-hidden="true">xfm</span>
+      <span class="nav-title">XFMpress</span>
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="/en/">Home</a>
+      <a href="/en/categories/">Categories</a>
+      <a href="/en/archives/">Archives</a>
+      <a href="/en/about/">About</a>
+      <a href="/en/friends/">Friends</a>
+      
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="nav-menu-btn" type="button" aria-label="菜单" aria-controls="nav-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="nav-icon-btn" type="button" data-search-open aria-label="搜索" title="搜索（Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <a class="nav-icon-btn nav-lang-btn" href="/2026/12/17/src-lib-engine-config/" title="切换到中文"><span class="nav-lang-text">中文</span></a>
+      <button class="nav-icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-drawer" id="nav-drawer">
+    <a href="/en/">Home</a>
+    <a href="/en/categories/">Categories</a>
+    <a href="/en/archives/">Archives</a>
+    <a href="/en/about/">About</a>
+    <a href="/en/friends/">Friends</a>
+    
+  </nav>
+</header>
+
+
+  <main class="site-main">
+    
+<article class="post-page">
+  
+  <header class="post-hero" style="background-image:url('/assets/cover-default.png')">
+    <div class="post-hero-mask">
+      <div class="post-hero-crumbs">
+        <a href="/categories/code-notes/">code-notes</a>
+        <span>Published on 2026-12-17</span>
+      </div>
+      <h1 class="post-hero-title">Source notes 03 | lib/engine/config.js: where config comes from and how defaults are merged</h1>
+      <div class="post-hero-meta">
+        
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          10 min read
+        </span>
+        <a class="meta-chip" href="/tags/xfmpress/"># xfmpress</a><a class="meta-chip" href="/tags/source/"># source</a><a class="meta-chip" href="/tags/code-notes/"># code-notes</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    <div class="post-content-wrap">
+      <div class="post-content-card">
+        <div class="prose"><p>Every behaviour of a site is driven by configuration, and <code>config.js</code> is the only place that knows what configuration should look like. It merges the scattered fields a user writes with built-in defaults into one complete object and hands it to <code>Site</code>.</p>
+<h2 id="what-it-provides">What it provides</h2>
+<ol><li>Find the config file in a fixed order: <code>xfm.config.mjs</code> → <code>xfm.config.js</code> → <code>xfm.config.cjs</code> → <code>xfm.config.json</code> → <code>config.js</code>, <strong>stopping at the first hit</strong>; if none exists, fall back to the <code>&quot;xfm&quot;</code> field in <code>package.json</code>.</li><li>Deep-merge user config with <code>DEFAULTS</code>.</li><li>Attach two internal markers: <code>__source</code> (config file path, <code>null</code> when nothing was found) and <code>__root</code> (site root).</li><li>Export <code>hasConfig(root)</code> for <code>xfm create</code>.</li></ol>
+<h2 id="design-decisions">Design decisions</h2>
+<p><strong>Defaults live in one place.</strong> <code>DEFAULTS</code> is over 80 lines and looks long, but it is the single source of defaults: themes, plugins and the CLI all read the merged object instead of writing <code>config.xxx || fallback</code> everywhere. The comments spell out which fields only take effect once a plugin is enabled (<code>seo</code> / <code>minify</code> / <code>llms</code> / <code>feedJson</code> / <code>related</code>) — a config key existing is not the same as behaviour being active, which is clearer in source than in docs.</p>
+<p><strong>Merging means &quot;the user wins, but structure is preserved&quot;.</strong> <code>deepMerge(base, extra)</code> recurses into plain objects and replaces arrays and other values outright:</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">function</span> deepMerge(base, extra) {
+  <span class="hl-c">// extra is not an object (or undefined): undefined keeps base, everything else (arrays, scalars) replaces it</span>
+  <span class="hl-k">if</span> (!extra || <span class="hl-k">typeof</span> extra !== <span class="hl-s">'object'</span> || Array.isArray(extra)) <span class="hl-k">return</span> extra === <span class="hl-k">undefined</span> ? base : extra;
+  <span class="hl-k">const</span> out = Array.isArray(base) ? [...base] : { ...base };
+  <span class="hl-k">for</span> (<span class="hl-k">const</span> k <span class="hl-k">of</span> Object.keys(extra)) {
+    <span class="hl-k">const</span> b = out[k];
+    <span class="hl-k">const</span> e = extra[k];
+    <span class="hl-k">if</span> (b &amp;&amp; <span class="hl-k">typeof</span> b === <span class="hl-s">'object'</span> &amp;&amp; !Array.isArray(b) &amp;&amp; e &amp;&amp; <span class="hl-k">typeof</span> e === <span class="hl-s">'object'</span> &amp;&amp; !Array.isArray(e)) {
+      out[k] = deepMerge(b, e);       <span class="hl-c">// both sides are plain objects: recurse</span>
+    } <span class="hl-k">else</span> <span class="hl-k">if</span> (e !== <span class="hl-k">undefined</span>) {
+      out[k] = e;                     <span class="hl-c">// arrays / scalars: the user value replaces the default wholesale</span>
+    }
+  }
+  <span class="hl-k">return</span> out;
+}</code></pre></div>
+<p>Arrays are intentionally not merged: if you write an array for <code>site.nav</code>, you want yours, not &quot;default entries plus your entries&quot;.</p>
+<h2 id="key-code">Key code</h2>
+<h3 id="1-finding-and-evaluating-the-config-file">1. Finding and evaluating the config file</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">const</span> CONFIG_FILES = [<span class="hl-s">'xfm.config.mjs'</span>, <span class="hl-s">'xfm.config.js'</span>, <span class="hl-s">'xfm.config.cjs'</span>, <span class="hl-s">'xfm.config.json'</span>, <span class="hl-s">'config.js'</span>];
+
+<span class="hl-c">// ESM import() caches modules by URL, so a changed config needs a new URL to be re-evaluated.</span>
+<span class="hl-c">// Date.now() is not good enough: two config writes can land in the same millisecond (easy in CI),</span>
+<span class="hl-c">// and the second import would hit the cache and return the old config, so dev reload looks broken.</span>
+<span class="hl-k">let</span> importSeq = <span class="hl-n">0</span>;
+
+<span class="hl-k">async</span> <span class="hl-k">function</span> loadConfig(root) {
+  <span class="hl-k">let</span> user = <span class="hl-k">null</span>;
+  <span class="hl-k">let</span> source = <span class="hl-k">null</span>;
+  <span class="hl-k">for</span> (<span class="hl-k">const</span> f <span class="hl-k">of</span> CONFIG_FILES) {
+    <span class="hl-k">const</span> abs = path.join(root, f);
+    <span class="hl-k">if</span> (!fs.existsSync(abs)) <span class="hl-k">continue</span>;
+    source = abs;
+    <span class="hl-k">if</span> (f.endsWith(<span class="hl-s">'.mjs'</span>)) {
+      <span class="hl-c">// A monotonically increasing query string guarantees a fresh module instance</span>
+      <span class="hl-k">const</span> mod = <span class="hl-k">await</span> <span class="hl-k">import</span>(require(<span class="hl-s">'url'</span>).pathToFileURL(abs).href + <span class="hl-s">'?v='</span> + ++importSeq);
+      user = mod.<span class="hl-k">default</span> || mod;
+    } <span class="hl-k">else</span> <span class="hl-k">if</span> (f.endsWith(<span class="hl-s">'.json'</span>)) {
+      user = JSON.parse(fs.readFileSync(abs, <span class="hl-s">'utf8'</span>));
+    } <span class="hl-k">else</span> {
+      <span class="hl-k">delete</span> require.cache[require.resolve(abs)];   <span class="hl-c">// CJS: clear the cache by hand</span>
+      <span class="hl-k">const</span> mod = require(abs);
+      user = mod.<span class="hl-k">default</span> || mod;                    <span class="hl-c">// supports module.exports and export default</span>
+    }
+    <span class="hl-k">break</span>;
+  }
+  <span class="hl-c">// …… package.json &quot;xfm&quot; fallback</span>
+}</code></pre></div>
+<p>Two real pitfalls are recorded in the comments here:</p>
+<ul class="md-list"><li><strong>ESM cache</strong>: <code>import()</code> caches by URL, so hot reload must change the URL. <code>Date.now()</code> collides within the same millisecond in CI, hence the incrementing <code>importSeq</code>.</li><li><strong>A broken package.json</strong>: <code>try { JSON.parse } catch { pkg = null }</code>. The comment is blunt — a trailing comma should not blow up the build during &quot;config loading&quot;; fall back to defaults and let the error surface where it belongs.</li></ul>
+<h3 id="2-the-two-internal-markers">2. The two internal markers</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">const</span> config = deepMerge(DEFAULTS, user || {});
+config.__source = source;   <span class="hl-c">// config file path; null when no config was found</span>
+config.__root = root;       <span class="hl-c">// absolute path of the site root</span></code></pre></div>
+<p>They are not user-facing settings but internal conventions:</p>
+<ul class="md-list"><li><code>xfm new</code> uses <code>config.__source</code> to decide whether the current directory is a site (no config source and no <code>content/</code> means an error), so it cannot silently create <code>content/posts/x.md</code> anywhere;</li><li><code>xfm info</code> prints it as the &quot;config file&quot; line;</li><li>the dev server uses it to decide which config file to watch.</li></ul>
+<h3 id="3-base-normalisation-is-only-half-done">3. base normalisation is only half done</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-c">// Only ensures a trailing slash; full normalisation (leading slash, duplicate slashes) lives in normalizeBase in url.js</span>
+<span class="hl-k">if</span> (!config.site.base.endsWith(<span class="hl-s">'/'</span>)) config.site.base += <span class="hl-s">'/'</span>;</code></pre></div>
+<p>Why not call <code>normalizeBase</code> directly? Because config loading keeps things as &quot;pure data&quot;; the joining rules belong to <code>url.js</code>. Adding the trailing slash here only makes <code>site.base</code> directly readable in templates.</p>
+<h3 id="4-hasconfig-protecting-existing-sites">4. hasConfig: protecting existing sites</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">function</span> hasConfig(root) {
+  <span class="hl-k">if</span> (CONFIG_FILES.some((f) =&gt; fs.existsSync(path.join(root, f)))) <span class="hl-k">return</span> <span class="hl-k">true</span>;
+  <span class="hl-k">try</span> {
+    <span class="hl-k">const</span> pkg = JSON.parse(fs.readFileSync(path.join(root, <span class="hl-s">'package.json'</span>), <span class="hl-s">'utf8'</span>));
+    <span class="hl-k">return</span> !!(pkg &amp;&amp; pkg.xfm);
+  } <span class="hl-k">catch</span> (e) {
+    <span class="hl-k">return</span> <span class="hl-k">false</span>;
+  }
+}</code></pre></div>
+<p>The comment states why it exists: if <code>xfm create</code> only recognised <code>xfm.config.mjs</code>, older sites configured through <code>.js</code> / <code>.json</code> / <code>package.json</code> would look like empty directories and their <code>content/</code> would be overwritten. So &quot;is this a site&quot; must use the same rules as <code>loadConfig</code> — both read <code>CONFIG_FILES</code>.</p>
+<h2 id="config-field-quick-reference-notable-entries-in-defaults">Config field quick reference (notable entries in <code>DEFAULTS</code>)</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Default</th><th>Notes</th></tr></thead><tbody><tr><td><code>workerThreshold</code></td><td><code>40</code></td><td>Page count at which the worker pool kicks in; small sites are faster on the main thread</td></tr><tr><td><code>workers</code></td><td><code>0</code></td><td>0 means auto: <code>min(cores, 16)</code></td></tr><tr><td><code>buildDrafts</code></td><td><code>false</code></td><td>Whether drafts are included</td></tr><tr><td><code>buildScheduled</code></td><td><code>false</code></td><td>Whether future-dated posts are included (always visible in dev)</td></tr><tr><td><code>pagination.url</code></td><td><code>'/page/'</code></td><td>Pagination emitted as real static pages at <code>/page/2/</code>, <code>/page/3/</code></td></tr><tr><td><code>indexes</code></td><td>categories / archives</td><td>Only generated when the theme provides the layout; custom themes can set <code>enabled: false</code></td></tr><tr><td><code>search.maxChars</code></td><td><code>1500</code></td><td>Truncation length per entry in search.json</td></tr></tbody></table></div>
+<h2 id="further-reading">Further reading</h2>
+<ul class="md-list"><li><a href="/en/2026/12/17/src-lib-engine-paths/">Source notes 04 | lib/engine/paths.js</a></li><li><a href="/en/2026/12/17/src-lib-engine-url/">Source notes 05 | lib/engine/url.js</a></li></ul></div>
+      </div>
+
+      
+      <section class="xfm-share" data-share-networks="weibo,wechat,qq,qzone,twitter,telegram,copy" aria-label="分享"><span class="xfm-share-label">Share to</span><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-lib-engine-config%2F&amp;title=Source%20notes%2003%20%7C%20lib%2Fengine%2Fconfig.js%3A%20where%20config%20comes%20from%20and%20how%20defaults%20are%20merged" style="--c:#e6162d" target="_blank" rel="noopener" title="Share to Weibo"><span>Weibo</span></a>
+<a href="#" style="--c:#07c160" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/17/src-lib-engine-config/" data-share-msg="Link copied — paste it in WeChat to share" title="微信"><span>WeChat</span></a>
+<a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-lib-engine-config%2F&amp;title=Source%20notes%2003%20%7C%20lib%2Fengine%2Fconfig.js%3A%20where%20config%20comes%20from%20and%20how%20defaults%20are%20merged&amp;summary=" style="--c:#12b7f5" target="_blank" rel="noopener" title="Share to QQ"><span>QQ</span></a>
+<a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-lib-engine-config%2F&amp;title=Source%20notes%2003%20%7C%20lib%2Fengine%2Fconfig.js%3A%20where%20config%20comes%20from%20and%20how%20defaults%20are%20merged" style="--c:#f5b60d" target="_blank" rel="noopener" title="Share to Qzone"><span>Qzone</span></a>
+<a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-lib-engine-config%2F&amp;text=Source%20notes%2003%20%7C%20lib%2Fengine%2Fconfig.js%3A%20where%20config%20comes%20from%20and%20how%20defaults%20are%20merged" style="--c:#1da1f2" target="_blank" rel="noopener" title="Share to X"><span>X</span></a>
+<a href="https://t.me/share/url?url=https%3A%2F%2Fxfm0797.github.io%2Fen%2F2026%2F12%2F17%2Fsrc-lib-engine-config%2F&amp;text=Source%20notes%2003%20%7C%20lib%2Fengine%2Fconfig.js%3A%20where%20config%20comes%20from%20and%20how%20defaults%20are%20merged" style="--c:#26a5e4" target="_blank" rel="noopener" title="Share to Telegram"><span>Telegram</span></a>
+<a href="#" style="--c:#5f6368" data-share-copy data-share-url="https://xfm0797.github.io/en/2026/12/17/src-lib-engine-config/" data-share-msg="Link copied" title="复制链接"><span>Copy link</span></a></section>
+      <nav class="post-pn">
+        <a class="pn-card prev" href="/en/2026/12/17/src-lib-engine-frontmatter/"><span class="pn-label">Previous</span><span class="pn-title">Source notes 07 | lib/engine/frontmatter.js: a dependency-free YAML subset parser</span></a>
+        
+        <a class="pn-card next" href="/en/2026/12/17/src-lib-cli-scaffolds/"><span class="pn-label">Next</span><span class="pn-title">Source notes 16 | lib/cli/scaffolds.js: content templates for new, and the front-matter safety net</span></a>
+        
+      </nav>
+
+      
+
+      
+      
+      <section class="post-comments" id="comments">
+        <h2 class="section-title">Comments</h2>
+        <div class="post-comments-body" id="waline" data-xfm-comments></div>
+      </section>
+      
+    </div>
+
+    
+    <aside class="post-toc-wrap">
+      
+<nav class="toc" id="toc" aria-label="Table of contents">
+  <div class="toc-title">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    On This Page
+  </div>
+  <ul>
+    <li class="toc-h2"><a href="#what-it-provides">What it provides</a></li>
+    <li class="toc-h2"><a href="#design-decisions">Design decisions</a></li>
+    <li class="toc-h2"><a href="#key-code">Key code</a></li>
+    <li class="toc-h3"><a href="#1-finding-and-evaluating-the-config-file">1. Finding and evaluating the config file</a></li>
+    <li class="toc-h3"><a href="#2-the-two-internal-markers">2. The two internal markers</a></li>
+    <li class="toc-h3"><a href="#3-base-normalisation-is-only-half-done">3. base normalisation is only half done</a></li>
+    <li class="toc-h3"><a href="#4-hasconfig-protecting-existing-sites">4. hasConfig: protecting existing sites</a></li>
+    <li class="toc-h2"><a href="#config-field-quick-reference-notable-entries-in-defaults">Config field quick reference (notable entries in DEFAULTS)</a></li>
+    <li class="toc-h2"><a href="#further-reading">Further reading</a></li>
+    
+  </ul>
+</nav>
+
+
+    </aside>
+    
+  </div>
+<script type="module">import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';init({"el":"#waline","serverURL":"https://waline.xfm.qzz.io","path":"/en/2026/12/17/src-lib-engine-config/","lang":"en","dark":"html[data-theme=\"dark\"]","requiredMeta":["nick","mail"],"login":"enable","commentSorting":"newest"});</script>
+
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-icons">
+      <a href="/feed.xml" aria-label="RSS" title="RSS 订阅">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 11a9 9 0 0 1 9 9h3A12 12 0 0 0 4 8v3zm0-7a16 16 0 0 1 16 16h3A19 19 0 0 0 4 1v3zm2 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+      </a>
+      <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      </a>
+    </div>
+    <p class="copyright">© XFMpress · xfm</p>
+    <p class="powered">Powered by <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener">xfmpress</a> <span class="powered-version">0.4.27</span></p>
+  </div>
+</footer>
+
+
+  <button class="back-top" id="back-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="img-mask" id="img-mask" aria-hidden="true"><img src="" alt=""></div>
+
+  <script src="/assets/main.js" defer></script>
+  <script src="/assets/search.js" defer data-index="/search.json"></script>
+  <script>
+    (function(){
+      var k='xfm-theme', r=document.documentElement;
+      var s=localStorage.getItem(k);
+      if(s) r.dataset.theme=s;
+      else if(window.matchMedia('(prefers-color-scheme: dark)').matches) r.dataset.theme='dark';
+    })();
+  </script>
+</body>
+</html>
+<script>
+(function(){
+  function toast(msg){
+    var t=document.querySelector('.xfm-share-toast');
+    if(!t){t=document.createElement('div');t.className='xfm-share-toast';document.body.appendChild(t);}
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);
+  }
+  function legacyCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-share-copy]');
+    if(!el)return;
+    e.preventDefault();
+    var url=el.getAttribute('data-share-url')||location.href;
+    var done=function(){toast(el.getAttribute('data-share-msg')||'已复制');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){legacyCopy(url);done();});
+    }else{legacyCopy(url);done();}
+  });
+})();
+</script>

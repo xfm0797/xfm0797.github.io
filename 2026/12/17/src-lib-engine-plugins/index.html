@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  
+  
+  <title>源码注释 12｜lib/engine/plugins.js：插件从哪来、钩子怎么调、缓存什么时候失效 · XFMpress</title>
+  <meta name="description" content="PluginSystem 的三件事：发现与加载（四种来源、短名与路径解析、requireFresh）、按语义表调用八类钩子（transform / event / collect）、以及用插件指纹让增量缓存随插件变化失效。">
+  <meta name="theme-color" content="#425aef">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/favicon-512.png">
+  <meta property="og:site_name" content="XFMpress">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="源码注释 12｜lib/engine/plugins.js：插件从哪来、钩子怎么调、缓存什么时候失效 · XFMpress">
+  <meta property="og:description" content="PluginSystem 的三件事：发现与加载（四种来源、短名与路径解析、requireFresh）、按语义表调用八类钩子（transform / event / collect）、以及用插件指纹让增量缓存随插件变化失效。">
+  <meta property="og:url" content="https://xfm0797.github.io/2026/12/17/src-lib-engine-plugins/">
+  <meta property="og:image" content="https://xfm0797.github.io/assets/cover-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="XFMpress" href="/feed.xml">
+  
+  <link rel="alternate" hreflang="zh-CN" href="https://xfm0797.github.io/2026/12/17/src-lib-engine-plugins/">
+  <link rel="alternate" hreflang="en" href="https://xfm0797.github.io/en/2026/12/17/src-lib-engine-plugins/">
+  
+  <link rel="stylesheet" href="/assets/style.css">
+  
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+<style>
+.xfm-share{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--border,#e6e6e6)}
+.xfm-share-label{font-size:.88rem;color:var(--muted,#888)}
+.xfm-share a{display:inline-block;padding:.22rem .85rem;border:1px solid var(--border,#d9d9d9);border-radius:999px;font-size:.85rem;line-height:1.5;color:inherit;text-decoration:none;transition:color .15s,border-color .15s}
+.xfm-share a:hover{color:var(--c);border-color:var(--c)}
+.xfm-share-toast{position:fixed;left:50%;bottom:2.5rem;transform:translateX(-50%);background:#333;color:#fff;padding:.4rem 1rem;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999}
+.xfm-share-toast.show{opacity:.92}
+@media (prefers-color-scheme:dark){.xfm-share{border-top-color:var(--border,#333)}.xfm-share a{border-color:var(--border,#3a3a3a)}}
+</style>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <header class="site-nav" id="site-nav">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="/">
+      <span class="nav-avatar" aria-hidden="true">xfm</span>
+      <span class="nav-title">XFMpress</span>
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="/">首页</a>
+      <a href="/categories/">分类</a>
+      <a href="/archives/">归档</a>
+      <a href="/about/">关于</a>
+      <a href="/friends/">友链</a>
+      
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="nav-menu-btn" type="button" aria-label="菜单" aria-controls="nav-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="nav-icon-btn" type="button" data-search-open aria-label="搜索" title="搜索（Ctrl+K）">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <a class="nav-icon-btn nav-lang-btn" href="/en/2026/12/17/src-lib-engine-plugins/" title="Switch to English"><span class="nav-lang-text">EN</span></a>
+      <button class="nav-icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-drawer" id="nav-drawer">
+    <a href="/">首页</a>
+    <a href="/categories/">分类</a>
+    <a href="/archives/">归档</a>
+    <a href="/about/">关于</a>
+    <a href="/friends/">友链</a>
+    
+  </nav>
+</header>
+
+
+  <main class="site-main">
+    
+<article class="post-page">
+  
+  <header class="post-hero" style="background-image:url('/assets/cover-default.png')">
+    <div class="post-hero-mask">
+      <div class="post-hero-crumbs">
+        <a href="/categories/代码注释/">代码注释</a>
+        <span>发布于 2026-12-17</span>
+      </div>
+      <h1 class="post-hero-title">源码注释 12｜lib/engine/plugins.js：插件从哪来、钩子怎么调、缓存什么时候失效</h1>
+      <div class="post-hero-meta">
+        
+        <span class="meta-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          6 分钟阅读
+        </span>
+        <a class="meta-chip" href="/tags/xfmpress/"># xfmpress</a><a class="meta-chip" href="/tags/源码/"># 源码</a><a class="meta-chip" href="/tags/代码注释/"># 代码注释</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    <div class="post-content-wrap">
+      <div class="post-content-card">
+        <div class="prose"><p>xfmpress 的内核不带任何插件：<code>npm i -g xfmpress</code> 之后一个插件都没有，需要哪个就 <code>npm i -D xfm-plugin-&lt;name&gt;</code> 装哪个。这句话背后就是 <code>plugins.js</code> 的职责 —— <strong>发现装了哪些、按正确顺序加载、在合适的时机调用钩子</strong>。</p>
+<h2 id="插件长什么样">插件长什么样</h2>
+<p>文件头给出完整接口，一个插件就是导出一个函数的模块：</p>
+<div class="code-block"><pre class="language-js"><code>module.exports = (site) =&gt; ({
+  name: <span class="hl-s">'my-plugin'</span>,
+  extendContext(ctx) {},        <span class="hl-c">// 1. 扩展站点上下文（模板里可直接用）</span>
+  markdown(raw, page) { <span class="hl-k">return</span> raw; },        <span class="hl-c">// 2. 修改单页 front-matter / markdown 源</span>
+  transformHtml(html, page) { <span class="hl-k">return</span> html; }, <span class="hl-c">// 3. 页面 HTML 产出后、写入磁盘前</span>
+  afterCollect(site) {},        <span class="hl-c">// 4. 所有页面收集完毕、渲染开始前（跨页数据注入 page.data）</span>
+  afterBuild(site) { <span class="hl-k">return</span> [{ path: <span class="hl-s">'sitemap.xml'</span>, contents: <span class="hl-s">'...'</span> }]; }, <span class="hl-c">// 5. 全部渲染完毕</span>
+  configureServer(server) {},   <span class="hl-c">// 6. 开发服务器钩子</span>
+  unconfigureServer(server) {}, <span class="hl-c">// 7. 热重载插件前注销</span>
+  cacheKey(page, site) { <span class="hl-k">return</span> <span class="hl-s">''</span>; }, <span class="hl-c">// 8. 单页缓存的额外贡献</span>
+});</code></pre></div>
+<h2 id="关键代码">关键代码</h2>
+<h3 id="1-钩子语义表-把隐式约定写成数据">1. 钩子语义表：把隐式约定写成数据</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">const</span> HOOKS = {
+  extendContext: { kind: <span class="hl-s">'transform'</span> },
+  markdown:     { kind: <span class="hl-s">'transform'</span> },
+  transformHtml:{ kind: <span class="hl-s">'transform'</span> },
+  afterCollect: { kind: <span class="hl-s">'event'</span> },
+  afterBuild:   { kind: <span class="hl-s">'collect'</span> },
+  configureServer:   { kind: <span class="hl-s">'event'</span> },
+  unconfigureServer: { kind: <span class="hl-s">'event'</span> },
+  finish: { kind: <span class="hl-s">'event'</span> },
+};</code></pre></div>
+<p>三种 kind 决定调用方式：</p>
+<ul class="md-list"><li><code>transform</code>：<code>fn(当前值, ...args)</code>，返回非空即替换当前值 —— 多个插件串成一条链，前一个的输出是后一个的输入；</li><li><code>event</code>：只通知，不看返回值；</li><li><code>collect</code>：<code>fn(...args)</code>，把返回的数组汇总起来（用于产出额外文件）。</li></ul>
+<p>注释说这么做的原因：避免「某几个钩子参数顺序特殊」的隐式约定。新增钩子只在表里加一行，调用逻辑不用改。</p>
+<h3 id="2-四种来源">2. 四种来源</h3>
+<div class="table-wrap"><table><thead><tr><th>来源</th><th>写法</th><th>代码路径</th></tr></thead><tbody><tr><td>a. 自动发现</td><td><code>package.json</code> 里 <code>xfm-plugin-*</code> 依赖</td><td><code>discover(root)</code> → <code>loadAuto</code></td></tr><tr><td>b. 配置短名</td><td><code>plugins: ['rss']</code></td><td><code>load('rss')</code> → <code>xfm-plugin-rss</code></td></tr><tr><td>c. 站点本地文件</td><td><code>plugins: ['./plugins/rss.js']</code></td><td><code>isPathLike</code> → <code>requireFresh</code></td></tr><tr><td>d. 内联对象</td><td>配置里直接写函数/对象</td><td><code>load(obj)</code> → <code>use(obj)</code></td></tr></tbody></table></div>
+<p>自动发现的顺序是<strong>字母序</strong>，保证每次构建加载顺序一致：</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">function</span> discover(root) {
+  <span class="hl-k">const</span> pkg = readPackage(root);
+  <span class="hl-k">if</span> (!pkg) <span class="hl-k">return</span> [];
+  <span class="hl-k">const</span> deps = Object.assign({}, pkg.dependencies, pkg.devDependencies);
+  <span class="hl-k">return</span> Object.keys(deps).filter(isPluginPackage).sort();
+}</code></pre></div>
+<p><code>isPluginPackage</code> 同时认 <code>@scope/xfm-plugin-x</code> 这种带作用域的包名。</p>
+<p><code>load()</code> 的解析顺序是「站点本地文件 → 站点 node_modules → CLI 自己的 node_modules」：</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-c">// 1) 显式路径，或站点 plugins/ 下的同名文件</span>
+<span class="hl-k">if</span> (isPathLike(spec)) tries.push(path.resolve(root, spec));
+<span class="hl-k">else</span> {
+  tries.push(path.resolve(root, <span class="hl-s">'plugins'</span>, spec + <span class="hl-s">'.js'</span>));
+  tries.push(path.resolve(root, <span class="hl-s">'plugins'</span>, spec));
+}
+<span class="hl-k">for</span> (<span class="hl-k">const</span> abs <span class="hl-k">of</span> tries) { <span class="hl-k">if</span> (fs.existsSync(abs) &amp;&amp; fs.statSync(abs).isFile()) <span class="hl-k">return</span> <span class="hl-k">this</span>.use(requireFresh(abs), abs); }
+
+<span class="hl-c">// 2) node_modules：站点优先，其次 CLI 自己的安装位置</span>
+<span class="hl-c">// 全局安装时插件通常跟 CLI 装在同一个前缀下，两种情况都要认</span>
+<span class="hl-k">const</span> id = toPackageName(spec);
+<span class="hl-k">if</span> (id) {
+  <span class="hl-k">for</span> (<span class="hl-k">const</span> <span class="hl-k">from</span> <span class="hl-k">of</span> [root, path.join(__dirname, <span class="hl-s">'..'</span>, <span class="hl-s">'..'</span>)]) {
+    <span class="hl-k">try</span> { <span class="hl-k">return</span> <span class="hl-k">this</span>.use(requireFresh(require.resolve(id, { paths: [<span class="hl-k">from</span>] })), abs); } <span class="hl-k">catch</span> (e) { <span class="hl-k">continue</span>; }
+  }
+}</code></pre></div>
+<p>找不到时抛出的错误带三条信息：包名、安装命令、本地插件写法 —— 又是「<code>[xfm]</code> 错误必须自带修法」。</p>
+<p>顺手处理了一个迁移场景：0.4.2 之前的内置插件写法是 <code>'xfm:rss'</code>，现在遇到会直接报错并给出改法，而不是把 <code>xfm:rss</code> 拼成包名 <code>xfm-plugin-xfm:rss</code> 然后报「找不到」。</p>
+<h3 id="3-去重-loaded-记录绝对路径">3. 去重：<code>loaded</code> 记录绝对路径</h3>
+<div class="code-block"><pre class="language-js"><code>use(plugin, <span class="hl-k">from</span>) {
+  <span class="hl-k">let</span> p = plugin;
+  <span class="hl-k">if</span> (<span class="hl-k">typeof</span> p === <span class="hl-s">'function'</span>) p = p(<span class="hl-k">this</span>.site);     <span class="hl-c">// 插件工厂：传 site 实例</span>
+  <span class="hl-k">if</span> (!p || <span class="hl-k">typeof</span> p !== <span class="hl-s">'object'</span>) <span class="hl-k">return</span> <span class="hl-k">this</span>;
+  <span class="hl-k">if</span> (<span class="hl-k">from</span>) {
+    <span class="hl-k">const</span> key = path.resolve(<span class="hl-k">from</span>);
+    <span class="hl-k">if</span> (<span class="hl-k">this</span>.loaded.has(key)) <span class="hl-k">return</span> <span class="hl-k">this</span>;           <span class="hl-c">// 同一文件只注册一次</span>
+    <span class="hl-k">this</span>.loaded.add(key);
+  }
+  p.name = p.name || (<span class="hl-k">from</span> ? path.basename(<span class="hl-k">from</span>, <span class="hl-s">'.js'</span>) : <span class="hl-s">'anonymous'</span>);
+  p.__file = <span class="hl-k">from</span>;                                    <span class="hl-c">// 指纹计算要用</span>
+  <span class="hl-k">this</span>.plugins.push(p);
+  <span class="hl-k">return</span> <span class="hl-k">this</span>;
+}</code></pre></div>
+<p>为什么需要去重：<code>npm i -D xfm-plugin-rss</code> 之后它会被 <code>loadAuto</code> 加载；如果配置里又写了 <code>plugins: ['rss']</code>，没有这个集合就会注册两次，<code>transformHtml</code> 会被执行两遍。</p>
+<p><code>requireFresh</code> 先删 <code>require.cache</code> 再 require —— dev 模式下改了本地插件文件，重启开发服务器就能生效。</p>
+<h3 id="4-call-三种语义的调用循环">4. call：三种语义的调用循环</h3>
+<div class="code-block"><pre class="language-js"><code><span class="hl-k">async</span> call(hook, value, ...args) {
+  <span class="hl-k">const</span> spec = HOOKS[hook] || { kind: <span class="hl-s">'transform'</span> };
+  <span class="hl-k">const</span> collected = [];
+
+  <span class="hl-k">for</span> (<span class="hl-k">const</span> p <span class="hl-k">of</span> <span class="hl-k">this</span>.plugins) {
+    <span class="hl-k">const</span> fn = p[hook];
+    <span class="hl-k">if</span> (<span class="hl-k">typeof</span> fn !== <span class="hl-s">'function'</span>) <span class="hl-k">continue</span>;
+
+    <span class="hl-k">if</span> (spec.kind === <span class="hl-s">'collect'</span>) {
+      <span class="hl-k">const</span> r = <span class="hl-k">await</span> fn.apply(p, args);
+      <span class="hl-k">const</span> items = Array.isArray(r) ? r : r ? [r] : [];
+      collected.push(...items);
+      <span class="hl-c">// 后面的插件要能看到前面插件的产物：deadlinks 需要知道 math/mermaid 生成的</span>
+      <span class="hl-c">// 资源路径，否则会把 /assets/katex/katex.min.css 误报成死链。</span>
+      <span class="hl-c">// 只暴露路径（内容是 Buffer，没必要共享）。</span>
+      <span class="hl-k">const</span> site = args[<span class="hl-n">0</span>];
+      <span class="hl-k">if</span> (hook === <span class="hl-s">'afterBuild'</span> &amp;&amp; site &amp;&amp; Array.isArray(site.extraFiles)) {
+        <span class="hl-k">for</span> (<span class="hl-k">const</span> it <span class="hl-k">of</span> items) {
+          <span class="hl-k">if</span> (it &amp;&amp; it.path) site.extraFiles.push({ path: String(it.path).replace(/^\/+/, <span class="hl-s">''</span>) });
+        }
+      }
+    } <span class="hl-k">else</span> <span class="hl-k">if</span> (spec.kind === <span class="hl-s">'event'</span>) {
+      <span class="hl-k">await</span> fn.apply(p, args);
+    } <span class="hl-k">else</span> {
+      <span class="hl-k">const</span> r = <span class="hl-k">await</span> fn.call(p, value, ...args);
+      <span class="hl-k">if</span> (r !== <span class="hl-k">undefined</span> &amp;&amp; r !== <span class="hl-k">null</span>) value = r;    <span class="hl-c">// null/undefined 视为「不修改」</span>
+    }
+  }
+  <span class="hl-k">return</span> spec.kind === <span class="hl-s">'collect'</span> ? collected : value;
+}</code></pre></div>
+<p><code>afterBuild</code> 里那段 <code>site.extraFiles.push</code> 值得单独看：插件是串行执行的，排在前面的 <code>math</code> / <code>mermaid</code> 往产物里塞了 <code>assets/katex/...</code>，排在后面的 <code>deadlinks</code> 要检查死链，如果不知道这些路径存在，就会把合法资源报成 404。所以每个插件产物生成后立刻把<strong>路径</strong>登记到 <code>site.extraFiles</code>，<code>deadlinks</code> 读它即可。只登记路径不登记内容（内容可能是几 MB 的 Buffer），是权衡内存后的决定。</p>
+<p><code>callSync</code> 是给不能等 Promise 的钩子的同步版本，目前只用于 <code>configureServer</code>。</p>
+<h3 id="5-缓存失效-插件指纹-单页贡献">5. 缓存失效：插件指纹 + 单页贡献</h3>
+<p>增量构建的缓存键除了页面内容哈希，还会混入两层插件相关的信息：</p>
+<div class="code-block"><pre class="language-js"><code><span class="hl-c">// 单页贡献：插件可以声明「这一页还依赖什么」，比如 related 依赖其它文章的标题/标签</span>
+pageCacheKey(page) {
+  <span class="hl-k">let</span> out = <span class="hl-s">''</span>;
+  <span class="hl-k">for</span> (<span class="hl-k">const</span> p <span class="hl-k">of</span> <span class="hl-k">this</span>.plugins) {
+    <span class="hl-k">if</span> (<span class="hl-k">typeof</span> p.cacheKey !== <span class="hl-s">'function'</span>) <span class="hl-k">continue</span>;
+    <span class="hl-k">try</span> {
+      <span class="hl-k">const</span> r = p.cacheKey(page, <span class="hl-k">this</span>.site);
+      <span class="hl-k">if</span> (r != <span class="hl-k">null</span> &amp;&amp; r !== <span class="hl-s">''</span>) out += <span class="hl-s">'|'</span> + r;
+    } <span class="hl-k">catch</span> (e) { <span class="hl-c">/* 算缓存键出错不应中断构建：最坏情况是这一页缓存不命中 */</span> }
+  }
+  <span class="hl-k">return</span> out;
+}
+
+<span class="hl-c">// 全局指纹：插件名 + 版本/文件内容哈希 + 该插件的配置</span>
+fingerprint(siteConfig = {}) {
+  <span class="hl-k">const</span> parts = [];
+  <span class="hl-k">for</span> (<span class="hl-k">const</span> p <span class="hl-k">of</span> <span class="hl-k">this</span>.plugins) {
+    <span class="hl-k">let</span> ver = p.version || <span class="hl-s">''</span>;
+    <span class="hl-k">if</span> (!ver &amp;&amp; p.__file) ver = pluginVersionOrHash(p.__file);
+    parts.push(<span class="hl-s">`${p.name}@${ver}|${JSON.stringify(siteConfig[p.name] == null ? null : siteConfig[p.name])}`</span>);
+  }
+  <span class="hl-k">return</span> hash(parts.join(<span class="hl-s">'\n'</span>));
+}</code></pre></div>
+<p><code>pluginVersionOrHash</code> 的注释记录了一个很容易想错的点：</p>
+<blockquote><p>只能看插件文件的同级目录，不能向上遍历 —— 否则会把站点根 package.json 误判成插件包（站点名可能恰好以 xfm-plugin- 开头），导致版本号稳定、改代码不失效。</p></blockquote>
+<p>即：npm 安装的插件靠相邻 <code>package.json</code> 的 <code>version</code>；站点本地裸插件没有 package.json，退回文件内容哈希 —— 保证改了代码缓存就失效。</p>
+<p>指纹的用途是让「插件升级 / 改代码 / 改配置」时整站缓存作废。注释里说这取代了早期对 <code>related</code> 插件的硬编码特判。</p>
+<h3 id="6-hascachekey-热路径上的短路">6. hasCacheKey：热路径上的短路</h3>
+<div class="code-block"><pre class="language-js"><code>hasCacheKey() { <span class="hl-k">return</span> <span class="hl-k">this</span>.plugins.some((p) =&gt; <span class="hl-k">typeof</span> p.cacheKey === <span class="hl-s">'function'</span>); }</code></pre></div>
+<p><code>site.js</code> 在逐页算哈希时会先问这个：一个插件都没声明 <code>cacheKey</code> 时，直接跳过整轮 <code>pageCacheKey</code> 循环。这是构建热路径上的小优化 —— 每页省一次 <code>plugins.some</code> 遍历，180 页就是 180 次。</p>
+<h2 id="相关阅读">相关阅读</h2>
+<ul class="md-list"><li><a href="/2026/12/17/src-lib-engine-helpers/">源码注释 06｜lib/engine/helpers.js</a></li><li><a href="/2026/12/17/src-lib-engine-site/">源码注释 14｜lib/engine/site.js</a></li></ul></div>
+      </div>
+
+      
+      <section class="xfm-share" data-share-networks="weibo,wechat,qq,qzone,twitter,telegram,copy" aria-label="分享"><span class="xfm-share-label">分享到</span><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-lib-engine-plugins%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%2012%EF%BD%9Clib%2Fengine%2Fplugins.js%EF%BC%9A%E6%8F%92%E4%BB%B6%E4%BB%8E%E5%93%AA%E6%9D%A5%E3%80%81%E9%92%A9%E5%AD%90%E6%80%8E%E4%B9%88%E8%B0%83%E3%80%81%E7%BC%93%E5%AD%98%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E5%A4%B1%E6%95%88" style="--c:#e6162d" target="_blank" rel="noopener" title="分享到微博"><span>微博</span></a>
+<a href="#" style="--c:#07c160" data-share-copy data-share-url="https://xfm0797.github.io/2026/12/17/src-lib-engine-plugins/" data-share-msg="链接已复制，可在微信中粘贴分享" title="微信"><span>微信</span></a>
+<a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-lib-engine-plugins%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%2012%EF%BD%9Clib%2Fengine%2Fplugins.js%EF%BC%9A%E6%8F%92%E4%BB%B6%E4%BB%8E%E5%93%AA%E6%9D%A5%E3%80%81%E9%92%A9%E5%AD%90%E6%80%8E%E4%B9%88%E8%B0%83%E3%80%81%E7%BC%93%E5%AD%98%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E5%A4%B1%E6%95%88&amp;summary=" style="--c:#12b7f5" target="_blank" rel="noopener" title="分享到QQ 好友"><span>QQ 好友</span></a>
+<a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-lib-engine-plugins%2F&amp;title=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%2012%EF%BD%9Clib%2Fengine%2Fplugins.js%EF%BC%9A%E6%8F%92%E4%BB%B6%E4%BB%8E%E5%93%AA%E6%9D%A5%E3%80%81%E9%92%A9%E5%AD%90%E6%80%8E%E4%B9%88%E8%B0%83%E3%80%81%E7%BC%93%E5%AD%98%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E5%A4%B1%E6%95%88" style="--c:#f5b60d" target="_blank" rel="noopener" title="分享到QQ 空间"><span>QQ 空间</span></a>
+<a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-lib-engine-plugins%2F&amp;text=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%2012%EF%BD%9Clib%2Fengine%2Fplugins.js%EF%BC%9A%E6%8F%92%E4%BB%B6%E4%BB%8E%E5%93%AA%E6%9D%A5%E3%80%81%E9%92%A9%E5%AD%90%E6%80%8E%E4%B9%88%E8%B0%83%E3%80%81%E7%BC%93%E5%AD%98%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E5%A4%B1%E6%95%88" style="--c:#1da1f2" target="_blank" rel="noopener" title="分享到X"><span>X</span></a>
+<a href="https://t.me/share/url?url=https%3A%2F%2Fxfm0797.github.io%2F2026%2F12%2F17%2Fsrc-lib-engine-plugins%2F&amp;text=%E6%BA%90%E7%A0%81%E6%B3%A8%E9%87%8A%2012%EF%BD%9Clib%2Fengine%2Fplugins.js%EF%BC%9A%E6%8F%92%E4%BB%B6%E4%BB%8E%E5%93%AA%E6%9D%A5%E3%80%81%E9%92%A9%E5%AD%90%E6%80%8E%E4%B9%88%E8%B0%83%E3%80%81%E7%BC%93%E5%AD%98%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E5%A4%B1%E6%95%88" style="--c:#26a5e4" target="_blank" rel="noopener" title="分享到Telegram"><span>Telegram</span></a>
+<a href="#" style="--c:#5f6368" data-share-copy data-share-url="https://xfm0797.github.io/2026/12/17/src-lib-engine-plugins/" data-share-msg="链接已复制" title="复制链接"><span>复制链接</span></a></section>
+      <nav class="post-pn">
+        <a class="pn-card prev" href="/2026/12/17/src-lib-engine-render/"><span class="pn-label">上一篇</span><span class="pn-title">源码注释 09｜lib/engine/render.js：主线程与 worker 共用的一条渲染管线</span></a>
+        
+        <a class="pn-card next" href="/2026/12/17/src-lib-engine-paths/"><span class="pn-label">下一篇</span><span class="pn-title">源码注释 04｜lib/engine/paths.js：路径安全，别让 front-matter 把文件写到 dist 外面去</span></a>
+        
+      </nav>
+
+      
+
+      
+      
+      <section class="post-comments" id="comments">
+        <h2 class="section-title">评论</h2>
+        <div class="post-comments-body" id="waline" data-xfm-comments></div>
+      </section>
+      
+    </div>
+
+    
+    <aside class="post-toc-wrap">
+      
+<nav class="toc" id="toc" aria-label="目录">
+  <div class="toc-title">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    文章目录
+  </div>
+  <ul>
+    <li class="toc-h2"><a href="#插件长什么样">插件长什么样</a></li>
+    <li class="toc-h2"><a href="#关键代码">关键代码</a></li>
+    <li class="toc-h3"><a href="#1-钩子语义表-把隐式约定写成数据">1. 钩子语义表：把隐式约定写成数据</a></li>
+    <li class="toc-h3"><a href="#2-四种来源">2. 四种来源</a></li>
+    <li class="toc-h3"><a href="#3-去重-loaded-记录绝对路径">3. 去重：loaded 记录绝对路径</a></li>
+    <li class="toc-h3"><a href="#4-call-三种语义的调用循环">4. call：三种语义的调用循环</a></li>
+    <li class="toc-h3"><a href="#5-缓存失效-插件指纹-单页贡献">5. 缓存失效：插件指纹 + 单页贡献</a></li>
+    <li class="toc-h3"><a href="#6-hascachekey-热路径上的短路">6. hasCacheKey：热路径上的短路</a></li>
+    <li class="toc-h2"><a href="#相关阅读">相关阅读</a></li>
+    
+  </ul>
+</nav>
+
+
+    </aside>
+    
+  </div>
+<script type="module">import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';init({"el":"#waline","serverURL":"https://waline.xfm.qzz.io","path":"/2026/12/17/src-lib-engine-plugins/","lang":"zh-CN","dark":"html[data-theme=\"dark\"]","requiredMeta":["nick","mail"],"login":"enable","commentSorting":"newest"});</script>
+
+</article>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-icons">
+      <a href="/feed.xml" aria-label="RSS" title="RSS 订阅">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 11a9 9 0 0 1 9 9h3A12 12 0 0 0 4 8v3zm0-7a16 16 0 0 1 16 16h3A19 19 0 0 0 4 1v3zm2 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+      </a>
+      <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      </a>
+    </div>
+    <p class="copyright">© XFMpress · xfm</p>
+    <p class="powered">由 <a href="https://github.com/xfm0797/xfm" target="_blank" rel="noopener">xfmpress</a> <span class="powered-version">0.4.27</span> 强力驱动</p>
+  </div>
+</footer>
+
+
+  <button class="back-top" id="back-top" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="img-mask" id="img-mask" aria-hidden="true"><img src="" alt=""></div>
+
+  <script src="/assets/main.js" defer></script>
+  <script src="/assets/search.js" defer data-index="/search.json"></script>
+  <script>
+    (function(){
+      var k='xfm-theme', r=document.documentElement;
+      var s=localStorage.getItem(k);
+      if(s) r.dataset.theme=s;
+      else if(window.matchMedia('(prefers-color-scheme: dark)').matches) r.dataset.theme='dark';
+    })();
+  </script>
+</body>
+</html>
+<script>
+(function(){
+  function toast(msg){
+    var t=document.querySelector('.xfm-share-toast');
+    if(!t){t=document.createElement('div');t.className='xfm-share-toast';document.body.appendChild(t);}
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);
+  }
+  function legacyCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-share-copy]');
+    if(!el)return;
+    e.preventDefault();
+    var url=el.getAttribute('data-share-url')||location.href;
+    var done=function(){toast(el.getAttribute('data-share-msg')||'已复制');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){legacyCopy(url);done();});
+    }else{legacyCopy(url);done();}
+  });
+})();
+</script>
